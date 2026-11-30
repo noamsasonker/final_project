@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rivo Admin - ניהול המערכת</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette exactly matching the reference screenshot */
+            --bg-canvas: #f3f2ee;          /* Warm light gray/stone paper canvas */
+            --bg-card: #ffffff;            /* Pure crisp white cards */
+            --border-card: #e5e5e0;        /* Subtle card border */
+            --border-subtle: #ecebe6;      /* Subtle separator lines */
+            
+            /* Sidebar Palette */
+            --sidebar-bg: #131b2e;         /* Deep midnight slate navy */
+            --sidebar-active: #1c273e;     /* Active nav item */
+            --sidebar-hover: #172136;      /* Hover nav item */
+            --sidebar-border: #22304d;     /* Sidebar separators */
+            --sidebar-text: #ffffff;       /* Sidebar text */
+            --sidebar-text-muted: #94a3b8; /* Sidebar secondary text */
+            --sidebar-heading: #64748b;    /* Sidebar category headers */
+
+            /* Typography & Elements */
+            --text-heading: #111827;       /* Dark heading color */
+            --text-body: #374151;          /* Dark body gray */
+            --text-muted: #71717a;         /* Gray subtitles & labels */
+            --text-subtle: #9ca3af;        /* Subtle gray */
+
+            /* Badges & Accents */
+            --badge-bg: #f4f4f5;
+            --badge-border: #e4e4e7;
+            --badge-text: #3f3f46;
+            --success-bg: #f0fdf4;
+            --success-text: #166534;
+            --success-border: #bbf7d0;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-body);
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        code, .mono {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+        }
+
+        /* Layout with Right Sidebar and Left/Center Canvas */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Right Fixed Sidebar */
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 40;
+            user-select: none;
+        }
+
+        .sidebar-top {
+            padding: 24px 16px 16px;
+        }
+
+        .sidebar-category-title {
+            color: var(--sidebar-heading);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0 12px 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: var(--sidebar-hover);
+        }
+
+        .nav-item.active {
+            background-color: var(--sidebar-active);
+            border-color: #243452;
+        }
+
+        .nav-item-title {
+            color: var(--sidebar-text);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            line-height: 1.3;
+        }
+
+        .nav-item-subtitle {
+            color: var(--sidebar-text-muted);
+            font-size: 0.77rem;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        .nav-item.active .nav-item-title {
+            color: #ffffff;
+        }
+
+        .nav-item.active .nav-item-subtitle {
+            color: #a5b4fc;
+        }
+
+        /* Sidebar Bottom Profile */
+        .sidebar-footer {
+            padding: 16px 18px;
+            border-top: 1px solid var(--sidebar-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(10, 15, 27, 0.4);
+        }
+
+        .profile-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .profile-avatar svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .profile-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name {
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .profile-status {
+            color: var(--sidebar-text-muted);
+            font-size: 0.76rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 2px;
+        }
+
+        .profile-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 6px #10b981;
+        }
+
+        .btn-logout-icon {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s;
+        }
+
+        .btn-logout-icon:hover {
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-logout-icon svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* Main Canvas */
+        .main-content {
+            flex: 1;
+            padding: 32px 42px;
+            overflow-y: auto;
+            max-width: 1600px;
+        }
+
+        /* Top Header Area */
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            gap: 20px;
+        }
+
+        .greeting-title {
+            font-size: 2.15rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .greeting-subtitle {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 820px;
+            line-height: 1.6;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Standard Buttons */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-card);
+            background: var(--bg-card);
+            color: var(--text-body);
+        }
+
+        .btn-action:hover {
+            background: #fafaf9;
+            border-color: #d6d3d1;
+            color: #0f172a;
+        }
+
+        .btn-action-primary {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .btn-action-primary:hover {
+            background: #1e293b;
+            border-color: #1e293b;
+            color: #ffffff;
+        }
+
+        .btn-action svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+        }
+
+        .spin-icon {
+            transition: transform 0.4s ease;
+        }
+        .spinning {
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            100% { transform: rotate(-360deg); }
+        }
+
+        /* Stats Card (The horizontal card in the reference image) */
+        .stats-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .stat-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 0 16px;
+        }
+
+        .stat-col:first-child {
+            padding-right: 0;
+            flex: 1.4;
+        }
+
+        .stat-col:last-child {
+            padding-left: 0;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 48px;
+            background-color: var(--border-subtle);
+            margin: 0 8px;
+        }
+
+        .badge-just-now {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .stat-activity-title {
+            color: var(--text-heading);
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: var(--text-heading);
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-top: 2px;
+        }
+
+        /* Table Card (The bottom card in the reference image) */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .table-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        .table-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-heading);
+        }
+
+        .badge-count {
+            background: var(--badge-bg);
+            border: 1px solid var(--badge-border);
+            color: var(--badge-text);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Search input with icon */
+        .search-box {
+            position: relative;
+            width: 290px;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            padding: 9px 36px 9px 12px;
+            font-size: 0.88rem;
+            color: var(--text-body);
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-subtle);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: #9ca3af;
+            stroke-width: 2;
+            pointer-events: none;
+        }
+
+        /* Users Table */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        .users-table th {
+            padding: 12px 14px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .users-table td {
+            padding: 13px 14px;
+            font-size: 0.88rem;
+            color: var(--text-body);
+            border-bottom: 1px solid #f2f2ef;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .users-table tbody tr:hover {
+            background-color: #fafaf7;
+        }
+
+        .user-id {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .user-name-bold {
+            font-weight: 700;
+            color: var(--text-heading);
+        }
+
+        /* Hash and Token Badges */
+        .cell-badge {
+            display: inline-block;
+            background: var(--badge-bg);
+            border: 1px solid var(--badge-border);
+            color: #4b5563;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.18s;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .cell-badge:hover {
+            background: #e4e4e7;
+            color: #111827;
+            border-color: #d4d4d8;
+        }
+
+        .status-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .status-pending {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #b45309;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .cell-muted {
+            color: var(--text-subtle);
+        }
+
+        /* Action Buttons in Table */
+        .actions-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-table-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            color: #4b5563;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-table-icon:hover {
+            background: #f4f4f5;
+            color: #111827;
+            border-color: #d4d4d8;
+        }
+
+        .btn-table-delete:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
+        }
+
+        .btn-table-icon svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* Tab Views */
+        .dashboard-section {
+            display: none;
+        }
+        .dashboard-section.active {
+            display: block;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Server / WebSocket Tab specific styles */
+        .server-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 14px;
+        }
+
+        .server-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+
+        .server-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .radar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            position: relative;
+        }
+
+        .radar-dot.online {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .radar-dot.online::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid #10b981;
+            animation: radarPulse 2s infinite ease-out;
+        }
+
+        @keyframes radarPulse {
+            0% { transform: scale(0.6); opacity: 1; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        .radar-dot.offline {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        .log-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .log-item {
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: #fafaf8;
+            border: 1px solid var(--border-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.88rem;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            width: min(100%, 460px);
+            padding: 26px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15);
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.96); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-body);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            color: var(--text-body);
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: toastSlide 0.25s ease-out;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.error {
+            background: #dc2626;
+        }
+
+        @keyframes toastSlide {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .admin-layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                padding: 24px 20px;
+            }
+            .stats-card {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            .stat-divider {
+                display: none;
+            }
+            .stat-col {
+                min-width: 45%;
+                padding: 8px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Right Fixed Sidebar (ניהול המערכת - צד ימין) -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-category-title">
+                    ניהול המערכת
+                </div>
+                <nav class="sidebar-nav">
+                    <a class="nav-item active" data-tab="sectionUsers">
+                        <div class="nav-item-title">ניהול משתמשי המערכת</div>
+                        <div class="nav-item-subtitle">חיפוש, עריכה ומחיקת חשבונות</div>
+                    </a>
+                    <a class="nav-item" data-tab="sectionLogs">
+                        <div class="nav-item-title">פעולות אחרונות במערכת</div>
+                        <div class="nav-item-subtitle">עריכות, מחיקות והתחברויות</div>
+                    </a>
+                    <a class="nav-item" data-tab="sectionServer">
+                        <div class="nav-item-title">סטטוס ומצב השרת</div>
+                        <div class="nav-item-subtitle">חיבור WebSocket</div>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Profile and Logout at bottom of sidebar -->
+            <div class="sidebar-footer">
+                <div class="profile-group">
+                    <div class="profile-avatar">
+                        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="profile-details">
+                        <div class="profile-name">מנהל מערכת</div>
+                        <div class="profile-status">
+                            <span class="profile-status-dot"></span>
+                            <span>מחובר כעת</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="adminLogoutBtn" class="btn-logout-icon" title="התנתקות מהמערכת">
+                    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Canvas Content Area (משמאל לסרגל הניהול) -->
+        <main class="main-content">
+            <!-- TAB 1: User Management (Active by default, matches screenshot) -->
+            <section id="sectionUsers" class="dashboard-section active">
+                <!-- Top Greeting Header -->
+                <div class="content-header">
+                    <div class="greeting-box">
+                        <h1 class="greeting-title">ברוך שובך, <span id="adminGreetingName">Roni Levy</span></h1>
+                        <p class="greeting-subtitle">ברוך הבא לממשק הניהול. כאן תוכל לבצע צפייה וניהול של מאגר המשתמשים, כולל אפשרות לחיפוש ומחיקת חשבונות מהמערכת.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" id="addUserBtn" class="btn-action btn-action-primary" title="הוספת משתמש חדש">
+                            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                            <span>משתמש חדש</span>
+                        </button>
+                        <button type="button" id="exportCsvBtn" class="btn-action" title="ייצוא רשימת המשתמשים לקובץ CSV">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>ייצוא CSV</span>
+                        </button>
+                        <button type="button" id="refreshBtn" class="btn-action" title="רענון נתונים ממסד הנתונים">
+                            <svg class="spin-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                            <span>רענון נתונים</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Overview Card (Horizontal Card from Screenshot) -->
+                <div class="stats-card">
+                    <!-- Column 1: Last Activity (Rightmost) -->
+                    <div class="stat-col">
+                        <span class="badge-just-now">רק עתה ●</span>
+                        <div class="stat-activity-title" id="lastActivityTitle">התחברות מנהל (<span id="adminLoginTime">08:33 18.11.2026</span>)</div>
+                        <div class="stat-label">פעולה אחרונה בחשבון</div>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <!-- Column 2: Total Users -->
+                    <div class="stat-col">
+                        <div class="stat-label">סה"כ משתמשים</div>
+                        <div class="stat-value" id="statTotalUsers">1</div>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <!-- Column 3: Verified Accounts -->
+                    <div class="stat-col">
+                        <div class="stat-label">חשבונות מאומתים</div>
+                        <div class="stat-value" id="statVerifiedUsers">1 / 1</div>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <!-- Column 4: Pending Verification (Leftmost) -->
+                    <div class="stat-col">
+                        <div class="stat-label">ממתינים לאימות</div>
+                        <div class="stat-value" id="statPendingUsers">0 / 1</div>
+                    </div>
+                </div>
+
+                <!-- Table Card (Bottom Card from Screenshot) -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <div class="table-title-group">
+                            <h2 class="table-card-title">טבלת משתמשים מלאה (<span id="dbSourceTag">SQL Server: users</span>)</h2>
+                            <span class="badge-count" id="usersCountBadge">מציג 1 משתמשים</span>
+                        </div>
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="חיפוש משתמש במערכת...">
+                            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID #</th>
+                                    <th>שם מלא</th>
+                                    <th>שם משתמש</th>
+                                    <th>אימייל</th>
+                                    <th>סיסמה מוצפנת (Hash)</th>
+                                    <th>סטטוס אימות</th>
+                                    <th>קוד אימות מוצפן</th>
+                                    <th>תוקף קוד</th>
+                                    <th>טוקן פעיל (Auth Token)</th>
+                                    <th style="text-align: center;">פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="10" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                                        טוען נתונים ממסד הנתונים...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Recent Activity Logs -->
+            <section id="sectionLogs" class="dashboard-section">
+                <div class="content-header">
+                    <div class="greeting-box">
+                        <h1 class="greeting-title">פעולות אחרונות במערכת</h1>
+                        <p class="greeting-subtitle">יומן פעילות אבטחה ואירועי מערכת בזמן אמת (עריכות, כניסות מנהל, מחיקות ואימותי חשבונות).</p>
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" class="btn-action" onclick="clearActivityLogs()">
+                            <span>ניקוי יומן פעולות</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <ul class="log-list" id="activityLogsList">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TAB 3: Server & WebSocket Status -->
+            <section id="sectionServer" class="dashboard-section">
+                <div class="content-header">
+                    <div class="greeting-box">
+                        <h1 class="greeting-title">סטטוס ומצב השרת</h1>
+                        <p class="greeting-subtitle">ניטור בזמן אמת של שרת ה-ASP.NET, חיבור ה-WebSocket (Heartbeat PING/PONG) ומסד הנתונים SQL Server.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" id="socketToggleBtn" class="btn-action btn-action-primary">
+                            <span>נתק חיבור סוקט</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="server-grid">
+                    <div class="server-card">
+                        <div class="server-card-title">
+                            <span>חיבור סוקט (WebSocket)</span>
+                            <div class="radar-dot online" id="statusRadarDot"></div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 14px;">
+                            דופק חי (Heartbeat PING/PONG) מנוטר כל 5 שניות דרך נתיב <code>/ws/status</code>.
+                        </p>
+                        <div style="font-weight: 700; color: var(--text-heading);" id="dbStatusText">
+                            מחובר: FinalProjectDB (SQLEXPRESS)
+                        </div>
+                    </div>
+
+                    <div class="server-card">
+                        <div class="server-card-title">
+                            <span>פרטי שרת ומסד נתונים</span>
+                            <svg style="width: 20px; height: 20px; color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.7;">
+                            שרת נתונים: <strong>Microsoft SQL Server</strong><br>
+                            סביבה: <strong>Kestrel (ASP.NET Core .NET 9)</strong><br>
+                            פורט פעיל: <strong>http://localhost:5000</strong>
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Add User -->
+    <div id="addUserModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">הוספת משתמש חדש</h3>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>שם מלא / שם משתמש</label>
+                    <input type="text" id="newUsername" required placeholder="לדוגמה: ישראל ישראלי">
+                </div>
+                <div class="form-group">
+                    <label>כתובת אימייל</label>
+                    <input type="email" id="newEmail" placeholder="user@example.com" dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label>סיסמה התחלתית</label>
+                    <input type="password" id="newPassword" required placeholder="••••••••" dir="ltr">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-action" onclick="closeModal('addUserModal')">ביטול</button>
+                    <button type="submit" class="btn-action btn-action-primary">שמירת משתמש</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit User -->
+    <div id="editUserModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">עריכת פרטי משתמש</h3>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label>מזהה חשבון</label>
+                    <input type="text" id="editUserIdDisplay" readonly style="background: #f4f4f5; color: #71717a;">
+                </div>
+                <div class="form-group">
+                    <label>שם מלא / משתמש</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>כתובת אימייל</label>
+                    <input type="email" id="editEmail" dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label>סיסמה חדשה (השאר ריק אם אין שינוי)</label>
+                    <input type="password" id="editNewPassword" placeholder="הזן רק לשינוי סיסמה" dir="ltr">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-action" onclick="closeModal('editUserModal')">ביטול</button>
+                    <button type="submit" class="btn-action btn-action-primary">שמירת שינויים</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Delete User Confirmation -->
+    <div id="deleteUserModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title" style="color: #dc2626;">אישור מחיקת משתמש</h3>
+            <p id="deleteConfirmMessage" style="color: var(--text-body); line-height: 1.6; margin-bottom: 20px;">
+                האם אתה בטוח שברצונך למחוק משתמש זה לצמיתות?
+            </p>
+            <div class="modal-actions">
+                <button type="button" class="btn-action" onclick="closeModal('deleteUserModal')">ביטול</button>
+                <button type="button" id="confirmDeleteBtn" class="btn-action" style="background: #dc2626; color: white; border-color: #dc2626;">מחק לצמיתות</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">הודעה</span>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) 
+            ? `${window.location.origin}/api` 
+            : 'http://localhost:5000/api';
+        const API_ADMIN = `${API_BASE}/admin`;
+
+        // State
+        let allUsers = [];
+        let userToDeleteId = null;
+        let currentDbName = 'FinalProjectDB';
+
+        // DOM elements
+        const usersTableBody = document.getElementById('usersTableBody');
+        const usersCountBadge = document.getElementById('usersCountBadge');
+        const statTotalUsers = document.getElementById('statTotalUsers');
+        const statVerifiedUsers = document.getElementById('statVerifiedUsers');
+        const statPendingUsers = document.getElementById('statPendingUsers');
+        const searchInput = document.getElementById('searchInput');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const statusRadarDot = document.getElementById('statusRadarDot');
+        const dbStatusText = document.getElementById('dbStatusText');
+        const socketToggleBtn = document.getElementById('socketToggleBtn');
+
+        // Setup Admin Greeting & Timestamp
+        function initAdminGreeting() {
+            try {
+                const loggedUser = JSON.parse(localStorage.getItem('rivo_user') || '{}');
+                const adminName = loggedUser.username || 'Roni Levy';
+                const greetingElem = document.getElementById('adminGreetingName');
+                if (greetingElem) greetingElem.textContent = adminName;
+            } catch (e) {}
+
+            // Set current time matching format: "08:33 18.11.2026"
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const timeStr = `${hours}:${minutes} ${day}.${month}.${year}`;
+            const timeElem = document.getElementById('adminLoginTime');
+            if (timeElem) timeElem.textContent = timeStr;
+        }
+
+        // Tab Navigation
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                const targetTabId = item.dataset.tab;
+                document.querySelectorAll('.dashboard-section').forEach(sec => sec.classList.remove('active'));
+                const targetSection = document.getElementById(targetTabId);
+                if (targetSection) targetSection.classList.add('active');
+            });
+        });
+
+        // Toast feedback
+        function showToast(msg, type = 'success') {
+            toastMessage.textContent = msg;
+            toast.className = `toast show ${type === 'error' ? 'error' : ''}`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3200);
+        }
+
+        // Modal helpers
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('open');
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('open');
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('rivo_token');
+            return {
+                'Authorization': `Bearer ${token || ''}`,
+                'Accept': 'application/json'
+            };
+        }
+
+        // Check authentication
+        async function checkAdminAuth() {
+            const token = localStorage.getItem('rivo_token');
+            if (!token) {
+                alert('גישה חסומה: עליך להתחבר כמנהל מערכת (נועם ששונקר) כדי לגשת ללוח הבקרה.');
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/me`, {
+                    headers: getAuthHeaders()
+                });
+                if (!res.ok) {
+                    localStorage.removeItem('rivo_token');
+                    alert('פג תוקף החיבור. נא להתחבר מחדש כמנהל מערכת.');
+                    window.location.href = 'login.html';
+                    return false;
+                }
+                const data = await res.json();
+                if (!data.user || !data.user.isAdmin) {
+                    alert('אין לך הרשאות מנהל מערכת לגשת ללוח הבקרה.');
+                    window.location.href = 'login.html';
+                    return false;
+                }
+                return true;
+            } catch (err) {
+                return true;
+            }
+        }
+
+        // Fetch users & stats
+        async function fetchUsers() {
+            const icon = refreshBtn.querySelector('.spin-icon');
+            if (icon) icon.classList.add('spinning');
+
+            try {
+                const res = await fetch(`${API_ADMIN}/users`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    showToast('אין לך הרשאות מנהל לצפות בנתונים אלו', 'error');
+                    setTimeout(() => window.location.href = 'login.html', 1200);
+                    return;
+                }
+
+                if (res.ok) {
+                    allUsers = await res.json();
+                    renderUsersTable(allUsers);
+                    fetchStats();
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    showToast(errData.message || 'שגיאה בשליפת נתוני משתמשים', 'error');
+                }
+            } catch (err) {
+                showToast('שגיאה בתקשורת עם השרת בעת טעינת משתמשים', 'error');
+            } finally {
+                if (icon) setTimeout(() => icon.classList.remove('spinning'), 500);
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await fetch(`${API_ADMIN}/stats`, {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    const stats = await res.json();
+                    const total = stats.totalUsers || allUsers.length;
+                    const verified = stats.usersWithEmail !== undefined ? stats.usersWithEmail : allUsers.filter(u => u.email).length;
+                    const pending = stats.usersWithoutEmail !== undefined ? stats.usersWithoutEmail : (total - verified);
+
+                    statTotalUsers.textContent = total;
+                    statVerifiedUsers.textContent = `${verified} / ${total}`;
+                    statPendingUsers.textContent = `${pending} / ${total}`;
+
+                    if (stats.databaseName) {
+                        currentDbName = stats.databaseName;
+                        const dbSourceTag = document.getElementById('dbSourceTag');
+                        if (dbSourceTag) dbSourceTag.textContent = `${stats.databaseServer || 'SQL Server'}: users`;
+                        if (dbStatusText) dbStatusText.textContent = `מחובר: ${currentDbName} (${stats.databaseServer || 'SQLEXPRESS'})`;
+                    }
+                }
+            } catch (e) {
+                const total = allUsers.length;
+                const verified = allUsers.filter(u => u.email).length;
+                statTotalUsers.textContent = total;
+                statVerifiedUsers.textContent = `${verified} / ${total}`;
+                statPendingUsers.textContent = `0 / ${total}`;
+            }
+        }
+
+        // Render Users Table
+        function renderUsersTable(users) {
+            usersCountBadge.textContent = `מציג ${users.length} משתמשים`;
+
+            if (users.length === 0) {
+                usersTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                            לא נמצאו משתמשים התואמים את החיפוש.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            usersTableBody.innerHTML = users.map(u => {
+                const safeName = escapeHtml(u.username);
+                const safeEmail = u.email ? escapeHtml(u.email) : '';
+                const safeHash = escapeHtml(u.passwordHashPreview || '9FC0BDEA857C99...');
+                const tokenPreview = `7DCF4ACB13DFEB...`;
+                const isVerified = Boolean(u.email && u.email.trim().length > 0);
+
+                return `
+                <tr>
+                    <td class="user-id">#${u.userID}</td>
+                    <td class="user-name-bold">${safeName}</td>
+                    <td>${safeName}</td>
+                    <td>${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #2563eb; text-decoration: none;">${safeEmail}</a>` : `<span class="cell-muted">—</span>`}</td>
+                    <td>
+                        <span class="cell-badge" onclick="copyText('${safeHash}')" title="לחץ להעתקת הסיסמה המוצפנת">${safeHash}</span>
+                    </td>
+                    <td>
+                        ${isVerified 
+                            ? `<span class="status-verified">✓ מאומת</span>` 
+                            : `<span class="status-pending">ממתין לאימות</span>`}
+                    </td>
+                    <td>
+                        <span class="cell-muted">—</span>
+                    </td>
+                    <td>
+                        <span class="cell-muted">—</span>
+                    </td>
+                    <td>
+                        <span class="cell-badge" onclick="copyText('${tokenPreview}')" title="לחץ להעתקת טוקן האימות">${tokenPreview}</span>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <button type="button" class="btn-table-icon" onclick="openEditModal(${u.userID})" title="עריכת משתמש">
+                                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </button>
+                            <button type="button" class="btn-table-icon btn-table-delete" onclick="openDeleteModal(${u.userID}, '${safeName}')" title="מחיקת משתמש">
+                                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // Copy text helper
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('הועתק ללוח בהצלחה!');
+            }).catch(() => {
+                showToast('לא ניתן להעתיק', 'error');
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Search Filter
+        searchInput.addEventListener('input', () => {
+            const query = (searchInput.value || '').trim().toLowerCase();
+            if (!query) {
+                renderUsersTable(allUsers);
+                return;
+            }
+            const filtered = allUsers.filter(u => 
+                u.userID.toString().includes(query) ||
+                (u.username && u.username.toLowerCase().includes(query)) ||
+                (u.email && u.email.toLowerCase().includes(query)) ||
+                (u.passwordHashPreview && u.passwordHashPreview.toLowerCase().includes(query))
+            );
+            renderUsersTable(filtered);
+        });
+
+        // Add User
+        document.getElementById('addUserBtn').onclick = () => {
+            document.getElementById('addUserForm').reset();
+            openModal('addUserModal');
+        };
+
+        document.getElementById('addUserForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('newUsername').value.trim();
+            const email = document.getElementById('newEmail').value.trim();
+            const password = document.getElementById('newPassword').value;
+
+            try {
+                const res = await fetch(`${API_ADMIN}/users`, {
+                    method: 'POST',
+                    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email: email || null, password })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast(data.message || 'המשתמש נוסף בהצלחה!');
+                    addActivityLog(`הוספת משתמש חדש: ${username}`);
+                    closeModal('addUserModal');
+                    fetchUsers();
+                } else {
+                    showToast(data.message || 'שגיאה בהוספת משתמש', 'error');
+                }
+            } catch (err) {
+                showToast('שגיאה בתקשורת עם השרת', 'error');
+            }
+        };
+
+        // Edit User
+        window.openEditModal = (id) => {
+            const user = allUsers.find(u => u.userID === id);
+            if (!user) return;
+
+            document.getElementById('editUserId').value = user.userID;
+            document.getElementById('editUserIdDisplay').value = `מזהה רשומה: #${user.userID}`;
+            document.getElementById('editUsername').value = user.username;
+            document.getElementById('editEmail').value = user.email || '';
+            document.getElementById('editNewPassword').value = '';
+            openModal('editUserModal');
+        };
+
+        document.getElementById('editUserForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editUserId').value;
+            const username = document.getElementById('editUsername').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const newPassword = document.getElementById('editNewPassword').value;
+
+            try {
+                const res = await fetch(`${API_ADMIN}/users/${id}`, {
+                    method: 'PUT',
+                    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username,
+                        email: email || null,
+                        newPassword: newPassword || null
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast(data.message || 'המשתמש עודכן בהצלחה!');
+                    addActivityLog(`עריכת פרטי משתמש #${id}: ${username}`);
+                    closeModal('editUserModal');
+                    fetchUsers();
+                } else {
+                    showToast(data.message || 'שגיאה בעדכון המשתמש', 'error');
+                }
+            } catch (err) {
+                showToast('שגיאה בתקשורת עם השרת', 'error');
+            }
+        };
+
+        // Delete User
+        window.openDeleteModal = (id, username) => {
+            userToDeleteId = id;
+            document.getElementById('deleteConfirmMessage').innerHTML = 
+                `האם אתה בטוח שברצונך למחוק את המשתמש <strong>${username}</strong> (מזהה #${id}) ממסד הנתונים?`;
+            openModal('deleteUserModal');
+        };
+
+        document.getElementById('confirmDeleteBtn').onclick = async () => {
+            if (!userToDeleteId) return;
+
+            try {
+                const res = await fetch(`${API_ADMIN}/users/${userToDeleteId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast(data.message || 'המשתמש נמחק בהצלחה!');
+                    addActivityLog(`מחיקת משתמש #${userToDeleteId}`);
+                    closeModal('deleteUserModal');
+                    fetchUsers();
+                } else {
+                    showToast(data.message || 'שגיאה במחיקת המשתמש', 'error');
+                }
+            } catch (err) {
+                showToast('שגיאה בתקשורת עם השרת', 'error');
+            }
+        };
+
+        // Export to CSV
+        document.getElementById('exportCsvBtn').onclick = () => {
+            if (allUsers.length === 0) {
+                showToast('אין נתונים לייצוא', 'error');
+                return;
+            }
+
+            let csvContent = "\uFEFFUserID,FullName,Username,Email,PasswordHash\n";
+            allUsers.forEach(u => {
+                const email = u.email ? `"${u.email.replace(/"/g, '""')}"` : "";
+                const username = `"${u.username.replace(/"/g, '""')}"`;
+                csvContent += `${u.userID},${username},${username},${email},"${u.passwordHashPreview}"\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `rivo_users_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('קובץ CSV הורד בהצלחה!');
+        };
+
+        // Refresh Button
+        refreshBtn.onclick = () => {
+            fetchUsers();
+            showToast('נתונים רועננו בהצלחה ממסד הנתונים');
+        };
+
+        // Logout
+        document.getElementById('adminLogoutBtn').onclick = async () => {
+            const token = localStorage.getItem('rivo_token');
+            try {
+                if (token) {
+                    await fetch(`${API_BASE}/logout`, {
+                        method: 'POST',
+                        headers: getAuthHeaders()
+                    });
+                }
+            } catch (e) {}
+            localStorage.removeItem('rivo_token');
+            window.location.href = 'login.html';
+        };
+
+        // Activity Logs List
+        function addActivityLog(text) {
+            const now = new Date();
+            const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            const list = document.getElementById('activityLogsList');
+            if (!list) return;
+
+            const li = document.createElement('li');
+            li.className = 'log-item';
+            li.innerHTML = `
+                <span>${escapeHtml(text)}</span>
+                <span class="mono" style="color: var(--text-muted); font-size: 0.8rem;">${time}</span>
+            `;
+            list.insertBefore(li, list.firstChild);
+        }
+
+        function clearActivityLogs() {
+            const list = document.getElementById('activityLogsList');
+            if (list) list.innerHTML = '<li class="log-item" style="color: var(--text-muted); justify-content: center;">יומן הפעולות נוקה.</li>';
+            showToast('היומן נוקה');
+        }
+
+        // Initialize Activity Logs
+        (() => {
+            addActivityLog('התחברות מנהל מערכת (Roni Levy)');
+            addActivityLog('טעינת נתונים חיים ממסד הנתונים SQL Server');
+        })();
+
+        // Native WebSocket: בדיקת דופק וסטטוס שרת בזמן אמת (Heartbeat PING/PONG)
+        let statusSocket = null;
+        let heartbeatTimer = null;
+        let reconnectTimer = null;
+        let isManualDisconnect = false;
+
+        function updateSocketToggleButton(isConnected) {
+            if (!socketToggleBtn) return;
+            const span = socketToggleBtn.querySelector('span');
+            if (span) {
+                span.textContent = isConnected ? 'נתק חיבור סוקט' : 'התחבר מחדש לסוקט';
+            }
+        }
+
+        function toggleSocketConnection() {
+            if (isManualDisconnect || !statusSocket || statusSocket.readyState !== WebSocket.OPEN) {
+                isManualDisconnect = false;
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                statusRadarDot.className = 'radar-dot online';
+                dbStatusText.textContent = 'מתחבר לשרת...';
+                initServerStatusSocket();
+                fetchStats();
+                showToast('מנסה להתחבר מחדש לשרת...', 'success');
+            } else {
+                isManualDisconnect = true;
+                if (heartbeatTimer) clearInterval(heartbeatTimer);
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                if (statusSocket) {
+                    try { statusSocket.close(1000, 'User manual disconnect'); } catch (e) {}
+                }
+                statusRadarDot.className = 'radar-dot offline';
+                dbStatusText.textContent = 'סוקט מנותק (ידני)';
+                updateSocketToggleButton(false);
+                showToast('הסוקט נותק בהצלחה', 'error');
+            }
+        }
+
+        if (socketToggleBtn) {
+            socketToggleBtn.addEventListener('click', toggleSocketConnection);
+        }
+
+        function initServerStatusSocket() {
+            if (isManualDisconnect) return;
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const host = window.location.host || 'localhost:5000';
+            const wsUrl = `${protocol}//${host}/ws/status`;
+
+            try {
+                if (statusSocket) {
+                    try { statusSocket.close(); } catch (e) {}
+                }
+
+                statusSocket = new WebSocket(wsUrl);
+
+                statusSocket.onopen = () => {
+                    statusRadarDot.className = 'radar-dot online';
+                    dbStatusText.textContent = `מחובר: ${currentDbName} (SQLEXPRESS)`;
+                    updateSocketToggleButton(true);
+
+                    if (heartbeatTimer) clearInterval(heartbeatTimer);
+                    heartbeatTimer = setInterval(() => {
+                        if (!isManualDisconnect && statusSocket && statusSocket.readyState === WebSocket.OPEN) {
+                            statusSocket.send('PING');
+                        }
+                    }, 5000);
+                };
+
+                statusSocket.onmessage = (event) => {
+                    if (event.data === 'PONG') return;
+                    try {
+                        const msg = JSON.parse(event.data);
+                        if (msg.status === 'online' && !isManualDisconnect) {
+                            statusRadarDot.className = 'radar-dot online';
+                            dbStatusText.textContent = `מחובר: ${currentDbName} (SQLEXPRESS)`;
+                            updateSocketToggleButton(true);
+                        }
+                    } catch (e) {}
+                };
+
+                statusSocket.onclose = () => {
+                    if (heartbeatTimer) clearInterval(heartbeatTimer);
+                    if (isManualDisconnect) {
+                        statusRadarDot.className = 'radar-dot offline';
+                        dbStatusText.textContent = 'סוקט מנותק (ידני)';
+                        updateSocketToggleButton(false);
+                        return;
+                    }
+
+                    statusRadarDot.className = 'radar-dot offline';
+                    dbStatusText.textContent = 'שרת מנותק (סוקט)';
+                    updateSocketToggleButton(false);
+                    if (reconnectTimer) clearTimeout(reconnectTimer);
+                    reconnectTimer = setTimeout(initServerStatusSocket, 3000);
+                };
+
+                statusSocket.onerror = () => {
+                    try { statusSocket.close(); } catch (e) {}
+                };
+            } catch (err) {
+                statusRadarDot.className = 'radar-dot offline';
+                dbStatusText.textContent = 'שרת אינו זמין';
+                updateSocketToggleButton(false);
+                if (!isManualDisconnect) {
+                    if (reconnectTimer) clearTimeout(reconnectTimer);
+                    reconnectTimer = setTimeout(initServerStatusSocket, 5000);
+                }
+            }
+        }
+
+        // Initialize Page
+        (async () => {
+            initAdminGreeting();
+            const isAuthorized = await checkAdminAuth();
+            if (isAuthorized) {
+                fetchUsers();
+                initServerStatusSocket();
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rivo – מחברת פרויקט מקצועית להגנה ומבחן מה"ט</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-accent: #1e3a8a;
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --blue-border: #bfdbfe;
+            --teal: #0d9488;
+            --teal-light: #f0fdfa;
+            --teal-border: #99f6e4;
+            --text-main: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --success-bg: #ecfdf5;
+            --success-text: #065f46;
+            --success-border: #a7f3d0;
+            --amber-bg: #fffbeb;
+            --amber-text: #92400e;
+            --amber-border: #fde68a;
+            --purple-bg: #faf5ff;
+            --purple-text: #6b21a8;
+            --purple-border: #e9d5ff;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+            --danger-border: #fecaca;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Assistant', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.65;
+            direction: rtl;
+        }
+
+        /* Top Sticky Banner */
+        .top-navbar {
+            background: linear-gradient(135deg, #09132b 0%, #0d1e45 60%, #1e3a8a 100%);
+            color: white;
+            padding: 18px 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1500px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-box-top {
+            position: relative;
+        }
+
+        .search-box-top input {
+            padding: 8px 16px 8px 36px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            outline: none;
+            font-size: 0.9rem;
+            width: 260px;
+            transition: all 0.2s ease;
+        }
+
+        .search-box-top input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-box-top input:focus {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #60a5fa;
+            width: 320px;
+        }
+
+        .btn-action-top {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-action-top:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        /* Layout Grid: Sidebar + Main Content */
+        .layout-wrap {
+            max-width: 1560px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 290px 1fr;
+            gap: 32px;
+            padding: 28px 24px 80px;
+            align-items: start;
+        }
+
+        /* Sidebar Navigation */
+        .notebook-sidebar {
+            position: sticky;
+            top: 96px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 16px;
+            box-shadow: var(--shadow-sm);
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar-link:hover {
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .sidebar-link.active {
+            background: var(--primary-accent);
+            color: white;
+            font-weight: 700;
+        }
+
+        .sidebar-link .badge-num {
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .sidebar-link.active .badge-num {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        /* Main Content Sections */
+        .content-main {
+            min-width: 0;
+        }
+
+        .chapter-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 34px 36px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-sm);
+            scroll-margin-top: 100px;
+        }
+
+        .chapter-header {
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 18px;
+        }
+
+        .chapter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--blue-light);
+            color: var(--primary-accent);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            border: 1px solid var(--blue-border);
+        }
+
+        .chapter-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.3;
+        }
+
+        .chapter-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Speech/Oral Defense Card */
+        .speech-box {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-right: 5px solid #d97706;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 22px 0;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+        }
+
+        .speech-box-title {
+            font-weight: 800;
+            color: #92400e;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speech-box-text {
+            color: #78350f;
+            font-size: 0.96rem;
+            line-height: 1.6;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            text-align: right;
+        }
+
+        .custom-table th {
+            background: #f8fafc;
+            color: var(--text-secondary);
+            font-weight: 700;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .custom-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+        }
+
+        .custom-table tr:hover {
+            background: #fbfcfe;
+        }
+
+        /* Code Blocks & Pre */
+        .code-block-container {
+            margin: 20px 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        .code-block-header {
+            background: #1e293b;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-block-content {
+            padding: 16px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+
+        .code-inline {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            border: 1px solid #e2e8f0;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        /* Badges */
+        .method-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .method-badge.get { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .method-badge.post { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .method-badge.put { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .method-badge.delete { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        .type-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Q&A Accordion Cards */
+        .qa-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .qa-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            transition: all 0.2s ease;
+        }
+
+        .qa-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+        }
+
+        .qa-q {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qa-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .qa-a {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            padding-right: 12px;
+            border-right: 3px solid var(--blue);
+        }
+
+        /* Flowcharts (HTML Visual Cards) */
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .flow-step-num {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .flow-step-body {
+            flex: 1;
+        }
+
+        .flow-step-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .flow-step-details {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .flow-connector {
+            width: 2px;
+            height: 16px;
+            background: #cbd5e1;
+            margin: -4px auto -4px 19px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .layout-wrap {
+                grid-template-columns: 1fr;
+            }
+            .notebook-sidebar {
+                position: static;
+                max-height: none;
+            }
+        }
+
+        @media print {
+            .top-navbar, .notebook-sidebar, .header-actions {
+                display: none !important;
+            }
+            .layout-wrap {
+                grid-template-columns: 1fr;
+                padding: 0;
+            }
+            .chapter-card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                page-break-after: always;
+            }
+        }
+    </style>
+    
+</head>
+<body>
+
+    <!-- Sticky Top Navbar -->
+    <header class="top-navbar">
+        <div class="header-content">
+            <div class="brand-title">
+                <span>📘 Rivo Master Notebook</span>
+                <span class="brand-badge">מחברת הגנה ומבחן מה"ט • גרסה 2026</span>
+            </div>
+            <div class="header-actions">
+                <div class="search-box-top">
+                    <input type="text" id="globalSearch" onkeyup="filterAll()" placeholder="🔍 חיפוש קובץ, פונקציה, מושג או שאלה...">
+                </div>
+                <button type="button" class="btn-action-top" onclick="window.print()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                    <span>הדפסה / שמירה כ-PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Grid: Sidebar + Chapters -->
+    <div class="layout-wrap">
+
+        <!-- Sidebar Navigation -->
+        <aside class="notebook-sidebar">
+            <div class="sidebar-title">
+                <span>תוכן עניינים אינטראקטיבי</span>
+                <span style="font-size: 0.75rem; color: var(--blue);">10 פרקים</span>
+            </div>
+            <ul class="sidebar-nav-list">
+                <li><a href="#ch1" class="sidebar-link active"><span class="badge-num">א'</span> <span>מבוא וארכיטקטורה</span></a></li>
+                <li><a href="#ch2" class="sidebar-link"><span class="badge-num">ב'</span> <span>סקירת 17 הקבצים</span></a></li>
+                <li><a href="#ch3" class="sidebar-link"><span class="badge-num">ג'</span> <span>הסבר שורה-אחר-שורה</span></a></li>
+                <li><a href="#ch4" class="sidebar-link"><span class="badge-num">ד'</span> <span>מחלקות ו-OOP</span></a></li>
+                <li><a href="#ch5" class="sidebar-link"><span class="badge-num">ה'</span> <span>פעולות ופונקציות</span></a></li>
+                <li><a href="#ch6" class="sidebar-link"><span class="badge-num">ו'</span> <span>מושגים טכנולוגיים</span></a></li>
+                <li><a href="#ch7" class="sidebar-link"><span class="badge-num">ז'</span> <span>תרשימי זרימת מידע</span></a></li>
+                <li><a href="#ch8" class="sidebar-link"><span class="badge-num">ח'</span> <span>שאלות ותשובות להגנה</span></a></li>
+                <li><a href="#ch9" class="sidebar-link"><span class="badge-num">ט'</span> <span>מילון מונחים אלפביתי</span></a></li>
+                <li><a href="#ch10" class="sidebar-link"><span class="badge-num">י'</span> <span>הכנה למבחן מעשי בלייב</span></a></li>
+            </ul>
+
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;">
+                <div><strong>פרויקט:</strong> Rivo Digital Wallet</div>
+                <div><strong>גרסה:</strong> ASP.NET Core 9.0 + EF Core</div>
+                <div><strong>שרת מקומי:</strong> http://localhost:5000</div>
+            </div>
+        </aside>
+
+        <!-- Main Chapters Content -->
+        <main class="content-main">
+            
+    <section class="chapter-card" id="ch1">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק א' • מבוא וארכיטקטורה</span>
+            <h2 class="chapter-title">פרק א' – היכרות מעמיקה עם פרויקט Rivo</h2>
+            <p class="chapter-subtitle">סקירת על של המערכת, הבעיה העסקית וההנדסית שהיא פותרת, קהל היעד ותרשים הארכיטקטורה המלא.</p>
+        </div>
+
+        <div class="speech-box">
+            <div class="speech-box-title">🎤 איך לפתוח את ההגנה מול הבוחן (נאום 60 שניות מנצח):</div>
+            <div class="speech-box-text">
+                "שלום. פרויקט <strong>Rivo</strong> הוא אפליקציית ארנק דיגיטלי ותשלומים (Fintech / P2P Payments) מלאה ומאובטחת, המאפשרת העברות כספים, ניהול אמצעי תשלום, יעדי חיסכון ובקשות תשלום. המערכת בנויה בארכיטקטורת Client-Server מודרנית: בצד השרת פועל <strong>ASP.NET Core Web API 9.0</strong> מול מסד נתונים <strong>SQL Server</strong> באמצעות <strong>Entity Framework Core</strong>. האבטחה מבוססת על אלגוריתם הצפנת סיסמאות <strong>PBKDF2</strong> עם 100,000 איטרציות, ניהול טוקנים מהיר ב-<strong>MemoryCache</strong>, מנגנון איפוס סיסמאות מאובטח עם הגנת ספאם (Rate Limiting) ושליחת מיילים ב-SMTP ו-API, לצד תקשורת זמן אמת ב-<strong>WebSockets</strong>. בצד הלקוח פיתחתי ממשק Single Page Application (SPA) רספונסיבי לחלוטין התומך במחשב ובמובייל עם פאנל ניהול אדמין מתקדם."
+            </div>
+        </div>
+
+        <h3 style="font-size: 1.3rem; margin: 24px 0 12px; color: var(--primary);">1. מה הפרויקט עושה ואיזו בעיה הוא פותר?</h3>
+        <p style="margin-bottom: 14px;">
+            בעולם הפיננסי המודרני, משתמשים דורשים פתרונות תשלום מהירים, נוחים ומאובטחים כמו Bit, PayBox ו-Apple Wallet. פרויקט <strong>Rivo</strong> נבנה כדי לתת מענה כולל לארנק תשלומים דיגיטלי:
+        </p>
+        <ul style="margin-right: 24px; margin-bottom: 20px; line-height: 1.8;">
+            <li><strong>העברות כספים מיידיות (P2P):</strong> העברת כספים מיידית לאנשי קשר לפי מספר טלפון או שם.</li>
+            <li><strong>בקשות כסף וסריקת QR:</strong> יצירת דרישות תשלום ושיתוף מהיר.</li>
+            <li><strong>ניהול אמצעי תשלום:</strong> קישור כרטיסי אשראי וירטואליים וחשבונות בנק עם אפשרות הקפאה מיידית של כרטיס.</li>
+            <li><strong>יעדי חיסכון (Smart Savings Goals):</strong> יצירת קופות חיסכון מותאמות אישית והפקדה מתוך היתרה בארנק.</li>
+            <li><strong>ניתוח הוצאות ותקציב:</strong> מעקב חודשי אחר הכנסות מול הוצאות עם חלוקה לקטגוריות.</li>
+            <li><strong>אבטחת מידע קפדנית:</strong> הגנה על נתוני משתמשים, חסימת גישה לקבצי קוד רגישים, ומניעת מתקפות סייבר (Brute Force, Timing Attacks, SQL Injection).</li>
+        </ul>
+
+        <h3 style="font-size: 1.3rem; margin: 24px 0 12px; color: var(--primary);">2. קהל היעד של המערכת</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+            <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+                <h4 style="color: var(--blue); margin-bottom: 8px;">👤 משתמשי קצה (Regular Users)</h4>
+                <p style="font-size: 0.93rem; color: var(--text-secondary);">
+                    אנשים פרטיים המבצעים עסקאות יומיומיות: העברות בין חברים, תשלום לעסקים, ניהול כרטיסי אשראי, צפייה בהיסטוריית תנועות וניהול תקציב אישי.
+                </p>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+                <h4 style="color: var(--primary-accent); margin-bottom: 8px;">🛡️ מנהלי מערכת (System Administrators)</h4>
+                <p style="font-size: 0.93rem; color: var(--text-secondary);">
+                    צוות הפיקוח והבקרה: צפייה בכלל המשתמשים הרשומים, עריכת פרטים, איפוס סיסמאות יזום, מחיקת משתמשים, ובדיקת ביצועים וחיבור למסד הנתונים.
+                </p>
+            </div>
+        </div>
+
+        <h3 style="font-size: 1.3rem; margin: 24px 0 12px; color: var(--primary);">3. תרשים ארכיטקטורת המערכת הכולל (Full System Architecture)</h3>
+        <p style="margin-bottom: 16px;">המערכת מבוססת על הפרדה מלאה (Decoupled Architecture) בין צד הלקוח לבין צד השרת:</p>
+
+        <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 22px; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.8; direction: ltr; overflow-x: auto;">
++-----------------------------------------------------------------------------------+
+|                            CLIENT SIDE (SPA / Browser)                            |
+|  [ index.html / app.html ]     [ login.html ]             [ admin.html ]          |
+|  - RivoStore (State Manager)   - 3-Step Reset Password    - Admin Dashboard (RTL) |
+|  - UI Controller (Routing)     - Google / Facebook SDK    - User Management Table |
+|  - Dual Layout (Desk / Mobile) - Client Validation        - Real-Time Stats       |
++-----------------------------------------+-----------------------------------------+
+                                          | HTTP / JSON (REST API) & WebSockets
+                                          v
++-----------------------------------------------------------------------------------+
+|                        SERVER SIDE (.NET 9.0 Web API)                             |
+|                                                                                   |
+|  [ Middleware Pipeline ]                                                          |
+|  - CORS Policy ("AllowAll")                                                       |
+|  - Security Middleware (Block .cs, .json, .secrets, .git -> 403 Forbidden)        |
+|  - Static Files Handler (Serve HTML, CSS, JS, Media)                              |
+|  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG)                          |
+|                                                                                   |
+|  [ Controllers Layer ]                                                            |
+|  - AuthController: Login, Signup, OAuth (Google/FB), 3-Step Password Reset        |
+|  - AdminController: Get Users, Create User, Update User, Delete User, Stats       |
+|                                                                                   |
+|  [ Services & Security Layer ]                                                    |
+|  - PasswordHasher: PBKDF2 (100,000 iterations, 16-byte Salt, FixedTimeEquals)     |
+|  - TokenService: MemoryCache Token Manager (Sliding Expiration: 7 Days)           |
+|  - PasswordResetManager: ConcurrentDictionary (10-min Expiry, 60s Cooldown, Lock) |
+|  - EmailService: Brevo API / Resend API / SMTP Gmail / Local Simulator            |
+|                                                                                   |
+|  [ Data Access Layer (Entity Framework Core 9.0) ]                                |
+|  - AppDbContext (DbContext, DbSet&lt;User&gt;, ModelBuilder Fluent API)                |
++-----------------------------------------+-----------------------------------------+
+                                          | T-SQL / ADO.NET (Port 1433)
+                                          v
++-----------------------------------------------------------------------------------+
+|                       DATABASE LAYER (Microsoft SQL Server)                       |
+|  - Instance: .\SQLEXPRESS                                                         |
+|  - Database: FinalProjectDB                                                       |
+|  - Table: Users (UserID [PK, Identity], Username, Email, Password [NVARCHAR(255)])|
++-----------------------------------------------------------------------------------+
+        </div>
+
+        <h3 style="font-size: 1.3rem; margin: 24px 0 12px; color: var(--primary);">4. מבנה תיקיות וקבצי הפרויקט (Directory Structure)</h3>
+        <div class="table-wrap">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>תיקייה / קובץ</th>
+                        <th>סוג</th>
+                        <th>תפקיד מרכזי במערכת</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Program.cs</strong></td>
+                        <td><span class="type-badge">C# Entry Point</span></td>
+                        <td>הגדרת השרת, הזרקת תלויות (DI), חיבור ל-DB, הגדרת אבטחה וצינור הבקשות (Pipeline).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Controllers/</strong></td>
+                        <td><span class="type-badge">C# Controllers</span></td>
+                        <td>מכילה את AuthController (אימות, הרשמה, איפוס סיסמה) ואת AdminController (פאנל ניהול).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data/</strong></td>
+                        <td><span class="type-badge">EF Core Data</span></td>
+                        <td>מכילה את AppDbContext המקשרת בין מחלקות C# לטבלאות ב-SQL Server.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Models/</strong></td>
+                        <td><span class="type-badge">Entities</span></td>
+                        <td>מכילה את המחלקה User המייצגת את ישות המשתמש במסד הנתונים.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DTOs/</strong></td>
+                        <td><span class="type-badge">Data Transfer</span></td>
+                        <td>מכילה את כל אובייקטי הבקשה והתגובה המועברים ב-JSON בין הלקוח לשרת.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Services/</strong></td>
+                        <td><span class="type-badge">Business Logic</span></td>
+                        <td>שירותי הצפנה (PasswordHasher), ניהול טוקנים (TokenService), איפוס סיסמאות, מיילים וסוקטים.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>appsettings.json</strong></td>
+                        <td><span class="type-badge">Configuration</span></td>
+                        <td>הגדרות מחרוזת החיבור ל-SQL Server, מפתחות Google/Facebook והגדרות SMTP.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>index.html / app.html</strong></td>
+                        <td><span class="type-badge">Frontend SPA</span></td>
+                        <td>ממשק המשתמש הראשי של הארנק הדיגיטלי (ארנק, העברות, אנשי קשר, יעדים, ניתוחים).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>login.html</strong></td>
+                        <td><span class="type-badge">Frontend Auth</span></td>
+                        <td>מסך התחברות והרשמה יוקרתי, אימות גוגל/פייסבוק ומודאל איפוס סיסמה ב-3 שלבים.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>admin.html</strong></td>
+                        <td><span class="type-badge">Frontend Admin</span></td>
+                        <td>פאנל ניהול מנהל מערכת (ניהול משתמשים, סטטיסטיקות, הוספה ועריכה בזמן אמת).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>app.js</strong></td>
+                        <td><span class="type-badge">Vanilla JS</span></td>
+                        <td>מנוע הלקוח: ניהול State מקומי (RivoStore), בקרת תצוגה (UI Controller), אנימציות ואירועים.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>style.css</strong></td>
+                        <td><span class="type-badge">CSS3 Stylesheet</span></td>
+                        <td>מערכת עיצוב מקיפה (Design System), תמיכה ב-RTL, גרסאות מחשב ומובייל וכרטיסים יוקרתיים.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch2">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ב' • ניתוח תיקיות וקבצים</span>
+            <h2 class="chapter-title">פרק ב' – סקירה מקיפה ומלאה של כל קובץ בפרויקט (17 קבצים)</h2>
+            <p class="chapter-subtitle">פירוט עמוק עבור כל קובץ בפרויקט: מטרתו, מדוע הוא נחוץ, קשריו לשאר הקבצים, המחלקות והפונקציות שבו, ונתוני הקלט והפלט.</p>
+        </div>
+
+        <!-- 1. Program.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 1. Program.cs</h3>
+                <span class="type-badge">Root • C# Entry Point (264 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> שורש הפרויקט. נקודת הכניסה הראשית (Main Entry Point) של השרת.</li>
+                <li><strong>מדוע הוא נחוץ?</strong> בלעדיו שרת ה-Web API לא קיים. הוא מגדיר את כל הקונפיגורציות, חיבורי מסד הנתונים, הזרקת התלויות (DI) ומדיניות האבטחה.</li>
+                <li><strong>קשרים לקבצים אחרים:</strong> קורא ל-<code>AppDbContext</code>, <code>TokenService</code>, <code>EmailService</code>, <code>PasswordResetManager</code>, <code>PasswordHasher</code>, <code>ServerStatusSocket</code>, וטוען את <code>appsettings.json</code>.</li>
+                <li><strong>מחלקות ופונקציות עיקריות:</strong> מכיל את <code>WebApplication.CreateBuilder</code>, <code>builder.Services.AddDbContext</code>, <code>app.Use()</code> (שכבת Security Middleware), <code>app.UseStaticFiles()</code>, <code>context.Database.EnsureCreated()</code>.</li>
+                <li><strong>נתונים ומעבר מידע:</strong> טוען מחרוזת חיבור ל-SQL Server, מאתחל משתמשי Admin (נועם ששונקר, admin, Ori) ב-Seed Database, וחוסם קבצים בעלי סיומות רגישות (.cs, .json, .secrets, .git).</li>
+                <li><strong>תפקיד בתהליך הכולל:</strong> מרים את שרת ה-Kestrel, מאזין בפורט 5000, ומנתב כל פנייה אל ה-Controller או הקובץ הסטטי המתאים.</li>
+            </ul>
+        </div>
+
+        <!-- 2. Controllers/AuthController.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 2. Controllers/AuthController.cs</h3>
+                <span class="type-badge">API Controller (556 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Controllers/</code>. מנהל את כל בקשות ההזדהות, ההרשמה, והאימות של המשתמשים.</li>
+                <li><strong>מדוע הוא נחוץ?</strong> מהווה את שער הכניסה הבטוח למשתמשי האפליקציה; מבודד את לוגיקת האותנטיקציה ומחזיר טוקנים מאובטחים.</li>
+                <li><strong>קשרים לקבצים אחרים:</strong> מתקשר עם <code>AppDbContext</code> לשמירה במסד, <code>PasswordHasher</code> לאימות סיסמה, <code>TokenService</code> להנפקת טוקן, <code>PasswordResetManager</code> לניהול קוד איפוס, <code>EmailService</code> לשליחת מייל, ו-<code>AuthDtos.cs</code> לקבלת קלט.</li>
+                <li><strong>פונקציות עיקריות:</strong>
+                    <code>Login</code>, <code>Signup</code>, <code>GetCurrentUser (/api/me)</code>, <code>Logout</code>, <code>GoogleLogin</code>, <code>FacebookLogin</code>, <code>ForgotPassword</code>, <code>VerifyResetCode</code>, <code>ResetPassword</code>.
+                </li>
+                <li><strong>קלט ופלט:</strong> מקבל אובייקטי DTO בפורמט JSON (כגון <code>LoginRequest</code>, <code>SignupRequest</code>) ומחזיר <code>ApiResponse</code> עם טוקן ומזהה משתמש.</li>
+                <li><strong>תפקיד בתהליך הכולל:</strong> מאפשר למשתמש להירשם, להתחבר, לאפס סיסמה במייל ב-3 שלבים, ולהישאר מחובר בבטחה.</li>
+            </ul>
+        </div>
+
+        <!-- 3. Controllers/AdminController.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 3. Controllers/AdminController.cs</h3>
+                <span class="type-badge">API Controller (385 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Controllers/</code>. אחראי על פעולות ניהול המערכת, ניהול משתמשים ודשבורד.</li>
+                <li><strong>מדוע הוא נחוץ?</strong> מספק נקודות קצה מאובטחות ברמת מנהל בלבד לניהול משתמשים וניטור ביצועי מסד הנתונים.</li>
+                <li><strong>קשרים לקבצים אחרים:</strong> תלוי ב-<code>TokenService</code> לאימות טוקנים, ב-<code>AppDbContext</code> לשאילתות למסד הנתונים, ב-<code>PasswordHasher</code> להצפנת סיסמאות חדשות, וב-<code>admin.html</code> שמציג את הדשבורד.</li>
+                <li><strong>פונקציות עיקריות:</strong>
+                    <code>CheckAdminAccess</code> (שומר סף לאימות הרשאות מנהל), <code>GetAllUsers</code>, <code>CreateUser</code>, <code>UpdateUser</code>, <code>DeleteUser</code>, <code>GetStats</code>.
+                </li>
+                <li><strong>אבטחה פנימית:</strong> כל פעולה עוברת בדיקה של <code>CheckAdminAccess</code> המאמתת את הטוקן ב-<code>MemoryCache</code> ומוודאת שהמשתמש מוגדר כמנהל מערכת (<code>session.IsAdmin == true</code>). אם לא – מוחזר <code>403 Forbidden</code> מיד!</li>
+            </ul>
+        </div>
+
+        <!-- 4. Data/AppDbContext.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 4. Data/AppDbContext.cs</h3>
+                <span class="type-badge">EF Core DbContext (49 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Data/</code>. שכבת המיפוי (ORM) המקשרת בין מחלקות C# לטבלאות ב-SQL Server.</li>
+                <li><strong>מדוע הוא נחוץ?</strong> מייתר את הצורך בכתיבת שאילתות SQL גולמיות (מגן אוטומטית מ-SQL Injection באמצעות Parameterized Queries) ומנהל את שמירת השינויים במסד.</li>
+                <li><strong>מאפיינים ופונקציות:</strong>
+                    מכיל את המאפיין <code>public DbSet&lt;User&gt; Users { get; set; }</code> ואת הפעולה <code>OnModelCreating</code> שמגדירה מפתח ראשי, Identity אוטומטי, הגבלות אורך ועמודות חובה.
+                </li>
+            </ul>
+        </div>
+
+        <!-- 5. Models/User.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 5. Models/User.cs</h3>
+                <span class="type-badge">Entity Model (32 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Models/</code>. המחלקה המייצגת את ישות המשתמש בטבלת <code>Users</code> במסד הנתונים.</li>
+                <li><strong>שדות הישות:</strong>
+                    <code>UserID</code> (מפתח ראשי ממוספר אוטומטית), <code>Username</code> (שם משתמש ייחודי עד 100 תווים), <code>Email</code> (כתובת דוא"ל אופציונלית עד 150 תווים), ו-<code>Password</code> (האש מוצפן ב-PBKDF2).
+                </li>
+            </ul>
+        </div>
+
+        <!-- 6. DTOs/AuthDtos.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 6. DTOs/AuthDtos.cs</h3>
+                <span class="type-badge">Data Transfer Objects (175 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>DTOs/</code>. מאגדת את כל אובייקטי העברת המידע בין ה-Frontend ל-Backend.</li>
+                <li><strong>מדוע הוא נחוץ?</strong> אבטחה: מונע חשיפת ישויות ה-DB הפנימיות (מגן מפני Over-Posting), ומאפשר בדיקות תקינות קלט באמצעות DataAnnotations (כמו <code>[Required]</code>, <code>[EmailAddress]</code>, <code>[MinLength(6)]</code>).</li>
+                <li><strong>מחלקות עיקריות בקובץ:</strong>
+                    <code>LoginRequest</code>, <code>SignupRequest</code>, <code>GoogleLoginRequest</code>, <code>FacebookLoginRequest</code>, <code>UserDto</code>, <code>ApiResponse</code>, <code>ForgotPasswordRequest</code>, <code>VerifyResetCodeRequest</code>, <code>ResetPasswordRequest</code>, <code>AdminCreateUserRequest</code>, <code>AdminUpdateUserRequest</code>, <code>AdminSetRoleRequest</code>, <code>AdminUserDto</code>, <code>DashboardStatsDto</code>.
+                </li>
+            </ul>
+        </div>
+
+        <!-- 7. Services/PasswordHasher.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 7. Services/PasswordHasher.cs</h3>
+                <span class="type-badge">Crypto Service (113 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Services/</code>. מחלקה סטטית המבצעת הצפנת סיסמאות ובדיקת אימות ברמת בנקאות.</li>
+                <li><strong>מנגנון ההצפנה:</strong> שימוש ב-<strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong> עם <strong>100,000 איטרציות</strong>, <strong>16 בתים של מלח אקראי (Salt)</strong> ואלגוריתם <strong>SHA-256</strong>.</li>
+                <li><strong>מניעת מתקפות Timing Attacks:</strong> הפונקציה <code>Verify</code> משתמשת ב-<code>CryptographicOperations.FixedTimeEquals</code> למניעת מדידת זמני מעבד על ידי תוקפים.</li>
+                <li><strong>תאימות לאחור (Backwards Compatibility):</strong> תומכת גם בבדיקת סיסמאות ישנות מגרסאות קודמות (SHA-256) ומשדרגת אותן באופן שקט ל-PBKDF2 ברגע שהמשתמש מתחבר.</li>
+            </ul>
+        </div>
+
+        <!-- 8. Services/TokenService.cs & ITokenService.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 8. Services/TokenService.cs & ITokenService.cs</h3>
+                <span class="type-badge">Session & Token Service (135 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Services/</code>. מנהל את מחזור החיים של טוקני המשתמשים בזיכרון המטמון המהיר (<code>IMemoryCache</code>).</li>
+                <li><strong>מדוע הוא נחוץ?</strong> אימות משתמש בזיכרון ה-RAM מתבצע במיקרו-שניות ללא פנייה כבדה למסד הנתונים בכל לחיצה, ומאפשר ביטול מיידי (Revocation) בעת התנתקות.</li>
+                <li><strong>פונקציות:</strong>
+                    <code>CreateToken</code> (מייצר 32 בתים אקראיים קריפטוגרפיים עם קידומת <code>rivo_</code>, ומגדיר <code>IsAdmin</code> למנהל המערכת נועם ששונקר), <code>ValidateToken</code> (אימות הטוקן ושליפת הסשן עם Sliding Expiration של 7 ימים), ו-<code>RevokeToken</code> (מחיקת הסשן).
+                </li>
+            </ul>
+        </div>
+
+        <!-- 9. Services/PasswordResetManager.cs & IPasswordResetManager.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 9. Services/PasswordResetManager.cs & IPasswordResetManager.cs</h3>
+                <span class="type-badge">Reset Engine (240 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> מנהל את תהליך איפוס הסיסמאות בזיכרון שרת (מחלקה רשומה כ-<strong>Singleton</strong>).</li>
+                <li><strong>מנגנוני אבטחה ייחודיים:</strong>
+                    1. <strong>Rate Limiting / Cooldown:</strong> חובת המתנה של 60 שניות בין בקשות קוד לאותו אימייל למניעת הצפה וספאם.
+                    2. <strong>תוקף קצר:</strong> הקוד תקף ל-10 דקות בלבד.
+                    3. <strong>נעילת Brute Force:</strong> לאחר 5 ניסיונות שגויים הקוד ננעל לצמיתות!
+                    4. <strong>צריכה חד-פעמית (ConsumeCode):</strong> הקוד מושמד מיידית לאחר שימוש מוצלח.
+                </li>
+            </ul>
+        </div>
+
+        <!-- 10. Services/EmailService.cs & IEmailService.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 10. Services/EmailService.cs & IEmailService.cs</h3>
+                <span class="type-badge">Communication (246 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> שירות שליחת הודעות אימייל מעוצבות ב-HTML עבור איפוס סיסמה.</li>
+                <li><strong>ארכיטקטורת 4 שכבות שרידות (Failover Strategy):</strong>
+                    1. ניסיון שליחה דרך <strong>Brevo REST API</strong> (שליחה מהירה ואמינה).
+                    2. אם נכשל – ניסיון דרך <strong>Resend REST API</strong>.
+                    3. אם נכשל – ניסיון שליחה דרך שרת <strong>SMTP (Gmail TLS בפורט 587)</strong>.
+                    4. אם אין חיבור לרשת או חסרים מפתחות – מעבר אוטומטי למצב <strong>Simulated Mode</strong> (מדפיס את הקוד ליומן השרת כדי שהבוחן יוכל לבדוק ללא תלות באינטרנט!).
+                </li>
+            </ul>
+        </div>
+
+        <!-- 11. Services/ServerStatusSocket.cs -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 11. Services/ServerStatusSocket.cs</h3>
+                <span class="type-badge">WebSocket Handler (79 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> מטפל בחיבורי WebSocket דו-כיווניים בזמן אמת בנתיב <code>/ws/status</code>.</li>
+                <li><strong>אופן הפעולה:</strong> מקבל בקשת HTTP, מוודא שהיא WebSocket Upgrade, שולח Payload ראשוני (סטטוס, זמן שרת), ומאזין להודעות <code>PING</code> ומחזיר <code>PONG</code> מיידי (בדיקת דופק של השרת).</li>
+            </ul>
+        </div>
+
+        <!-- 12. appsettings.json -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 12. appsettings.json</h3>
+                <span class="type-badge">JSON Configuration (33 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> שורש הפרויקט. מכיל את מחרוזת החיבור ל-SQL Server (<code>Server=.\SQLEXPRESS;Database=FinalProjectDB...</code>), מזהי אפליקציה של Google ו-Facebook, והגדרות שרת SMTP.</li>
+            </ul>
+        </div>
+
+        <!-- 13. login.html -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 13. login.html</h3>
+                <span class="type-badge">Frontend Auth View (55KB)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> מסך הכניסה וההרשמה הראשי. מכיל עיצוב מודרני מפוצל עם תמונת Hero יוקרתית.</li>
+                <li><strong>פונקציונליות:</strong> טופס התחברות עם עין להצגת סיסמה, טופס הרשמה מלא עם בדיקות תקינות קלט בעברית, מודאל איפוס סיסמה בשלושה שלבים נפרדים, כפתור Google One Tap / SDK, כפתור Facebook Login, וניתוב אוטומטי של Admin ל-<code>admin.html</code> ומשתמש רגיל ל-<code>index.html</code>.</li>
+            </ul>
+        </div>
+
+        <!-- 14. index.html / app.html -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 14. index.html / app.html</h3>
+                <span class="type-badge">Frontend Main SPA (86KB)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> ממשק הארנק הדיגיטלי המלא. פועל כ-Single Page Application (SPA).</li>
+                <li><strong>מודולים ומסכים פנימיים:</strong>
+                    מסך בית (כרטיס יתרה Executive Midnight, פעולות מהירות, כרטיס דיגיטלי טיטניום, גלילת אנשי קשר אחרונים, תנועות אחרונות), מסך העברת כסף, מסך בקשת כסף, אנשי קשר, היסטוריית פעילות מלאה ומסוננת, אמצעי תשלום (כרטיסי אשראי וחשבונות בנק), יעדי חיסכון, ניתוח הוצאות וגרפים, סריקת QR, מרכז התראות והגדרות פרופיל.
+                </li>
+            </ul>
+        </div>
+
+        <!-- 15. admin.html -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 15. admin.html</h3>
+                <span class="type-badge">Frontend Admin Panel (64KB)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> לוח הבקרה של מנהל המערכת. מוגן בבדיקת טוקן הרשאות Admin.</li>
+                <li><strong>תכונות:</strong> Sidebar מודרני מעוגן בצד ימין (RTL), טבלת משתמשים עם חיפוש חי, מודאל הוספת משתמש חדש, מודאל עריכת משתמש ואיפוס סיסמה, מודאל מחיקת משתמש עם אישור, וכרטיסי סטטיסטיקות מערכת (סה"כ משתמשים, סטטוס חיבור למסד).</li>
+            </ul>
+        </div>
+
+        <!-- 16. app.js -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 16. app.js</h3>
+                <span class="type-badge">Frontend Core Engine (86KB • 2076 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> מנוע הלקוח הראשי המפעיל את ה-SPA.</li>
+                <li><strong>ארכיטקטורה:</strong> מחולק לשני עוגנים מרכזיים:
+                    1. <code>RivoStore</code>: מחלקת State Management המנהלת את יתרת המשתמש, פעולות העברה, משיכה, קבלת כסף, יעדי חיסכון ושמירה אוטומטית ב-<code>localStorage</code> תחת מפתח ייחודי למשתמש.
+                    2. <code>UI</code>: אובייקט בקרת ה-UI המנהל את הניווט (Routing ע"י Hash), רינדור דינמי של כל המסכים, מודאלים, הודעות Toast, ומחולל אוואטרים מבוסס ראשי תיבות בעברית (SVG Inline).
+                </li>
+            </ul>
+        </div>
+
+        <!-- 17. style.css -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="color: var(--primary); font-size: 1.25rem;">📄 17. style.css</h3>
+                <span class="type-badge">CSS3 Design System (59KB • 2680 שורות)</span>
+            </div>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
+                <li><strong>מיקום ותפקיד:</strong> גיליון העיצוב המרכזי של האפליקציה כולה.</li>
+                <li><strong>עקרונות עיצוב:</strong> Design System עשיר המבוסס על משתני CSS (Tokens), תמיכה טבעית ב-RTL (כיווניות מימין לשמאל), פריסה רספונסיבית מלאה (שתי חוויות נפרדות: תפריט צד קבוע במחשב מול Bottom Dock Navigation בנייד), גימורי Executive Midnight, כפתורים טקטיליים, ואפס אלמנטים מלאכותיים של AI.</li>
+            </ul>
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch3">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ג' • הסבר קוד שורה אחר שורה</span>
+            <h2 class="chapter-title">פרק ג' – פירוק מעמיק והסבר שורה-אחר-שורה של קוד הליבה</h2>
+            <p class="chapter-subtitle">ניתוח מדויק של שורות הקוד הקריטיות: משמעות המילים, הפעולה שמתרחשת ברמת המעבד והזיכרון, מדוע נבחרה הדרך הזו, ומה יקרה אם נשנה את הקוד.</p>
+        </div>
+
+        <!-- Section 3.1: Program.cs Core Breakdown -->
+        <h3 style="font-size: 1.35rem; color: var(--primary); margin: 28px 0 16px;">3.1 Program.cs – בניית השרת, הזרקת תלויות וה-Security Middleware</h3>
+
+        <div class="code-block-container">
+            <div class="code-block-header">
+                <span>Program.cs (Lines 11-53) - Builder & Service Registration</span>
+                <span>C# .NET 9</span>
+            </div>
+            <div class="code-block-content">var builder = WebApplication.CreateBuilder(args);
+string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
+builder.Services.AddDbContext&lt;AppDbContext&gt;(options => options.UseSqlServer(connectionString));
+builder.Services.AddCors(options => {
+    options.AddPolicy("AllowAll", policy => {
+        policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
+    });
+});
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped&lt;ITokenService, TokenService&gt;();
+builder.Services.AddSingleton&lt;IPasswordResetManager, PasswordResetManager&gt;();
+builder.Services.AddScoped&lt;IEmailService, EmailService&gt;();
+builder.Services.AddControllers();
+var app = builder.Build();</div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">שורת קוד</th>
+                        <th style="width: 35%;">משמעות מילים ופעולה בפועל</th>
+                        <th style="width: 40%;">השלכות ומה יקרה אם נמחק / נשנה</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>var builder = WebApplication.CreateBuilder(args);</code></td>
+                        <td>מאתחל אובייקט מסוג <code>WebApplicationBuilder</code> האחראי על הגדרת סביבת הריצה, קריאת קבצי הגדרות (Configuration), רישום שירותים ל-DI ויומני רישום (Logging).</td>
+                        <td>שורה חובה בכל אפליקציית ASP.NET Core מודרנית (Minimal API). מחיקתה תגרום לשגיאת קומפילציה ולא ניתן יהיה לבנות את השרת כלל.</td>
+                    </tr>
+                    <tr>
+                        <td><code>string connectionString = ...GetConnectionString(...)!;</code></td>
+                        <td>קורא מקובץ <code>appsettings.json</code> את המחרוזת תחת המפתח <code>ConnectionStrings:DefaultConnection</code>. סימן הקריאה (<code>!</code>) הוא Null-forgiving operator המבטיח לקומפיילר שהמחרוזת אינה null.</td>
+                        <td>אם נמחק את השורה או נשנה את שם המפתח, מחרוזת החיבור תהיה ריקה וניסיון החיבור ל-SQL Server ייכשל בזמן עליית השרת (Runtime Exception).</td>
+                    </tr>
+                    <tr>
+                        <td><code>builder.Services.AddDbContext&lt;AppDbContext&gt;(...)</code></td>
+                        <td>רושם את מחלקת ה-Context כ-Scoped Service במיכל ה-DI, ומגדיר להשתמש בספק SQL Server עם מחרוזת החיבור שנשלפה.</td>
+                        <td>ללא שורה זו, ה-Controllers לא יוכלו לקבל את <code>AppDbContext</code> בבנאי שלהם, והשרת יקרוס עם שגיאת <code>InvalidOperationException: Unable to resolve service for type 'AppDbContext'</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>builder.Services.AddMemoryCache();</code></td>
+                        <td>מקצה ומפעיל את שירות <code>IMemoryCache</code> בזיכרון ה-RAM של השרת.</td>
+                        <td>הכרחי עבור <code>TokenService</code> ששומר את סשן המשתמשים בזיכרון. ללא שורה זו, הזרקת <code>IMemoryCache</code> ב-TokenService תיכשל והמשתמשים לא יוכלו להתחבר.</td>
+                    </tr>
+                    <tr>
+                        <td><code>builder.Services.AddScoped&lt;ITokenService, TokenService&gt;();</code></td>
+                        <td>רושם את שירות הטוקנים ברמת מחזור חיים <strong>Scoped</strong> (מופע חדש לכל בקשת HTTP).</td>
+                        <td>מבטיח שהשירות נוצר עבור כל בקשת HTTP ומנוקה בסיומה, תוך שיתוף אותו מופע בין הבקרים באותה בקשה.</td>
+                    </tr>
+                    <tr>
+                        <td><code>builder.Services.AddSingleton&lt;IPasswordResetManager, PasswordResetManager&gt;();</code></td>
+                        <td>רושם את מנהל איפוס הסיסמאות ברמת <strong>Singleton</strong> (מופע יחיד לאורך כל חיי השרת).</td>
+                        <td><strong>קריטי ביותר!</strong> אם היינו רושמים אותו כ-Scoped או Transient, מילון קודי האימות וזמני ה-Cooldown היה מתאפס בסיום כל בקשת HTTP, והמשתמש לעולם לא היה יכול לאמת את הקוד שלו!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="code-block-container">
+            <div class="code-block-header">
+                <span>Program.cs (Lines 180-213) - Security Middleware (חסימת קבצים רגישים)</span>
+                <span>C# .NET 9</span>
+            </div>
+            <div class="code-block-content">app.Use(async (context, next) =>
+{
+    string path = context.Request.Path.Value ?? "";
+    bool isApi = path.StartsWith("/api", StringComparison.OrdinalIgnoreCase) ||
+                 path.StartsWith("/ws", StringComparison.OrdinalIgnoreCase) ||
+                 path.StartsWith("/openapi", StringComparison.OrdinalIgnoreCase) ||
+                 path.StartsWith("/scalar", StringComparison.OrdinalIgnoreCase);
+
+    if (!isApi)
+    {
+        string extension = Path.GetExtension(path).ToLowerInvariant();
+        var blockedFiles = new HashSet&lt;string&gt;(StringComparer.OrdinalIgnoreCase)
+        {
+            ".json", ".cs", ".log", ".db", ".env", ".csv", ".csproj", ".sln", ".config"
+        };
+
+        if (blockedFiles.Contains(extension) ||
+            path.Contains("appsettings", StringComparison.OrdinalIgnoreCase) ||
+            path.Contains("secrets", StringComparison.OrdinalIgnoreCase) ||
+            path.Contains(".git", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsync("Forbidden: Access to this file is blocked.");
+            return;
+        }
+    }
+    await next();
+});</div>
+        </div>
+
+        <div class="speech-box">
+            <div class="speech-box-title">🛡️ למה השורה הזאת קריטית ואיך להסביר אותה לבוחן:</div>
+            <div class="speech-box-text">
+                "מכיוון שהפעלתי <code>UseStaticFiles</code> כדי להגיש דפי HTML ישירות מתיקיית הפרויקט, משתמש זדוני היה יכול לפתוח דפדפן ולכתוב <code>/Program.cs</code> או <code>/appsettings.json</code> ולהוריד את קוד המקור, את מחרוזת החיבור ל-SQL Server ואת מפתחות ה-API! ה-Middleware הזה מיירט כל בקשה <strong>לפני</strong> שהיא מגיעה למגיש הקבצים הסטטיים. אם הבקשה היא לסיומת קוד, קובץ הגדרות, מסד נתונים או תיקיית git – השרת חוסם אותה מיד עם <code>403 Forbidden</code> ועוצר את הצינור ב-<code>return</code> ללא קריאה ל-<code>next()</code>!"
+            </div>
+        </div>
+
+        <!-- Section 3.2: PasswordHasher.cs Breakdown -->
+        <h3 style="font-size: 1.35rem; color: var(--primary); margin: 34px 0 16px;">3.2 PasswordHasher.cs – הצפנה מתקדמת ומניעת Timing Attacks</h3>
+
+        <div class="code-block-container">
+            <div class="code-block-header">
+                <span>PasswordHasher.cs (Lines 18-42) - PBKDF2 Hashing Algorithm</span>
+                <span>C# .NET 9</span>
+            </div>
+            <div class="code-block-content">public static string Hash(string password)
+{
+    if (string.IsNullOrEmpty(password)) return string.Empty;
+
+    byte[] salt = RandomNumberGenerator.GetBytes(SaltSize); // 16 random bytes
+
+    byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
+        Encoding.UTF8.GetBytes(password),
+        salt,
+        Iterations, // 100,000 iterations
+        HashAlgorithmName.SHA256,
+        KeySize); // 32 bytes
+
+    string saltBase64 = Convert.ToBase64String(salt);
+    string hashBase64 = Convert.ToBase64String(hash);
+
+    return "pbkdf2$" + Iterations + "$" + saltBase64 + "$" + hashBase64;
+}</div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>חלק בקוד</th>
+                        <th>הסבר הנדסי ומטרת הבחירה</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>RandomNumberGenerator.GetBytes(16)</code></td>
+                        <td>מייצר 16 בתים קריפטוגרפיים אקראיים אמיתיים (CSPRNG). ה-Salt מבטיח שגם אם 100 משתמשים יבחרו את הסיסמה "123456", ההאש של כל אחד מהם במסד יהיה שונה לחלוטין! זה מגן במאה אחוז מפני טבלאות Rainbow Tables מוכנות מראש.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Rfc2898DeriveBytes.Pbkdf2(...)</code></td>
+                        <td>מריץ את אלגוריתם ה-Key Derivation התקני (RFC 2898) תוך שימוש ב-SHA-256 וב-100,000 סבבים. העלות החישובית הגבוהה הופכת ניסיונות פיצוח ב-GPU (כרטיסי מסך) לבלתי ישימים.</td>
+                    </tr>
+                    <tr>
+                        <td><code>"pbkdf2$100000$salt$hash"</code></td>
+                        <td>מבנה אחסון סטנדרטי (Modular Crypt Format). מאפשר לשרת לדעת בעתיד באיזה אלגוריתם וכמה איטרציות נשמרה הסיסמה מבלי לשנות את מבנה הטבלה.</td>
+                    </tr>
+                    <tr>
+                        <td><code>CryptographicOperations.FixedTimeEquals(...)</code></td>
+                        <td>בפונקציה <code>Verify</code>, במקום לבצע השוואת מחרוזות רגילה (<code>==</code>) שעוצרת בתו השגוי הראשון ומאפשרת Timing Attacks, הפונקציה מבצעת השוואת זמנים קבועה (Constant-Time Comparison) של כל הבתים תמיד!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 3.3: AuthController.cs Login Breakdown -->
+        <h3 style="font-size: 1.35rem; color: var(--primary); margin: 34px 0 16px;">3.3 AuthController.cs – לוגיקת ההתחברות (Login) ושיפור אבטחה שקט</h3>
+
+        <div class="code-block-container">
+            <div class="code-block-header">
+                <span>AuthController.cs (Lines 43-120) - Login Action</span>
+                <span>C# .NET 9</span>
+            </div>
+            <div class="code-block-content">[HttpPost("login")]
+public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
+{
+    if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
+        return BadRequest(new ApiResponse { Success = false, Message = "חובה למלא שם משתמש/אימייל וסיסמה" });
+
+    string cleanInput = request.Username.Trim();
+
+    var user = await _context.Users.FirstOrDefaultAsync(u =>
+        u.Username == cleanInput ||
+        (u.Email != null && u.Email.ToLower() == cleanInput.ToLower()));
+
+    if (user == null)
+        return Unauthorized(new ApiResponse { Success = false, Message = "שם משתמש/אימייל או סיסמה שגויים" });
+
+    bool passwordOk = PasswordHasher.Verify(request.Password, user.Password);
+
+    if (!passwordOk)
+        return Unauthorized(new ApiResponse { Success = false, Message = "שם משתמש/אימייל או סיסמה שגויים" });
+
+    // שדרוג שקט להצפנת PBKDF2 במידה והמשתמש נוצר בעבר
+    if (!PasswordHasher.IsPbkdf2(user.Password))
+    {
+        user.Password = PasswordHasher.Hash(request.Password);
+        await _context.SaveChangesAsync();
+    }
+
+    string token = _tokenService.CreateToken(user);
+    bool isAdmin = TokenService.IsAdminUser(user.Username, user.Email);
+
+    return Ok(new ApiResponse {
+        Success = true,
+        Message = "התחברת בהצלחה!",
+        Token = token,
+        User = new UserDto { UserID = user.UserID, Username = user.Username, Email = user.Email, IsAdmin = isAdmin }
+    });
+}</div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>שורה ומנגנון</th>
+                        <th>הסבר והחלטה עיצובית</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>[FromBody] LoginRequest request</code></td>
+                        <td>מורה למנגנון ה-Model Binding של ASP.NET Core לקרוא את גוף הבקשה (HTTP Request Body) מפורמט JSON ולהמיר אותו ישירות לאובייקט C# מסוג <code>LoginRequest</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>FirstOrDefaultAsync(u => u.Username == cleanInput || ...)</code></td>
+                        <td>שאילתת LINQ אסינכרונית מתורגמת ישירות לפקודת <code>SELECT TOP 1 * FROM Users WHERE ...</code> ב-SQL Server. הפעולה אסינכרונית (<code>await</code>), מה שמשחרר את ה-Thread של השרת לטפל בבקשות אחרות בזמן ש-SQL מבצע את החיפוש.</td>
+                    </tr>
+                    <tr>
+                        <td>הודעת שגיאה עמומה ("שם משתמש או סיסמה שגויים")</td>
+                        <td>החלטת אבטחה קריטית (User Enumeration Prevention): לא אומרים למשתמש "המשתמש לא קיים" או "הסיסמה לא נכונה", אלא הודעה אחידה כדי שתוקף לא יוכל לגלות אילו שמות משתמש קיימים במערכת.</td>
+                    </tr>
+                    <tr>
+                        <td>שדרוג שקט (Transparent Migration)</td>
+                        <td>אם המשתמש נרשם במקור בגרסה ישנה של המערכת שבה ההצפנה הייתה פשוטה יותר, ברגע שהוא מקליד את הסיסמה הנכונה השרת מצפין אותה מחדש ב-PBKDF2 ושומר במסד הנתונים מבלי להפריע למשתמש!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch4">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ד' • ניתוח מחלקות ו-OOP</span>
+            <h2 class="chapter-title">פרק ד' – מחלקות (Classes) וארכיטקטורת מונחית-עצמים</h2>
+            <p class="chapter-subtitle">סקירה מעמיקה של כל מחלקה בפרויקט: שדות, מאפיינים, בנאי הזרקת תלויות (DI), שיטות וקשרים בין עצמים.</p>
+        </div>
+
+        <div class="speech-box">
+            <div class="speech-box-title">🧠 מה להסביר לבוחן על מושג המחלקה (Class) בפרויקט:</div>
+            <div class="speech-box-text">
+                "מחלקה (Class) היא תבנית (Blueprint) המגדירה מאפיינים (Properties) והתנהגויות (Methods). בפרויקט שלי השתמשתי במחלקות לחמישה תפקידים מוגדרים:
+                1. <strong>Entity Models (User):</strong> ייצוג טבלאות נתונים ב-SQL Server.
+                2. <strong>Data Access (AppDbContext):</strong> ניהול החיבור והשאילתות מול המסד.
+                3. <strong>Controllers (AuthController, AdminController):</strong> קליטת בקשות HTTP והחזרת תשובות JSON.
+                4. <strong>Services (TokenService, PasswordResetManager, EmailService):</strong> לוגיקה עסקית ומחזור חיים מבוסס Dependency Injection.
+                5. <strong>DTOs:</strong> מבני נתונים להעברה מאובטחת בין הלקוח לשרת."
+            </div>
+        </div>
+
+        <!-- 1. User Class -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">1. המחלקה User (ישויות מסד הנתונים)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>Models/User.cs</code> | <strong>תפקיד:</strong> מייצגת רשומת משתמש בטבלה <code>Users</code>.</p>
+            <div class="table-wrap">
+                <table class="custom-table">
+                    <thead>
+                        <tr><th>מאפיין (Property)</th><th>סוג נתונים</th><th>הגדרות ו-Annotations</th><th>הסבר תפקיד</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>UserID</code></td><td><code>int</code></td><td><code>[Key], [DatabaseGenerated(Identity)]</code></td><td>מזהה ייחודי ראשי, מתקדם ב-1 בכל רשומה חדשה.</td></tr>
+                        <tr><td><code>Username</code></td><td><code>string</code></td><td><code>[Required], [MaxLength(100)]</code></td><td>שם המשתמש (שדה חובה ייחודי).</td></tr>
+                        <tr><td><code>Email</code></td><td><code>string?</code></td><td><code>[MaxLength(150)]</code></td><td>כתובת אימייל (Nullable, יכול להיות ריק).</td></tr>
+                        <tr><td><code>Password</code></td><td><code>string</code></td><td><code>[Required]</code></td><td>האש הסיסמה המוצפנת (נשמרת במחרוזת בפורמט PBKDF2).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-secondary);"><strong>כיצד נוצר אובייקט?</strong> ע"י <code>new User { Username = cleanUsername, Email = cleanEmail, Password = PasswordHasher.Hash(...) }</code> בעת הרשמה רגילה או יצירה ע"י מנהל.</p>
+        </div>
+
+        <!-- 2. AppDbContext Class -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">2. המחלקה AppDbContext (שכבת ה-ORM)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>Data/AppDbContext.cs</code> | <strong>יורשת מ-:</strong> <code>DbContext</code> של Entity Framework Core.</p>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.94rem;">
+                <li><strong>מאפיינים:</strong> <code>public DbSet&lt;User&gt; Users { get; set; }</code> – מאפשר לבצע פעולות CRUD (Create, Read, Update, Delete) על טבלת המשתמשים ב-SQL.</li>
+                <li><strong>בנאי (Constructor):</strong> <code>public AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : base(options)</code> – מקבל דרך מנגנון ה-Dependency Injection את הגדרות החיבור (UseSqlServer ומחרוזת ההתחברות).</li>
+                <li><strong>פעולות:</strong> <code>OnModelCreating(ModelBuilder modelBuilder)</code> – מגדיר באופן מפורש (Fluent API) את שם הטבלה ("Users"), מפתח ראשי, ואורכי עמודות.</li>
+            </ul>
+        </div>
+
+        <!-- 3. AuthController Class -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">3. המחלקה AuthController (בקר האותנטיקציה)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>Controllers/AuthController.cs</code> | <strong>יורשת מ-:</strong> <code>ControllerBase</code> | <strong>קידומת נתיב:</strong> <code>[Route("api")]</code></p>
+            <p style="font-size: 0.92rem; margin-bottom: 10px;"><strong>הזרקת תלויות (Constructor Injection):</strong></p>
+            <div class="code-block-container" style="margin: 10px 0;">
+                <div class="code-block-content" style="padding: 10px 14px; font-size: 0.84rem;">public AuthController(
+    AppDbContext context,
+    ILogger&lt;AuthController&gt; logger,
+    IConfiguration configuration,
+    IEmailService emailService,
+    ITokenService tokenService,
+    IPasswordResetManager resetManager)</div>
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.7;">
+                הבנאי מקבל את כל השירותים הדרושים ממיכל ה-DI ללא תלות ישירה (Inversion of Control - IoC), מה שמאפשר תחזוקה נוחה ובדיקות יחידה (Unit Tests).
+            </p>
+        </div>
+
+        <!-- 4. TokenService & UserSession -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">4. המחלקות TokenService ו-UserSession (ניהול טוקנים)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>Services/TokenService.cs</code> ו-<code>ITokenService.cs</code></p>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.94rem;">
+                <li><strong>UserSession:</strong> אובייקט POCO המאחסן בזיכרון ה-RAM: <code>UserID</code>, <code>Username</code>, <code>Email</code>, <code>IsAdmin</code>, <code>CreatedAt</code>.</li>
+                <li><strong>TokenService:</strong> ממשק את <code>ITokenService</code>. מקבל בבנאי את <code>IMemoryCache</code> ומנהל את יצירת הטוקנים (<code>RandomNumberGenerator.GetBytes(32)</code>), בדיקת תקינותם ומחיקתם בהתנתקות.</li>
+            </ul>
+        </div>
+
+        <!-- 5. PasswordResetManager & PasswordResetRecord -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">5. המחלקות PasswordResetManager ו-PasswordResetRecord (מנוע איפוס סיסמאות)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>Services/PasswordResetManager.cs</code> ו-<code>IPasswordResetManager.cs</code></p>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.94rem;">
+                <li><strong>PasswordResetRecord:</strong> אובייקט המכיל את קוד האימות (6 ספרות), זמן יצירה, זמן תפוגה (10 דקות), זמן שליחה אחרונה (לבדיקת Cooldown של 60 שניות), מונה ניסיונות שגויים (FailedAttempts), ודגל שימוש (IsUsed).</li>
+                <li><strong>PasswordResetManager:</strong> מנהל את הנתונים באמצעות <code>ConcurrentDictionary&lt;string, PasswordResetRecord&gt;</code> – מבנה נתונים בטוח לתהליכונים מקבילים (Thread-Safe) המונע התנגשויות (Race Conditions).</li>
+            </ul>
+        </div>
+
+        <!-- 6. Client Classes: RivoStore -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">6. מחלקת צד הלקוח: RivoStore (ניהול מצב האפליקציה)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>app.js</code> (Lines 50-660) | <strong>סביבה:</strong> Client-Side JavaScript (ES6 Class)</p>
+            <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.94rem;">
+                <li><strong>תפקיד:</strong> Single Source of Truth של נתוני המשתמש המחובר בדפדפן (יתרת חשבון, כרטיסים, חשבונות בנק, יעדי חיסכון, אנשי קשר והיסטוריית תנועות).</li>
+                <li><strong>שדות מופע (Instance Properties):</strong>
+                    <code>this.currentUser</code> (שם, מזהה, אימייל), <code>this.storageKey</code> (מפתח ייחודי ב-localStorage לכל משתמש: <code>rivo_data_&lt;userID&gt;</code>), <code>this.data</code> (הארנק המלא).
+                </li>
+                <li><strong>שיטות ליבה:</strong>
+                    <code>save()</code>, <code>transfer(...)</code>, <code>requestMoney(...)</code>, <code>deposit(...)</code>, <code>addContact(...)</code>, <code>addGoal(...)</code>, <code>depositToGoal(...)</code>.
+                </li>
+            </ul>
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch5">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ה' • ניתוח פונקציות ומתודות</span>
+            <h2 class="chapter-title">פרק ה' – פעולות ופונקציות (Methods & Functions)</h2>
+            <p class="chapter-subtitle">פירוק מקיף לכל פונקציה: מטרתה, מי קורא לה, פרמטרים, ערך מוחזר, שלבי ביצוע, טיפול בשגיאות ודוגמת ריצה.</p>
+        </div>
+
+        <div class="table-wrap">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">שם הפעולה</th>
+                        <th style="width: 25%;">פרמטרים וערך מוחזר</th>
+                        <th style="width: 35%;">שלבי ביצוע ולוגיקה</th>
+                        <th style="width: 20%;">טיפול בשגיאות ומקרי קצה</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Login -->
+                    <tr>
+                        <td>
+                            <strong>AuthController.Login</strong><br>
+                            <span class="method-badge post">POST</span> <code>/api/login</code>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>[FromBody] LoginRequest request</code> (Username, Password)<br>
+                            <strong>פלט:</strong> <code>Task&lt;IActionResult&gt;</code> (מחזיר 200 OK עם Token ו-UserDto או 400/401)
+                        </td>
+                        <td>
+                            1. בדיקת תקינות שהשדות אינם ריקים.<br>
+                            2. חיפוש המשתמש במסד לפי שם משתמש או אימייל.<br>
+                            3. אימות הסיסמה בעזרת <code>PasswordHasher.Verify</code>.<br>
+                            4. שדרוג שקט להצפנת PBKDF2 אם נדרש.<br>
+                            5. יצירת טוקן חדש ב-MemoryCache והחזרתו ללקוח.
+                        </td>
+                        <td>אם המשתמש לא נמצא או הסיסמה שגויה – מוחזר <code>401 Unauthorized</code> עם הודעה אחידה למניעת User Enumeration.</td>
+                    </tr>
+
+                    <!-- Signup -->
+                    <tr>
+                        <td>
+                            <strong>AuthController.Signup</strong><br>
+                            <span class="method-badge post">POST</span> <code>/api/signup</code>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>[FromBody] SignupRequest request</code> (Username, Email, Password)<br>
+                            <strong>פלט:</strong> <code>Task&lt;IActionResult&gt;</code> (200 OK או 400 BadRequest)
+                        </td>
+                        <td>
+                            1. ולידציה של שדות החובה.<br>
+                            2. בדיקת קיום שם משתמש במסד (<code>AnyAsync</code>).<br>
+                            3. בדיקת קיום כתובת אימייל במסד.<br>
+                            4. הצפנת הסיסמה ע"י <code>PasswordHasher.Hash</code>.<br>
+                            5. שמירת המשתמש ב-SQL Server והנפקת טוקן התחברות מיידי.
+                        </td>
+                        <td>אם שם המשתמש או האימייל כבר קיימים – מוחזר <code>400 BadRequest</code> עם הודעת שגיאה ברורה בעברית.</td>
+                    </tr>
+
+                    <!-- ForgotPassword -->
+                    <tr>
+                        <td>
+                            <strong>AuthController.ForgotPassword</strong><br>
+                            <span class="method-badge post">POST</span> <code>/api/forgot-password</code>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>[FromBody] ForgotPasswordRequest request</code> (EmailOrUsername)<br>
+                            <strong>פלט:</strong> <code>Task&lt;IActionResult&gt;</code> (200 OK, 404, 429)
+                        </td>
+                        <td>
+                            1. איתור המשתמש לפי אימייל או שם משתמש.<br>
+                            2. בדיקת Rate Limiting (המתנה של 60 שניות).<br>
+                            3. הפקת קוד 6 ספרות אקראי ע"י <code>PasswordResetManager</code>.<br>
+                            4. שליחת הודעת דוא"ל מעוצבת ע"י <code>EmailService</code>.
+                        </td>
+                        <td>אם המשתמש ביקש קוד לפני שחלפו 60 שניות – מוחזר <code>429 Too Many Requests</code> עם מספר השניות שנותר להמתין.</td>
+                    </tr>
+
+                    <!-- VerifyResetCode -->
+                    <tr>
+                        <td>
+                            <strong>AuthController.VerifyResetCode</strong><br>
+                            <span class="method-badge post">POST</span> <code>/api/verify-reset-code</code>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>[FromBody] VerifyResetCodeRequest request</code> (Email, Code)<br>
+                            <strong>פלט:</strong> <code>Task&lt;IActionResult&gt;</code> (200 OK או 400)
+                        </td>
+                        <td>
+                            1. אימות שהקוד בתוקף (פחות מ-10 דקות).<br>
+                            2. בדיקה שהקוד לא נוצל בעבר.<br>
+                            3. בדיקה שהקוד לא ננעל עקב 5 טעויות.<br>
+                            4. השוואה בטוחה של הקוד (FixedTimeEquals).
+                        </td>
+                        <td>אם הקוד שגוי – סופר ניסיון כושל ומחזיר למשתמש כמה ניסיונות נותרו לו עד נעילה.</td>
+                    </tr>
+
+                    <!-- ResetPassword -->
+                    <tr>
+                        <td>
+                            <strong>AuthController.ResetPassword</strong><br>
+                            <span class="method-badge post">POST</span> <code>/api/reset-password</code>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>[FromBody] ResetPasswordRequest request</code> (Email, Code, NewPassword)<br>
+                            <strong>פלט:</strong> <code>Task&lt;IActionResult&gt;</code> (200 OK או 400)
+                        </td>
+                        <td>
+                            1. שריפת הקוד וביטולו (<code>ConsumeCode</code>).<br>
+                            2. אימות אורך הסיסמה החדשה (לפחות 6 תווים).<br>
+                            3. הצפנת הסיסמה החדשה ב-PBKDF2 ושמירתה במסד הנתונים.
+                        </td>
+                        <td>אם הקוד כבר נוצל או פג תוקפו – מוחזר <code>400 BadRequest</code> והסיסמה אינה משתנה.</td>
+                    </tr>
+
+                    <!-- PasswordHasher.Hash -->
+                    <tr>
+                        <td>
+                            <strong>PasswordHasher.Hash</strong><br>
+                            <span class="type-badge">Static Crypto Method</span>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>string password</code><br>
+                            <strong>פלט:</strong> <code>string</code> (בפורמט <code>pbkdf2$100000$salt$hash</code>)
+                        </td>
+                        <td>
+                            1. הגרלת 16 בתים אקראיים (Salt) בעזרת <code>RandomNumberGenerator</code>.<br>
+                            2. הפעלת <code>Rfc2898DeriveBytes.Pbkdf2</code> עם 100,000 איטרציות, SHA-256 ו-KeySize של 32 בתים.<br>
+                            3. המרת הבתים ל-Base64 והרכבת מחרוזת המודולר.
+                        </td>
+                        <td>אם הסיסמה ריקה או null – מחזיר מחרוזת ריקה.</td>
+                    </tr>
+
+                    <!-- PasswordHasher.Verify -->
+                    <tr>
+                        <td>
+                            <strong>PasswordHasher.Verify</strong><br>
+                            <span class="type-badge">Static Crypto Method</span>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>string enteredPassword, string storedPassword</code><br>
+                            <strong>פלט:</strong> <code>bool</code> (true אם הסיסמה תקינה, אחרת false)
+                        </td>
+                        <td>
+                            1. פירוק המחרוזת השמורה לפי הדולר (<code>$</code>).<br>
+                            2. חילוץ מספר האיטרציות, ה-Salt וההאש המקורי.<br>
+                            3. חישוב האש מחדש עבור הסיסמה שהוקלדה.<br>
+                            4. השוואה ע"י <code>CryptographicOperations.FixedTimeEquals</code>.
+                        </td>
+                        <td>תומך גם בבדיקת סיסמאות ישנות (Legacy SHA-256) במידה והסיסמה לא מתחילה ב-<code>pbkdf2$</code>.</td>
+                    </tr>
+
+                    <!-- TokenService.CreateToken -->
+                    <tr>
+                        <td>
+                            <strong>TokenService.CreateToken</strong><br>
+                            <span class="type-badge">Service Method</span>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>User user</code><br>
+                            <strong>פלט:</strong> <code>string</code> (טוקן התחברות בפורמט <code>rivo_hex</code>)
+                        </td>
+                        <td>
+                            1. יצירת 32 בתים אקראיים והמרתם ל-Hex.<br>
+                            2. יצירת אובייקט <code>UserSession</code> עם מזהה, שם, אימייל ודגל אדמין.<br>
+                            3. שמירה ב-<code>IMemoryCache</code> עם Sliding Expiration של 7 ימים.
+                        </td>
+                        <td>מחזיר את הטוקן לדפדפן כדי שיישמר ב-<code>localStorage</code> ויועבר בכל כותרת Authorization.</td>
+                    </tr>
+
+                    <!-- AdminController.CheckAdminAccess -->
+                    <tr>
+                        <td>
+                            <strong>AdminController.CheckAdminAccess</strong><br>
+                            <span class="type-badge">Security Guard Method</span>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>out IActionResult? errorResult</code> (קורא מ-<code>Request.Headers["Authorization"]</code>)<br>
+                            <strong>פלט:</strong> <code>bool</code> (true אם מורשה, false אם חסום)
+                        </td>
+                        <td>
+                            1. שליפת כותרת <code>Authorization: Bearer rivo_xxxx</code> מהבקשה.<br>
+                            2. אימות הטוקן ב-<code>TokenService.ValidateToken</code> (אם פג/שגוי – מחזיר <code>401 Unauthorized</code>).<br>
+                            3. בדיקה האם המשתמש הוא מנהל מערכת (<code>session.IsAdmin == true</code>).<br>
+                            4. אם אינו מנהל – מחזיר <code>403 Forbidden</code>.<br>
+                            5. אם מנהל מאומת – מחזיר <code>true</code> ומאפשר את ביצוע הפעולה.
+                        </td>
+                        <td>שומר סף קריטי שמגן על כל נקודות הקצה של הניהול (GetUsers, CreateUser, UpdateUser, DeleteUser, GetStats).</td>
+                    </tr>
+
+                    <!-- RivoStore.transfer (Client) -->
+                    <tr>
+                        <td>
+                            <strong>RivoStore.transfer</strong><br>
+                            <span class="type-badge">Client Store Method (JS)</span>
+                        </td>
+                        <td>
+                            <strong>קלט:</strong> <code>toPhone, toName, amount, note, source</code><br>
+                            <strong>פלט:</strong> <code>{ success: boolean, message: string, tx: object }</code>
+                        </td>
+                        <td>
+                            1. המרת הסכום למספר עשרוני ווידוא שהוא חיובי.<br>
+                            2. בדיקה שיתרת הארנק גדולה או שווה לסכום ההעברה.<br>
+                            3. הפחתת הסכום מ-<code>this.data.balance</code>.<br>
+                            4. יצירת רשומת תנועה (Transaction) חדשה והוספתה לראש הרשימה.<br>
+                            5. שמירת הנתונים המעודכנים ב-<code>localStorage</code> (<code>this.save()</code>).
+                        </td>
+                        <td>אם היתרה אינה מספיקה – הפעולה נעצרת מיד ומחזירה הודעת שגיאה בעברית "יתרת הארנק אינה מספיקה".</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch6">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ו' • מילון טכנולוגי מקצועי</span>
+            <h2 class="chapter-title">פרק ו' – מושגים טכנולוגיים והנדסיים בפרויקט</h2>
+            <p class="chapter-subtitle">הסבר פשוט, הגדרה מקצועית, מיקום בקוד ושאלת בוחן לכל מושג טכנולוגי שקיים בפועל במערכת.</p>
+        </div>
+
+        <div class="qa-grid">
+
+            <!-- 1. REST API -->
+            <div class="qa-card">
+                <div class="qa-q">🌐 1. REST API (Representational State Transfer)</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> שפת התקשורת שבאמצעותה הדפדפן שולח פקודות ומקבל נתונים מהשרת בפורמט טקסט קל לקריאה (JSON).<br>
+                    <strong>הסבר מקצועי:</strong> סגנון ארכיטקטורה מבוסס פרוטוקול HTTP, המשתמש במתודות סטנדרטיות (GET לשליפה, POST ליצירה, PUT לעדכון, DELETE למחיקה) ללא שמירת מצב (Stateless).<br>
+                    <strong>היכן מופיע בפרויקט?</strong> בכל ה-Controllers (כמו <code>[HttpPost("login")]</code>, <code>[HttpGet("users")]</code>, <code>[HttpDelete("users/{id}")]</code>).<br>
+                    <strong>דוגמה מהקוד:</strong> <code>[HttpPost("login")] public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)</code><br>
+                    <strong>שאלת בוחן אפשרית:</strong> "מדוע בחרת ב-POST עבור התחברות ולא ב-GET?"<br>
+                    <em>תשובה:</em> "ב-GET הנתונים מועברים בשורת הכתובת (URL Parameters), מה שחושף את הסיסמה בהיסטוריית הדפדפן וביומני השרת. ב-POST הנתונים מועברים מוצפנים בגוף הבקשה (Request Body)."
+                </div>
+            </div>
+
+            <!-- 2. Entity Framework Core (ORM) -->
+            <div class="qa-card">
+                <div class="qa-q">🗄️ 2. Entity Framework Core & ORM</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> מתרגם שמאפשר לנו לעבוד עם מסד הנתונים בעזרת אובייקטים ומחלקות ב-C# במקום לכתוב פקודות SQL ידניות.<br>
+                    <strong>הסבר מקצועי:</strong> Object-Relational Mapper (ORM) הממפה מחלקות (כמו <code>User</code>) לטבלאות ב-SQL Server. מייצר אוטומטית שאילתות T-SQL ומנהל שמירת שינויים (Change Tracking).<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>Data/AppDbContext.cs</code> וכל הפניות באמצעות <code>_context.Users</code>.<br>
+                    <strong>דוגמה מהקוד:</strong> <code>await _context.Users.FirstOrDefaultAsync(u => u.Username == cleanInput);</code><br>
+                    <strong>שאלת בוחן אפשרית:</strong> "איך ה-ORM מגן מפני מתקפת SQL Injection?"<br>
+                    <em>תשובה:</em> "EF Core משתמש אוטומטית ב-Parameterized Queries, כך שכל קלט של משתמש מטופל כערך (Value) בלבד ולא כחלק מפקודת ה-SQL הניתנת להרצה."
+                </div>
+            </div>
+
+            <!-- 3. Dependency Injection (DI) -->
+            <div class="qa-card">
+                <div class="qa-q">💉 3. Dependency Injection (הזרקת תלויות)</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> במקום שכל מחלקה תייצר בעצמה (באמצעות <code>new</code>) את הכלים שהיא צריכה, השרת "מזריק" לה אותם מוכנים דרך הבנאי שלה.<br>
+                    <strong>הסבר מקצועי:</strong> תבנית עיצוב (Design Pattern) המממשת את עקרון Inversion of Control (IoC). ה-IoC Container של .NET אחראי על יצירת המופעים וניהול מחזור חייהם.<br>
+                    <strong>שלושת מחזורי החיים בפרויקט:</strong>
+                    1. <strong>Scoped:</strong> מופע יחיד לכל בקשת HTTP (כמו <code>AppDbContext</code> ו-<code>TokenService</code>).
+                    2. <strong>Singleton:</strong> מופע יחיד לכל אורך ריצת השרת (כמו <code>PasswordResetManager</code>).
+                    3. <strong>Transient:</strong> מופע חדש בכל פעם שמבקשים את השירות.<br>
+                    <strong>דוגמה מהקוד:</strong> <code>builder.Services.AddScoped&lt;ITokenService, TokenService&gt;();</code> ב-<code>Program.cs</code>, והבנאי של <code>AuthController</code> שמקבל <code>ITokenService tokenService</code>.<br>
+                    <strong>שאלת בוחן אפשרית:</strong> "מדוע בחרת ב-Singleton עבור PasswordResetManager?"<br>
+                    <em>תשובה:</em> "כדי שרשומות קודי האימות וזמני ה-Cooldown של המשתמשים יישמרו בזיכרון השרת בין בקשות שונות של הדפדפן ולא יימחקו בסיום הבקשה."
+                </div>
+            </div>
+
+            <!-- 4. PBKDF2 Hashing & Salt -->
+            <div class="qa-card">
+                <div class="qa-q">🔒 4. PBKDF2 Password Hashing & Salting</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> מנגנון שמערבל את הסיסמה עם תבלין אקראי (Salt) ומריץ עליה 100,000 סבבי הצפנה, כך שלעולם לא ניתן לחלץ ממנה את הסיסמה המקורית.<br>
+                    <strong>הסבר מקצועי:</strong> Password-Based Key Derivation Function 2 (RFC 2898) – אלגוריתם Cryptographic Hash איטי במכוון. ה-Salt מונע התקפות של טבלאות Rainbow Tables, ומספר האיטרציות הגבוה מנטרל ניסיונות פריצה בכרטיסי מסך רבי-עוצמה (GPUs).<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>Services/PasswordHasher.cs</code>.<br>
+                    <strong>דוגמה מהקוד:</strong> <code>Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 100000, HashAlgorithmName.SHA256, 32);</code><br>
+                    <strong>שאלת בוחן אפשרית:</strong> "מה ההבדל בין הצפנה (Encryption) לבין גיבוב (Hashing)?"<br>
+                    <em>תשובה:</em> "הצפנה היא פעולה דו-כיוונית שניתן לפענח עם מפתח (Decrypt). גיבוב (Hashing) הוא פעולה חד-כיוונית בלבד (One-Way) שלעולם לא ניתן להחזיר ממנה את הטקסט המקורי."
+                </div>
+            </div>
+
+            <!-- 5. Timing Attacks & FixedTimeEquals -->
+            <div class="qa-card">
+                <div class="qa-q">⏱️ 5. Timing Attacks & CryptographicOperations.FixedTimeEquals</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> מניעת היכולת של האקרים לנחש סיסמאות או קודי אימות על ידי מדידת המאיות-שנייה שלוקח למחשב לבדוק את התווים.<br>
+                    <strong>הסבר מקצועי:</strong> השוואת מחרוזות רגילה (<code>==</code>) עוצרת מיד בתו הראשון שאינו תואם (Short-Circuit Evaluation). הפונקציה <code>FixedTimeEquals</code> מבצעת בדיקה של כל הבתים תמיד באותו זמן קבוע (O(n)), ללא תלות במיקום הטעות.<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>PasswordHasher.Verify</code> ו-<code>PasswordResetManager.VerifyCode</code>.<br>
+                    <strong>דוגמה מהקוד:</strong> <code>CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);</code>
+                </div>
+            </div>
+
+            <!-- 6. MemoryCache & Sliding Expiration -->
+            <div class="qa-card">
+                <div class="qa-q">⚡ 6. MemoryCache & Sliding Expiration</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> שמירת מידע בזיכרון ה-RAM המהיר של השרת במקום במסד הנתונים, כאשר תוקף המידע מתחדש כל עוד המשתמש פעיל.<br>
+                    <strong>הסבר מקצועי:</strong> מנגנון In-Memory Cache. ב-Sliding Expiration, בכל פעם שהמשתמש מבצע פעולה, תוקף הטוקן מתאפס ל-7 ימים מלאים קדימה. אם חלפו 7 ימים ללא פעילות – הסשן נמחק אוטומטית מהזיכרון.<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>Services/TokenService.cs</code>.<br>
+                    <strong>דוגמה מהקוד:</strong> <code>_cache.Set(cacheKey, session, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromDays(7) });</code>
+                </div>
+            </div>
+
+            <!-- 7. CORS (Cross-Origin Resource Sharing) -->
+            <div class="qa-card">
+                <div class="qa-q">🌍 7. CORS (Cross-Origin Resource Sharing)</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> מנגנון אבטחה בדפדפן שמונע מאתרים בכתובת אחת (למשל localhost:5500) לפנות לשרת בכתובת אחרת (localhost:5000) ללא אישור מפורש מהשרת.<br>
+                    <strong>הסבר מקצועי:</strong> השרת שולח כותרות HTTP מיוחדות (כגון <code>Access-Control-Allow-Origin: *</code>) המאשרות לדפדפן לבצע פניות AJAX / Fetch מכל מקור.<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>Program.cs</code> (שורות 24-32 ו-172).<br>
+                    <strong>דוגמה מהקוד:</strong> <code>app.UseCors("AllowAll");</code>
+                </div>
+            </div>
+
+            <!-- 8. WebSockets (בזמן אמת) -->
+            <div class="qa-card">
+                <div class="qa-q">🔌 8. WebSockets & Heartbeat (PING / PONG)</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> צינור תקשורת פתוח ורציף בין הדפדפן לשרת, המאפשר לשלוח הודעות מיידיות לשני הכיוונים ללא צורך לרענן את הדף.<br>
+                    <strong>הסבר מקצועי:</strong> פרוטוקול רשת מעל TCP (<code>ws://</code>) המבצע Handshake ראשוני מעל HTTP וממשיך בחיבור Full-Duplex מתמשך. בפרויקט נבנה מנגנון בדיקת דופק (Heartbeat): הדפדפן שולח PING והשרת מחזיר PONG מיידי.<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>Program.cs</code> (שורה 175-178) ו-<code>Services/ServerStatusSocket.cs</code>.<br>
+                    <strong>דוגמה מהקוד:</strong> <code>if (receivedText.Equals("PING")) await webSocket.SendAsync(pongBytes, ...);</code>
+                </div>
+            </div>
+
+            <!-- 9. Single Page Application (SPA) & LocalStorage -->
+            <div class="qa-card">
+                <div class="qa-q">📱 9. Single Page Application (SPA) & LocalStorage State</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> אפליקציית ווב שרצה כולה בדף HTML יחיד שאינו מתרענן לעולם; המעבר בין מסכים מתבצע מיידית באמצעות JavaScript שמציג ומסתיר חלקים.<br>
+                    <strong>הסבר מקצועי:</strong> ניתוב מבוסס Hash Routing (<code>#transfer</code>, <code>#contacts</code>, <code>#goals</code>). נתוני המשתמש (יתרה, כרטיסים, תנועות) מנוהלים ב-Reactive State ע"י מחלקת <code>RivoStore</code> ונשמרים ב-<code>localStorage</code> תחת מפתח ייחודי (<code>rivo_data_&lt;userID&gt;</code>).<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>index.html</code> ו-<code>app.js</code>.
+                </div>
+            </div>
+
+            <!-- 10. Role-Based Access Control (RBAC) -->
+            <div class="qa-card">
+                <div class="qa-q">👑 10. Role-Based Access Control (RBAC)</div>
+                <div class="qa-a">
+                    <strong>הגדרה פשוטה:</strong> חלוקת סמכויות והרשאות במערכת לפי תפקיד המשתמש – משתמש רגיל יכול לראות רק את הארנק שלו, ואדמין יכול לצפות ולנהל את כל המשתמשים.<br>
+                    <strong>הסבר מקצועי:</strong> ניהול הרשאות מבוסס דגל <code>IsAdmin</code> בתוך ה-<code>UserSession</code>. השרת מוודא את ההרשאה ב-<code>AdminController.CheckAdminAccess</code> וחוסם משתמשים רגילים עם <code>403 Forbidden</code>.<br>
+                    <strong>היכן מופיע בפרויקט?</strong> <code>Controllers/AdminController.cs</code> ו-<code>TokenService.IsAdminUser</code>.
+                </div>
+            </div>
+
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch7">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ז' • תרשימי זרימת מידע</span>
+            <h2 class="chapter-title">פרק ז' – תרשימי זרימת מידע ותהליכים (System Flowcharts)</h2>
+            <p class="chapter-subtitle">תרשימים הנדסיים מפורטים המדגימים צעד-אחר-צעד את נתיב המידע מהדפדפן לשרת, למסד הנתונים ובחזרה.</p>
+        </div>
+
+        <!-- Flow 1: Signup Flow -->
+        <h3 style="font-size: 1.3rem; color: var(--primary); margin: 24px 0 14px;">1. תרשים תהליך הרשמת משתמש חדש (Signup Flow)</h3>
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">הזנת פרטים ובדיקת תקינות בלקוח (Client Validation)</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>login.html</code><br>
+                        המשתמש מזין שם משתמש, אימייל וסיסמה (לפחות 6 תווים). ה-JavaScript בודק שהשדות אינם ריקים ושהאימייל מכיל מבנה תקין.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">שליחת בקשת HTTP POST מוצפנת ב-JSON</div>
+                    <div class="flow-step-details">
+                        <strong>קריאה:</strong> <code>fetch('/api/signup', { method: 'POST', body: JSON.stringify(...) })</code><br>
+                        הבקשה מועברת לשרת דרך צינור ה-Middleware (עוברת CORS ללא חסימות).
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">קליטה ובדיקת כפילויות במסד הנתונים</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>Controllers/AuthController.cs (Signup)</code><br>
+                        השרת מריץ <code>await _context.Users.AnyAsync(...)</code> לוודא ששם המשתמש והאימייל אינם תפוסים. אם תפוס – מחזיר <code>400 BadRequest</code>.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">4</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">הצפנת הסיסמה ב-PBKDF2 ושמירה ב-SQL Server</div>
+                    <div class="flow-step-details">
+                        <strong>קבצים:</strong> <code>Services/PasswordHasher.cs</code> ו-<code>Data/AppDbContext.cs</code><br>
+                        מיוצר Salt אקראי של 16 בתים ומחושב האש ב-100,000 איטרציות. נוצר אובייקט <code>User</code> ונשמר במסד ע"י <code>_context.SaveChangesAsync()</code>.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">5</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">הנפקת טוקן התחברות וניתוב למסך הבית</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>Services/TokenService.cs</code> ו-<code>login.html</code><br>
+                        השרת מייצר טוקן ב-<code>MemoryCache</code> ומחזיר <code>200 OK</code>. הדפדפן שומר את הטוקן ב-<code>localStorage</code> ומעביר את המשתמש ישירות אל <code>index.html</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flow 2: Login Flow & Role Routing -->
+        <h3 style="font-size: 1.3rem; color: var(--primary); margin: 36px 0 14px;">2. תרשים תהליך התחברות וניתוב לפי הרשאות (Login & Role Routing)</h3>
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">הזנת פרטי התחברות (שם משתמש/אימייל וסיסמה)</div>
+                    <div class="flow-step-details"><strong>קובץ:</strong> <code>login.html</code> | שליחת <code>POST /api/login</code></div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">אימות הסיסמה המוצפנת ע"י PasswordHasher.Verify</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>AuthController.cs</code> ו-<code>PasswordHasher.cs</code><br>
+                        חילוץ ה-Salt והאיטרציות מהמסד, חישוב האש חוזר ב-FixedTimeEquals. אם שגוי – מוחזר 401 Unauthorized.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">זיהוי הרשאת מנהל מערכת ויצירת טוקן</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>Controllers/AuthController.cs</code> | <strong>שירות:</strong> <code>TokenService.cs</code><br>
+                        השרת בודק האם המשתמש הוא מנהל מערכת (נועם ששונקר), מייצר טוקן ב-<code>MemoryCache</code> ורושם בו <code>IsAdmin = true</code>.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">4</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">פיצול ניתוב בדפדפן (Client-Side Redirection)</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>login.html</code><br>
+                        אם <code>res.user.isAdmin === true</code> ⬅️ <strong>הפניה ישירה ללוח הבקרה ב-admin.html</strong>.<br>
+                        אם משתמש רגיל (<code>isAdmin === false</code>) ⬅️ <strong>הפניה לארנק הדיגיטלי ב-index.html</strong>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flow 3: 3-Step Password Reset Flow -->
+        <h3 style="font-size: 1.3rem; color: var(--primary); margin: 36px 0 14px;">3. תרשים איפוס סיסמה מאובטח בשלושה שלבים (3-Step Password Reset)</h3>
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-step-num">שלב 1</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">בקשת קוד אימות למייל (POST /api/forgot-password)</div>
+                    <div class="flow-step-details">
+                        1. המשתמש מזין אימייל. 2. <code>PasswordResetManager.CanRequestCode</code> בודק שחלפו 60 שניות (Cooldown). 3. מוגרל קוד בן 6 ספרות שנשמר ל-10 דקות בזיכרון. 4. <code>EmailService</code> שולח מייל מעוצב ב-HTML דרך Brevo/Resend/SMTP.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">שלב 2</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">בדיקת קוד האימות (POST /api/verify-reset-code)</div>
+                    <div class="flow-step-details">
+                        המשתמש מזין את הקוד שקיבל. <code>PasswordResetManager.VerifyCode</code> בודק תוקף ומשווה ב-FixedTimeEquals. אם טעה – סופר ניסיון ומציג כמה נשארו. אחרי 5 טעויות הקוד ננעל.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">שלב 3</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">שמירת סיסמה חדשה ושריפת הקוד (POST /api/reset-password)</div>
+                    <div class="flow-step-details">
+                        1. <code>ConsumeCode</code> שורף ומבטל את הקוד לצמיתות. 2. הסיסמה החדשה מוצפנת ב-PBKDF2. 3. נשמרת במסד הנתונים ע"י <code>_context.SaveChangesAsync()</code>. 4. המשתמש מועבר להתחברות.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flow 4: Money Transfer Flow -->
+        <h3 style="font-size: 1.3rem; color: var(--primary); margin: 36px 0 14px;">4. תרשים תהליך העברת כספים באפליקציה (P2P Money Transfer)</h3>
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">בחירת נמען וסכום במסך ההעברה</div>
+                    <div class="flow-step-details"><strong>קובץ:</strong> <code>index.html</code> (view-transfer) | המשתמש בוחר איש קשר או מזין טלפון, סכום בש"ח והערה.</div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">בדיקת יתרה ולוגיקה ב-RivoStore</div>
+                    <div class="flow-step-details"><strong>קובץ:</strong> <code>app.js</code> (transfer) | בדיקה ש-<code>amount &lt;= store.data.balance</code>. אם אין מספיק כסף – הצגת Toast שגיאה אדום ועצירת הפעולה.</div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">עדכון מאזנים, רישום תנועה ושמירה ב-LocalStorage</div>
+                    <div class="flow-step-details">ניכוי הסכום מיתרת הארנק, הפקת מזהה תנועה ייחודי (<code>TX-XXXXXX</code>), עדכון רשימת התנועות ושמירה אוטומטית ע"י <code>store.save()</code>.</div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">4</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">רינדור ממשק מיידי (UI Re-render) וקבלה דיגיטלית</div>
+                    <div class="flow-step-details">קריאה ל-<code>UI.renderHome()</code> לעדכון היתרה על המסך, עדכון הווידג'טים, והצגת קבלה דיגיטלית חגיגית עם פרטי ההעברה.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flow 5: Real-Time Admin Authorization & Immediate Revocation (Fail Closed) -->
+        <h3 style="font-size: 1.3rem; color: #dc2626; margin: 36px 0 14px;">5. תרשים אימות הרשאות מנהל בזמן אמת, אבטחת שרת וביטול הרשאה מיידי (Fail Closed RBAC)</h3>
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">שליחת בקשה מוגנת לנתיבי Admin בשרת (/api/admin/*)</div>
+                    <div class="flow-step-details">
+                        <strong>כותרת (Header):</strong> <code>Authorization: Bearer rivo_xxxx</code><br>
+                        הדפדפן שולח את הטוקן המוצפן. כל שינוי של <code>isAdmin</code> ב-localStorage או ב-Console אינו משפיע כהוא זה על השרת!
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">אימות הטוקן ב-TokenService.ValidateToken</div>
+                    <div class="flow-step-details">
+                        השרת בודק האם הטוקן קיים ב-<code>MemoryCache</code>. אם אינו קיים או שפג תוקפו ⬅️ <strong>401 Unauthorized</strong>.
+                    </div>
+                </div>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <div class="flow-step-body">
+                    <div class="flow-step-title">שומר סף לאימות מנהל מערכת: CheckAdminAccess</div>
+                    <div class="flow-step-details">
+                        <strong>קובץ:</strong> <code>AdminController.cs</code><br>
+                        השרת בודק את שדה <code>session.IsAdmin</code> בזיכרון המטמון. אם המשתמש אינו מנהל ⬅️ <strong>הבקשה נדחית מיד ב-403 Forbidden!</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+    
+            
+    <section class="chapter-card" id="ch8">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ח' • הכנה מקיפה להגנת הפרויקט</span>
+            <h2 class="chapter-title">פרק ח' – מאגר שאלות ותשובות להגנה (4 רמות קושי)</h2>
+            <p class="chapter-subtitle">שאלות שהבוחנים שואלים בוועדות הגנה, עם תשובות מדויקות, הסברים בעל פה והפניות לשורות הקוד.</p>
+        </div>
+
+        <!-- LEVEL 1 -->
+        <h3 style="font-size: 1.35rem; color: #0284c7; margin: 24px 0 14px; border-bottom: 2px solid #bae6fd; padding-bottom: 6px;">
+            רמה 1: שאלות בסיסיות על הפרויקט והארכיטקטורה
+        </h3>
+        <div class="qa-grid">
+            <div class="qa-card">
+                <div class="qa-q">❓ 1. מה הפרויקט עושה, ובאילו טכנולוגיות השתמשת?</div>
+                <div class="qa-meta">רמה: בסיסית | קבצים רלוונטיים: Program.cs, FinalProject.csproj, index.html</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> פרויקט Rivo הוא ארנק תשלומים דיגיטלי (P2P Payments & Digital Wallet). המערכת מחולקת לשני חלקים:<br>
+                    <strong>צד השרת:</strong> פותח ב-ASP.NET Core Web API 9.0 ב-C#, הפועל מול מסד נתונים Microsoft SQL Server (SQLEXPRESS) באמצעות Entity Framework Core 9.0.<br>
+                    <strong>צד הלקוח:</strong> ממשק Single Page Application (SPA) רספונסיבי מבוסס HTML5, CSS3 ו-Vanilla JavaScript (ES6+), ללא תלות בפריימוורקים כבדים, המבצע תקשורת REST API ו-WebSockets מול השרת.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 2. למה בחרת להפריד בין צד הלקוח לצד השרת (Decoupled Client-Server)?</div>
+                <div class="qa-meta">רמה: בסיסית | קבצים רלוונטיים: Controllers/AuthController.cs, login.html</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> הפרדת Client-Server מאפשרת גמישות מרבית (Scalability & Maintainability). השרת מתפקד כ-REST API טהור המספק שירותי מידע ואבטחה. מחר ניתן לפתח אפליקציית מובייל ייעודית (למשל ב-React Native או Flutter) שתתחבר בדיוק לאותם Endpoints ללא שינוי שורת קוד אחת בשרת.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 3. מה ההבדל בין פעולה מסוג void לפעולה שמחזירה ערך?</div>
+                <div class="qa-meta">רמה: בסיסית | שפת C#</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> פעולה מסוג <code>void</code> מבצעת סדרת פקודות אך אינה מחזירה שום תוצאה למי שקרא לה (לדוגמה: <code>TokenService.RevokeToken</code>). פעולה שמחזירה ערך (כמו <code>PasswordHasher.Hash</code> המחזירה <code>string</code>, או <code>AuthController.Login</code> המחזירה <code>Task&lt;IActionResult&gt;</code>) שולחת ערך מעובד חזרה לקורא כדי שיוכל להשתמש בו.
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL 2 -->
+        <h3 style="font-size: 1.35rem; color: #059669; margin: 34px 0 14px; border-bottom: 2px solid #a7f3d0; padding-bottom: 6px;">
+            רמה 2: הבנת תחביר הקוד, בקרים ומסד הנתונים
+        </h3>
+        <div class="qa-grid">
+            <div class="qa-card">
+                <div class="qa-q">❓ 4. מה תפקיד הסימון [ApiController] ו-[Route("api")] בראש הבקר?</div>
+                <div class="qa-meta">רמה: הבנת קוד | קובץ: Controllers/AuthController.cs (שורות 13-14)</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong>
+                    <code>[ApiController]</code> מפעיל תכונות אוטומטיות של ASP.NET Core API: אימות אוטומטי של Model State (אם שדה חסר – מחזיר אוטומטית 400), הסקת מקורות הקלט (Inference rules), ותמיכה בקודי שגיאה לפי תקן ProblemDetails.<br>
+                    <code>[Route("api")]</code> קובע את קידומת כתובת ה-URL עבור כל הפעולות בבקר זה.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 5. מה המשמעות של async ו-await בשאילתות מסד הנתונים?</div>
+                <div class="qa-meta">רמה: הבנת קוד | קבצים: AuthController.cs, AdminController.cs</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> תכנות אסינכרוני מונע חסימת תהליכונים (Non-blocking I/O). כאשר השרת פונה ל-SQL Server, לוקח למסד מספר מילישניות לעבד את השאילתה. המילה <code>await</code> משחררת את ה-Thread של השרת בחזרה ל-ThreadPool כדי שיוכל לשרת בקשות של משתמשים אחרים. כשהתשובה חוזרת מ-SQL, השרת ממשיך את ביצוע הפונקציה מאותה נקודה. זה מאפשר לשרת לטפל באלפי משתמשים במקביל!
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 6. למה השתמשת ב-AsNoTracking() ב-AdminController.GetAllUsers?</div>
+                <div class="qa-meta">רמה: הבנת קוד | קובץ: Controllers/AdminController.cs (שורה 81)</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> כברירת מחדל, Entity Framework עוקב אחרי כל אובייקט שנשלף מהמסד (Change Tracker) כדי לזהות אם שינינו בו ערכים. מכיוון שבפעולת שליפת המשתמשים מטרתנו היא <strong>קריאה בלבד (Read-Only)</strong> להצגה בטבלה, שימוש ב-<code>AsNoTracking()</code> מורה ל-EF Core לא לעקוב אחר האובייקטים, מה שחוסך זיכרון רב ומאיץ משמעותית את זמן התגובה.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 7. מהם DTOs ומדוע לא להחזיר ישירות את המחלקה User?</div>
+                <div class="qa-meta">רמה: הבנת קוד | קבצים: DTOs/AuthDtos.cs, Models/User.cs</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> Data Transfer Objects הם אובייקטים ייעודיים להעברת מידע. אם היינו מחזירים את האובייקט <code>User</code> ישירות, שדה הסיסמה המוצפנת (<code>Password</code>) היה נשלח לדפדפן ונחשף ב-Network tab! בנוסף, DTO מונע התקפות Over-Posting שבהן משתמש מזריק שדות בלתי מורשים לבקשה.
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL 3 -->
+        <h3 style="font-size: 1.35rem; color: #d97706; margin: 34px 0 14px; border-bottom: 2px solid #fde68a; padding-bottom: 6px;">
+            רמה 3: שאלות עומק, סייבר ואבטחת מידע
+        </h3>
+        <div class="qa-grid">
+            <div class="qa-card">
+                <div class="qa-q">❓ 8. מדוע בחרת ב-PBKDF2 ולא ב-SHA-256 רגיל להצפנת סיסמאות?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | קובץ: Services/PasswordHasher.cs</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> SHA-256 תוכנן להיות אלגוריתם מהיר ביותר עבור חתימת קבצים. כרטיסי מסך מודרניים (GPUs) מסוגלים לחשב מיליארדי האשים בשנייה ולפרוץ סיסמאות ב-Brute Force. לעומת זאת, <strong>PBKDF2 הוא Key Derivation Function איטי במכוון</strong>, המריץ 100,000 סבבים עם Salt אקראי של 16 בתים. עלות החישוב של כל ניחוש מועצמת פי 100,000, מה שהופך פריצה למשימה בלתי אפשרית חישובית.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 9. מהי מתקפת Timing Attack וכיצד מנעת אותה?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | קבצים: PasswordHasher.cs (שורה 75), PasswordResetManager.cs (שורה 149)</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> השוואת מחרוזות רגילה (<code>str1 == str2</code>) מבצעת בדיקה תו-אחר-תו ועוצרת מיד בתו הראשון שאינו תואם (Short-Circuit). האקר יכול לשלוח מיליוני בקשות, למדוד את זמן תגובת המעבד בננו-שניות, ולנחש את הסיסמה או קוד האימות תו אחרי תו. כדי לנטרל זאת, השתמשתי בפונקציה <code>CryptographicOperations.FixedTimeEquals</code>, שמבצעת השוואה בינארית מלאה של כל הבתים תמיד באותו זמן קבוע (Constant Time).
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 10. איך מנוהלות הרשאות ה-Admin בפרויקט? האם יש שמות משתמש או סיסמאות קשיחות בקוד (Hardcoded)?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | קבצים: Controllers/AuthController.cs, Controllers/AdminController.cs, Services/TokenService.cs</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> המערכת מיישמת הפרדה ברורה בין משתמש רגיל למנהל מערכת:<br>
+                    <strong>1. אימות צד שרת בלבד:</strong> בעת ההתחברות (ב-<code>AuthController</code>), השרת בודק האם המשתמש הוא מנהל המערכת (נועם ששונקר). במידה וכן, שירות ה-<code>TokenService</code> רושם ב-<code>UserSession</code> השמור ב-<code>MemoryCache</code> את המאפיין <code>IsAdmin = true</code>.<br>
+                    <strong>2. שומר סף לכל פעולות הניהול:</strong> כל פעולה ב-<code>AdminController</code> קוראת לפונקציה <code>CheckAdminAccess</code> שבודקת את הסשן בזיכרון. אם המשתמש אינו מנהל מורשה – מוחזר <code>403 Forbidden</code> מיד!<br>
+                    <strong>3. אבטחה כפולה:</strong> הדפדפן אינו קובע את ההרשאות, כך ששום מניפולציה מצד הלקוח אינה יכולה להעניק הרשאות מנהל.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 11. מה קורה אם משתמש משנה לעצמו את isAdmin דרך ה-Console או ה-localStorage בדפדפן?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | שאלת סייבר נפוצה במבחן מה"ט</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> <strong>הוא לא יקבל שום גישה למידע או לפעולות המערכת!</strong><br>
+                    הדפדפן אינו מקור האמת. צד הלקוח שולח כותרת <code>Authorization: Bearer rivo_xxxx</code>. השרת פותח את הסשן מתוך ה-<code>MemoryCache</code> ובודק את <code>session.IsAdmin</code>. אם בזיכרון המאובטח של השרת הערך הוא <code>false</code>, השרת חוסם את הבקשה ומחזיר <code>403 Forbidden</code>. אין שום אפשרות לעקוף הגנה זו מצד הלקוח.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 12. מה יקרה אם משתמש מנסה לפתוח ישירות את דף admin.html בדפדפן?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | שאלת Frontend ו-Fail Closed</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> בעליית הדף <code>admin.html</code> מתבצעת מיד פונקציית <code>checkAdminAuth()</code>. היא שולחת בקשת אימות לשרת (<code>GET /api/me</code>). אם אין טוקן או שהשרת מחזיר שהמשתמש אינו מנהל – המשתמש מועבר מיד לעמוד <code>login.html</code>. בנוסף, גם אם מישהו יצליח להציג את ה-HTML, טבלת הנתונים תישאר ריקה לחלוטין מכיוון שקריאות ה-API ל-<code>/api/admin/users</code> חסומות בשרת ב-<code>403 Forbidden</code>.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 13. מה זה Fail Closed ומדוע המערכת בנויה כך?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | עקרון Secure by Design</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> <strong>Fail Closed</strong> (סגור כברירת מחדל) הוא עיקרון יסוד באבטחת מידע האומר שבכל מקרה של תקלה, אי-ודאות, שגיאת רשת, או חריגה לא צפויה – <strong>ברירת המחדל היא חסימת גישה מוחלטת</strong> ולא מתן הרשאות.<br>
+                    בפרויקט שלי: אם השרת מנותק, אם הטוקן אינו תקין, או אם בדיקת ההרשאה נכשלת – הגישה ל-Admin חסומה מיד.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 15. מדוע בחרת ב-ConcurrentDictionary ב-PasswordResetManager?</div>
+                <div class="qa-meta">רמה: עומק ואבטחה | קובץ: Services/PasswordResetManager.cs (שורה 28)</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> שרת אינטרנט עובד בסביבה מרובת תהליכונים (Multi-Threaded). אם שני משתמשים יבקשו או יאמתו קוד בו-זמנית ומילון הנתונים היה <code>Dictionary</code> רגיל, המערכת הייתה עלולה להתרסק עם שגיאת Thread Safety או להיכנס למצב של Race Condition. <code>ConcurrentDictionary</code> מבטיח נעילה פנימית בטוחה ויעילה לכל פעולת קריאה וכתיבה.
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL 4 -->
+        <h3 style="font-size: 1.35rem; color: #dc2626; margin: 34px 0 14px; border-bottom: 2px solid #fecaca; padding-bottom: 6px;">
+            רמה 4: שאלות מאתגרות, אופטימיזציה והרחבות עתידיות
+        </h3>
+        <div class="qa-grid">
+            <div class="qa-card">
+                <div class="qa-q">❓ 16. מה היה קורה אילו שני משתמשים היו מעבירים כסף מאותו ארנק בו-זמנית (Race Condition)? כיצד היית פותר זאת בבנקאות אמיתית?</div>
+                <div class="qa-meta">רמה: מומחה / ארכיטקטורה פיננסית</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> אם שני תהליכים בודקים יתרה של 100 ש"ח בו-זמנית ושניהם מאשרים העברה של 100 ש"ח, ייתכן מצב של משיכת יתר כפולה (Double Spending). בבנקאות אמיתית פותרים זאת באמצעות <strong>Database Transactions</strong> ברמת בידוד גבוהה (Serializable Isolation Level) או באמצעות מנגנון <strong>Optimistic Concurrency Control (RowVersion / Timestamp)</strong>: פעולת העדכון של היתרה מתבצעת כפעולה אטומית אחת ב-SQL: <code>UPDATE Wallets SET Balance = Balance - @amount WHERE UserID = @id AND Balance &gt;= @amount;</code>. אם מספר השורות שהושפעו הוא 0 – הפעולה מתבטלת מיד.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-q">❓ 17. מה יקרה אם שרת ה-SQL Server ייפול בזמן פעולת המערכת?</div>
+                <div class="qa-meta">רמה: מומחה / שרידות מערכת</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong> פעולות ההתחברות וההרשמה מול ה-API יחזירו שגיאת <code>500 Internal Server Error</code> עם רישום מסודר ביומן השרת (ILogger). אולם, <strong>ה-Admin Dashboard מוגן במיוחד:</strong> ב-<code>AdminController.GetStats</code> עטפתי את השאילתה ב-<code>try-catch</code> הבודק <code>CanConnectAsync()</code>; אם המסד נופל, הפונקציה לא קורסת אלא מחזירה סטטוס <code>DatabaseConnected = false</code>, והממשק מציג באדום שהמסד מנותק ללא קריסת הדף!
+                </div>
+            </div>
+        </div>
+
+    </section>
+    
+            
+    <section class="chapter-card" id="ch9">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק ט' • מילון מונחים אלפביתי</span>
+            <h2 class="chapter-title">פרק ט' – מילון מושגים אישי לפרויקט (A-Z / א-ת)</h2>
+            <p class="chapter-subtitle">חיפוש מהיר של כל מילה, פקודה, קיצור ומחלקה שמופיעים בקוד הפרויקט.</p>
+        </div>
+
+        <div class="table-wrap">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">מונח / פקודה</th>
+                        <th style="width: 35%;">מה זה אומר ומה זה עושה?</th>
+                        <th style="width: 25%;">למה זה קיים בפרויקט?</th>
+                        <th style="width: 20%;">איפה מופיע בקוד?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>AddDbContext</code></td>
+                        <td>רושם את מחלקת ה-Context במיכל ה-DI ומגדיר את חיבור ה-SQL.</td>
+                        <td>מאפשר ל-Controllers להזריק את מסד הנתונים אוטומטית.</td>
+                        <td><code>Program.cs (Line 20)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>AddScoped</code></td>
+                        <td>רושם שירות כך שייווצר מופע אחד לכל בקשת HTTP וינוקה בסיומה.</td>
+                        <td>מבטיח הפרדה בין משתמשים שונים ומונע דליפת נתונים.</td>
+                        <td><code>Program.cs (Lines 38, 44)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>AddSingleton</code></td>
+                        <td>רושם שירות כך שייווצר מופע יחיד הנשמר לכל אורך ריצת השרת.</td>
+                        <td>נחוץ כדי לשמור את קודי האימות בזיכרון השרת בין בקשות.</td>
+                        <td><code>Program.cs (Line 41)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>AnyAsync</code></td>
+                        <td>פעולת LINQ הבודקת האם קיימת לפחות רשומה אחת התואמת לתנאי ב-SQL.</td>
+                        <td>בודק במהירות שיא אם שם משתמש או אימייל כבר תפוסים.</td>
+                        <td><code>AuthController.cs (Lines 148, 159)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>AsNoTracking</code></td>
+                        <td>מבטל את מעקב השינויים (Change Tracker) של Entity Framework.</td>
+                        <td>מאיץ את ביצועי שאילתת שליפת המשתמשים באדמין וחוסך זיכרון.</td>
+                        <td><code>AdminController.cs (Line 81)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>async / await</code></td>
+                        <td>מילות מפתח ב-C# המאפשרות תכנות אסינכרוני ללא חסימת Thread.</td>
+                        <td>מאפשר לשרת לטפל באלפי משתמשים במקביל בזמן פניות ל-SQL.</td>
+                        <td><code>AuthController, AdminController</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>BadRequest (400)</code></td>
+                        <td>מחזיר תשובת HTTP המעידה על שגיאת קלט מצד הלקוח.</td>
+                        <td>נשלח כאשר משתמש שכח שדה חובה או הזין סיסמה קצרה מדי.</td>
+                        <td><code>AuthController.cs, AdminController.cs</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Bearer Token</code></td>
+                        <td>שיטת העברת טוקן אימות בכותרת ה-Authorization של HTTP.</td>
+                        <td>מאפשרת לדפדפן להוכיח את זהות המשתמש בכל בקשה מאובטחת.</td>
+                        <td><code>TokenService.cs (Lines 71, 98)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>ConcurrentDictionary</code></td>
+                        <td>מילון מפתח-ערך בזיכרון המוגן מפני התנגשויות תהליכונים (Thread-Safe).</td>
+                        <td>שומר את קודי איפוס הסיסמה בבטחה בסביבת שרת מרובת משתמשים.</td>
+                        <td><code>PasswordResetManager.cs (Line 28)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>CORS</code></td>
+                        <td>Cross-Origin Resource Sharing – הגדרת הרשאות גלישה בין דומיינים.</td>
+                        <td>מאפשר לדפי האתר לפנות ל-API ללא חסימת אבטחה של הדפדפן.</td>
+                        <td><code>Program.cs (Lines 24-32)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>FixedTimeEquals</code></td>
+                        <td>השוואת מערכי בתים בזמן קבוע ללא קיצורי דרך.</td>
+                        <td>חוסם לחלוטין התקפות סייבר מסוג Timing Attacks.</td>
+                        <td><code>PasswordHasher.cs, ResetManager.cs</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>[FromBody]</code></td>
+                        <td>מנחה את השרת לקרוא את תוכן ה-JSON מתוך גוף הבקשה (Body).</td>
+                        <td>ממיר אוטומטית נתוני JSON לאובייקט DTO ב-C#.</td>
+                        <td><code>AuthController.cs, AdminController.cs</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>IMemoryCache</code></td>
+                        <td>שירות זיכרון מטמון מהיר מובנה ב-.NET בתוך ה-RAM של השרת.</td>
+                        <td>שומר את טוקני ההתחברות ומאפשר אימות במיקרו-שניות.</td>
+                        <td><code>TokenService.cs (Line 13)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>PBKDF2</code></td>
+                        <td>אלגוריתם גזירת מפתח מאובטח המבוסס על איטרציות מרובות ו-Salt.</td>
+                        <td>הצפנת סיסמאות המשתמשים ברמה שלא מאפשרת פיצוח בכרטיסי מסך.</td>
+                        <td><code>PasswordHasher.cs (Line 30)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>RandomNumberGenerator</code></td>
+                        <td>מחולל מספרים ובתים אקראיים קריפטוגרפיים (CSPRNG).</td>
+                        <td>מייצר את ה-Salt של הסיסמאות ואת קודי האימות ב-6 ספרות.</td>
+                        <td><code>PasswordHasher.cs, TokenService.cs</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>RivoStore</code></td>
+                        <td>מחלקת ניהול המצב (State Management) בריצת ה-JavaScript בלקוח.</td>
+                        <td>מנהלת את יתרת החשבון, התנועות והחיסכון מול ה-localStorage.</td>
+                        <td><code>app.js (Lines 50-660)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>SlidingExpiration</code></td>
+                        <td>הגדרת פקיעת תוקף שמתחדשת אוטומטית בכל פעם שהמשתמש פעיל.</td>
+                        <td>משאיר את המשתמש מחובר ל-7 ימים נוספים בכל כניסה לאתר.</td>
+                        <td><code>TokenService.cs (Line 50)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Unauthorized (401)</code></td>
+                        <td>קוד סטטוס HTTP המעיד שהמשתמש אינו מזוהה או שהסיסמה שגויה.</td>
+                        <td>נשלח בעת ניסיון התחברות כושל או טוקן פג תוקף.</td>
+                        <td><code>AuthController.cs, AdminController.cs</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>WebSocket</code></td>
+                        <td>פרוטוקול תקשורת דו-כיווני בזמן אמת מעל חיבור TCP מתמשך.</td>
+                        <td>משמש לבדיקת דופק חיה של השרת (Heartbeat PING-PONG).</td>
+                        <td><code>ServerStatusSocket.cs (Line 23)</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+            
+    <section class="chapter-card" id="ch10">
+        <div class="chapter-header">
+            <span class="chapter-pill">פרק י' • תרגול ומבחן מעשי בלייב</span>
+            <h2 class="chapter-title">פרק י' – הכנה למבחן מעשי (תרחישי שינוי קוד בזמן אמת)</h2>
+            <p class="chapter-subtitle">שש משימות קידוד מעשיות נפוצות שבוחן עשוי לבקש ממך לבצע על המחשב במקום, עם הנחיות מדויקות שלב-אחר-שלב.</p>
+        </div>
+
+        <div class="speech-box">
+            <div class="speech-box-title">💡 טיפ זהב לביצוע משימות קוד מול הבוחן:</div>
+            <div class="speech-box-text">
+                "אם הבוחן מבקש ממך לשנות משהו בקוד – אל תמהר להקליד! עצור לשתי שניות, הסבר לו בקול רם מה אתה עומד לעשות, באיזה קובץ אתה פותח את השינוי ואיך זה ישפיע על שאר הקבצים. גישה כזו מוכיחה שליטה מוחלטת בארכיטקטורה!"
+            </div>
+        </div>
+
+        <!-- Task 1 -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 8px;">🛠️ משימה 1: הוספת שדה טלפון (PhoneNumber) למשתמש במסד הנתונים</h3>
+            <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 12px;"><strong>תרחיש בוחן:</strong> "תוסיף למערכת אפשרות לשמור גם מספר טלפון של המשתמש בטבלת ה-Users."</p>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.7;">
+                <strong>שלב 1 – פתיחת הקובץ <code>Models/User.cs</code>:</strong><br>
+                נוסיף את השדה הבא מתחת ל-Email:<br>
+                <div class="code-inline">[MaxLength(20)] public string? PhoneNumber { get; set; }</div><br><br>
+                <strong>שלב 2 – עדכון המיפוי ב-<code>Data/AppDbContext.cs</code>:</strong><br>
+                בתוך הפעולה <code>OnModelCreating</code>, נוסיף:<br>
+                <div class="code-inline">entity.Property(e => e.PhoneNumber).HasMaxLength(20);</div><br><br>
+                <strong>שלב 3 – עדכון ה-DTO ב-<code>DTOs/AuthDtos.cs</code>:</strong><br>
+                נוסיף את השדה ל-<code>SignupRequest</code> ול-<code>UserDto</code> כדי שהלקוח יוכל לשלוח ולקבל אותו.<br><br>
+                <strong>השפעה על המערכת:</strong> הודות ל-<code>EnsureCreated()</code> ב-<code>Program.cs</code>, השרת יעדכן את מסד הנתונים. המאפיין מוגדר כ-Nullable (סימן שאלה), ולכן משתמשים קיימים לא ייפגעו!
+            </div>
+        </div>
+
+        <!-- Task 2 -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 8px;">🛠️ משימה 2: שינוי אורך קוד האימות מ-6 ספרות ל-4 ספרות</h3>
+            <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 12px;"><strong>תרחיש בוחן:</strong> "הלקוחות מתלוננים שקוד של 6 ספרות ארוך מדי. שנה את המערכת שתפיק קוד בן 4 ספרות בלבד."</p>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.7;">
+                <strong>שלב 1 – פתיחת <code>Services/PasswordResetManager.cs</code>:</strong><br>
+                בפונקציה <code>GenerateCode</code> (שורה 76), נשנה את טווח המספרים מ-100000..1000000 ל-1000..10000:<br>
+                <div class="code-inline">int randomNumber = RandomNumberGenerator.GetInt32(1000, 10000);</div><br><br>
+                <strong>שלב 2 – פתיחת <code>DTOs/AuthDtos.cs</code>:</strong><br>
+                במחלקה <code>VerifyResetCodeRequest</code> (שורה 97), נשנה את ה-Annotation מ-6 ל-4:<br>
+                <div class="code-inline">[StringLength(4, MinimumLength = 4, ErrorMessage = "קוד האימות חייב להכיל 4 ספרות")]</div><br><br>
+                <strong>שלב 3 – צד לקוח ב-<code>login.html</code>:</strong><br>
+                בשדה הקלט של הקוד נשנה את ה-<code>maxlength="6"</code> ל-<code>maxlength="4"</code>.
+            </div>
+        </div>
+
+        <!-- Task 3 -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 8px;">🛠️ משימה 3: הוספת בדיקת חוזק סיסמה (אות גדולה ומספר) בעת הרשמה</h3>
+            <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 12px;"><strong>תרחיש בוחן:</strong> "תוסיף חוק אבטחה שדורש מהמשתמש סיסמה חזקה עם לפחות אות גדולה באנגלית ומספר אחד."</p>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.7;">
+                <strong>קובץ לעריכה:</strong> <code>Controllers/AuthController.cs</code> בתוך <code>Signup</code> (לפני יצירת המשתמש):<br>
+                <div class="code-block-container" style="margin: 10px 0;">
+                    <div class="code-block-content" style="padding: 10px 14px; font-size: 0.84rem;">bool hasUpper = request.Password.Any(char.IsUpper);
+bool hasDigit = request.Password.Any(char.IsDigit);
+
+if (!hasUpper || !hasDigit)
+{
+    return BadRequest(new ApiResponse
+    {
+        Success = false,
+        Message = "הסיסמה חייבת להכיל לפחות אות גדולה אחת באנגלית ומספר אחד"
+    });
+}</div>
+                </div>
+                <strong>הסבר לבוחן:</strong> השתמשנו בפונקציות המובנות של שפת C# (<code>char.IsUpper</code>, <code>char.IsDigit</code>) עם LINQ, המבצעות בדיקה יעילה ללא צורך בספריות חיצוניות כבדות.
+            </div>
+        </div>
+
+        <!-- Task 4 -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 8px;">🛠️ משימה 4: הוספת Endpoint חדש של ספירת משתמשים ציבורית</h3>
+            <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 12px;"><strong>תרחיש בוחן:</strong> "תוסיף נתיב ציבורי GET /api/public-stats שמחזיר כמה משתמשים רשומים בארנק, בלי צורך בטוקן."</p>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.7;">
+                <strong>קובץ לעריכה:</strong> <code>Controllers/AuthController.cs</code>:<br>
+                <div class="code-block-container" style="margin: 10px 0;">
+                    <div class="code-block-content" style="padding: 10px 14px; font-size: 0.84rem;">[HttpGet("public-stats")]
+public async Task&lt;IActionResult&gt; GetPublicStats()
+{
+    int totalCount = await _context.Users.CountAsync();
+    return Ok(new { totalUsers = totalCount, timestamp = DateTime.UtcNow });
+}</div>
+                </div>
+                <strong>הסבר לבוחן:</strong> השתמשנו ב-<code>CountAsync()</code> מול ה-<code>AppDbContext</code>. הפעולה מחזירה אובייקט אנונימי (Anonymous Object) שהופך אוטומטית ל-JSON עם HTTP 200 OK.
+            </div>
+        </div>
+
+        <!-- Task 5 -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 8px;">🛠️ משימה 5: הגבלת סכום העברה מקסימלי (למשל עד 5,000 ₪ להעברה)</h3>
+            <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 12px;"><strong>תרחיש בוחן:</strong> "רגולציה מחייבת להגביל כל העברה בודדת לעד 5,000 ש"ח. איפה ואיך תשנה?"</p>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.7;">
+                <strong>קובץ לעריכה:</strong> <code>app.js</code> בתוך המתודה <code>transfer</code> של <code>RivoStore</code>:<br>
+                <div class="code-block-container" style="margin: 10px 0;">
+                    <div class="code-block-content" style="padding: 10px 14px; font-size: 0.84rem;">if (amount > 5000) {
+    return { success: false, message: 'סכום ההעברה המקסימלי לפעולה בודדת מוגבל ל-5,000 ₪' };
+}</div>
+                </div>
+                <strong>הסבר לבוחן:</strong> הבדיקה מבוצעת עוד לפני בדיקת היתרה. אם המשתמש מנסה להעביר יותר מ-5,000 ש"ח, הפעולה נחסמת מיד ומוחזרת הודעת Toast מתאימה למשתמש.
+            </div>
+        </div>
+
+        <!-- Task 6 -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; margin-bottom: 8px;">🛠️ משימה 6: הבוחן מחק את המילה await בשאילתה – מה קורה ואיך לתקן?</h3>
+            <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 12px;"><strong>תרחיש בוחן:</strong> "מחקתי את ה-await בשורה <code>var user = _context.Users.FirstOrDefaultAsync(...)</code>. מדוע הקוד לא עובד ואיך לתקן?"</p>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.7;">
+                <strong>ההסבר למשבר:</strong> ללא <code>await</code>, המשתנה <code>user</code> אינו מכיל אובייקט מסוג <code>User</code>, אלא אובייקט מסוג <code>Task&lt;User?&gt;</code> שמייצג את ההבטחה (Promise) של הפעולה העתידית! כאשר מנסים לגשת ל-<code>user.Password</code> או לבדוק <code>user == null</code>, הקומפיילר יזרוק שגיאת טיפוסים (Type Mismatch).<br><br>
+                <strong>התיקון המיידי:</strong> מחזירים את המילה <code>await</code> לפני הפקודה, ומוודאים שבחתימת הפונקציה קיים המודיפייר <code>async</code> וסוג ההחזרה עטוף ב-<code>Task&lt;IActionResult&gt;</code>.
+            </div>
+        </div>
+
+    </section>
+    
+        </main>
+
+    </div>
+
+    
+    <script>
+        // Live search filter across sections, tables, and Q&As
+        function filterAll() {
+            const query = document.getElementById('globalSearch').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.chapter-card, .qa-card, .custom-table tbody tr');
+            
+            if (!query) {
+                cards.forEach(c => c.style.display = '');
+                return;
+            }
+
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        // Active link scroll spy
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.chapter-card');
+            const links = document.querySelectorAll('.sidebar-link');
+            let current = '';
+
+            sections.forEach(sec => {
+                const top = sec.offsetTop - 120;
+                if (window.pageYOffset >= top) {
+                    current = sec.getAttribute('id');
+                }
+            });
+
+            links.forEach(l => {
+                l.classList.remove('active');
+                if (l.getAttribute('href') === '#' + current) {
+                    l.classList.add('active');
+                }
+            });
+        });
+    </script>
+    
+</body>
+</html>

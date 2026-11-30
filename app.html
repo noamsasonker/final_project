@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RIVO - ארנק דיגיטלי ואפליקציית תשלומים</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="appLoader" class="app-loader">
+            <div class="loader-content">
+                <div class="loader-logo">
+                    <svg viewBox="0 0 48 48" class="logo-icon"><path d="M24 4C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4zm0 6c7.73 0 14 6.27 14 14s-6.27 14-14 14S10 31.73 10 24 16.27 10 24 10zm-3 8v12l9-6-9-6z"/></svg>
+                    <span>RIVO</span>
+                </div>
+                <div class="spinner"></div>
+                <p>טוען את הארנק שלך...</p>
+            </div>
+        </div>
+
+        <!-- Desktop Sidebar (Navigation) -->
+        <aside class="desktop-sidebar" id="desktopSidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo-wrap">
+                    <svg viewBox="0 0 36 36" class="brand-svg"><defs><linearGradient id="rivoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#rivoGrad)"/><path d="M12 10h7a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-4v6h-3V10zm3 3v4h4a2 2 0 0 0 0-4h-4zm5 8l4 5h-3.6l-3.4-4.5 1.5-.5h1.5z" fill="#ffffff"/></svg>
+                    <span class="brand-text">RIVO</span>
+                </div>
+                <span class="brand-tag">Pay+</span>
+            </div>
+
+            <!-- User Mini Profile -->
+            <div class="sidebar-user" id="sidebarUserBox">
+                <div class="user-avatar-wrap">
+                    <img id="sidebarAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230f766e'/><text x='50' y='58' font-size='32' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'>R</text></svg>" alt="פרופיל">
+                    <span class="online-indicator"></span>
+                </div>
+                <div class="user-meta">
+                    <div class="user-name" id="sidebarUserName">טוען...</div>
+                    <div class="user-handle" id="sidebarUserHandle">משתמש Rivo</div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="sidebar-nav">
+                <a href="#home" class="nav-item active" data-view="home">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>מסך הבית</span>
+                </a>
+                <a href="#transfer" class="nav-item" data-view="transfer">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    <span>העברת כסף</span>
+                </a>
+                <a href="#request" class="nav-item" data-view="request">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                    <span>בקשת כסף</span>
+                </a>
+                <a href="#contacts" class="nav-item" data-view="contacts">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    <span>אנשי קשר</span>
+                </a>
+                <a href="#activity" class="nav-item" data-view="activity">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                    <span>פעילות ותנועות</span>
+                </a>
+                <a href="#payments" class="nav-item" data-view="payments">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm-1 14H5c-.55 0-1-.45-1-1v-5h16v5c0 .55-.45 1-1 1zm1-10H4V7c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v1z"/></svg>
+                    <span>אמצעי תשלום</span>
+                </a>
+                <a href="#analytics" class="nav-item" data-view="analytics">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                    <span>ניתוח הוצאות</span>
+                </a>
+                <a href="#goals" class="nav-item" data-view="goals">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    <span>יעדי חיסכון</span>
+                </a>
+                <a href="#qr" class="nav-item" data-view="qr">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 19h2v2h-2v-2zm-6 0h2v2h-2v-2zm2-2h2v2h-2v-2zm2-2h2v2h-2v-2zm-2-2h2v2h-2v-2zm4 4h2v2h-2v-2zm0-4h2v2h-2v-2zm-4-2h2v2h-2v-2z"/></svg>
+                    <span>תשלום QR</span>
+                </a>
+                <a href="#notifications" class="nav-item" data-view="notifications">
+                    <div class="nav-icon-wrap">
+                        <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                        <span class="badge-count" id="sidebarBadgeCount">3</span>
+                    </div>
+                    <span>התראות</span>
+                </a>
+                <a href="#settings" class="nav-item" data-view="settings">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                    <span>הגדרות</span>
+                </a>
+                <a href="admin.html" class="nav-item admin-only" id="sidebarAdminLink" style="display: none;">
+                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                    <span>ניהול אדמין 🔐</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="btn-logout" id="sidebarLogoutBtn">
+                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                    <span>התנתקות</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-wrapper">
+            <!-- Top Header (Desktop & Mobile) -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <!-- Mobile Hamburger -->
+                    <button type="button" class="btn-mobile-menu" id="mobileMenuBtn" aria-label="תפריט">
+                        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                    </button>
+                    <!-- Mobile Brand -->
+                    <div class="mobile-brand">
+                        <svg viewBox="0 0 32 32" class="brand-svg-sm"><rect width="32" height="32" rx="8" fill="url(#rivoGrad)"/><path d="M10 8h6a4.5 4.5 0 0 1 4.5 4.5 4.5 4.5 0 0 1-4.5 4.5h-3.5v5h-2.5V8zm2.5 2.5v4H16a2 2 0 1 0 0-4h-3.5zm4.5 7l3.5 4.5h-3.2l-3-4 1.3-.5h1.4z" fill="#ffffff"/></svg>
+                        <span>RIVO</span>
+                    </div>
+                    <!-- Desktop Greeting -->
+                    <div class="desktop-greeting">
+                        <h1 id="topbarGreeting">שלום 👋</h1>
+                        <p class="greeting-subtitle">ברוכים הבאים לארנק הדיגיטלי החכם שלך</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Search Trigger (Desktop) -->
+                    <div class="topbar-search">
+                        <svg viewBox="0 0 24 24" class="search-icon"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                        <input type="text" id="globalSearchInput" placeholder="חיפוש מהיר...">
+                    </div>
+
+                    <!-- Notifications Bell -->
+                    <button type="button" class="btn-topbar-action" id="topbarBellBtn" aria-label="התראות">
+                        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                        <span class="badge-count" id="topbarBadgeCount">3</span>
+                    </button>
+
+                    <!-- User Avatar Topbar -->
+                    <button type="button" class="topbar-avatar-btn" id="topbarAvatarBtn" aria-label="פרופיל">
+                        <img id="topbarAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%231e3a8a'/><text x='50' y='58' font-size='34' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23ffffff' font-family='sans-serif'>R</text></svg>" alt="פרופיל">
+                    </button>
+                </div>
+            </header>
+
+            <!-- Multi-View Container -->
+            <div class="content-scroll" id="contentScroll">
+
+                <!-- 1. HOME VIEW (מסך הבית הראשי) -->
+                <section class="app-view active" id="view-home">
+                    <div class="home-grid">
+                        
+                        <!-- Main Left Column -->
+                        <div class="home-main-col">
+                            
+                            <!-- Hero Balance Card -->
+                            <div class="hero-balance-card">
+                                <div class="balance-card-inner">
+                                    <div class="balance-header">
+                                        <div class="balance-label-group">
+                                            <span class="balance-caption">היתרה שלי בארנק</span>
+                                            <button type="button" class="btn-toggle-eye" id="toggleBalanceEye" title="הסתר/הצג יתרה">
+                                                <svg viewBox="0 0 24 24" id="eyeIconOpen"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                                                <svg viewBox="0 0 24 24" id="eyeIconClosed" style="display:none;"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.44-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
+                                            </button>
+                                        </div>
+                                        <div class="currency-tag">₪ ILS</div>
+                                    </div>
+
+                                    <div class="balance-amount-wrap">
+                                        <span class="currency-symbol">₪</span>
+                                        <span class="balance-digits" id="homeBalanceDigits">0</span>
+                                        <span class="balance-cents" id="homeBalanceCents">.00</span>
+                                    </div>
+
+                                    <!-- Quick Action Pills inside Card -->
+                                    <div class="balance-actions-row">
+                                        <button type="button" class="btn-card-action" id="btnActionDeposit">
+                                            <span class="icon-circle">
+                                                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                            </span>
+                                            <span>הוספת כסף</span>
+                                        </button>
+                                        <button type="button" class="btn-card-action" id="btnActionTransfer">
+                                            <span class="icon-circle">
+                                                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                                            </span>
+                                            <span>העברת כסף</span>
+                                        </button>
+                                        <button type="button" class="btn-card-action" id="btnActionRequest">
+                                            <span class="icon-circle">
+                                                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                                            </span>
+                                            <span>בקשת כסף</span>
+                                        </button>
+                                        <button type="button" class="btn-card-action" id="btnActionScan">
+                                            <span class="icon-circle">
+                                                <svg viewBox="0 0 24 24"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 19h2v2h-2v-2zm-6 0h2v2h-2v-2zm2-2h2v2h-2v-2zm2-2h2v2h-2v-2zm-2-2h2v2h-2v-2zm4 4h2v2h-2v-2zm0-4h2v2h-2v-2zm-4-2h2v2h-2v-2z"/></svg>
+                                            </span>
+                                            <span>סריקת QR</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Sub-Card: Digital Card Preview -->
+                            <div class="sub-account-banner" id="subAccountBanner">
+                                <div class="banner-right">
+                                    <div class="banner-icon-badge">
+                                        <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" x2="22" y1="10" y2="10" stroke="currentColor" stroke-width="2"/></svg>
+                                    </div>
+                                    <div class="banner-text">
+                                        <div class="banner-title">כרטיס Rivo Digital מאובטח</div>
+                                        <div class="banner-meta">כרטיס תשלום וירטואלי פעיל • מוגן ברמת בנקאות דיגיטלית</div>
+                                    </div>
+                                </div>
+                                <div class="banner-left">
+                                    <span class="banner-pill">פעיל</span>
+                                    <span class="banner-arrow">←</span>
+                                </div>
+                            </div>
+
+                            <!-- Recent Recipients Carousel (אנשי קשר אחרונים - עיצוב אופקי) -->
+                            <div class="section-card recents-section">
+                                <div class="section-header">
+                                    <div class="header-titles">
+                                        <h3>אנשי קשר אחרונים</h3>
+                                        <span class="sub-header-text">הקש להעברה מיידית</span>
+                                    </div>
+                                    <button type="button" class="btn-link" id="btnSeeAllContacts">לכל אנשי הקשר</button>
+                                </div>
+
+                                <div class="recents-scroll" id="homeRecentsScroll">
+                                    <!-- Add New Contact Button -->
+                                    <div class="recent-item add-new" id="btnQuickAddContact">
+                                        <div class="avatar-circle dashed">
+                                            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                        </div>
+                                        <span class="name">הוספה</span>
+                                    </div>
+                                    <!-- Dynamic Contacts injected here -->
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity Card (פעילות אחרונה) -->
+                            <div class="section-card activity-section">
+                                <div class="section-header">
+                                    <div class="header-titles">
+                                        <h3>פעילות אחרונה</h3>
+                                        <span class="sub-header-text">תנועות ועסקאות אחרונות</span>
+                                    </div>
+                                    <div class="filter-pills-wrap">
+                                        <button type="button" class="pill-btn active" data-filter="all">הכל</button>
+                                        <button type="button" class="pill-btn" data-filter="in">נכנס</button>
+                                        <button type="button" class="pill-btn" data-filter="out">יצא</button>
+                                    </div>
+                                </div>
+
+                                <div class="activity-list" id="homeActivityList">
+                                    <!-- Dynamic Activity Rows -->
+                                </div>
+
+                                <div class="activity-footer">
+                                    <button type="button" class="btn-outline-full" id="btnViewFullActivity">
+                                        צפייה בכל היסטוריית התנועות
+                                        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Sidebar Right Column (Desktop Widgets) -->
+                        <div class="home-side-col">
+                            
+                            <!-- Digital Credit Card Graphic Widget -->
+                            <div class="digital-card-widget">
+                                <div class="credit-card-canvas">
+                                    <div class="card-top">
+                                        <div class="card-chip">
+                                            <svg viewBox="0 0 40 30" width="36" height="26"><rect width="40" height="30" rx="4" fill="#fbbf24"/><path d="M0 10h40M0 20h40M15 0v30M25 0v30" stroke="#b45309" stroke-width="1.5"/></svg>
+                                        </div>
+                                        <div class="contactless-icon">
+                                            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-2-8a2 2 0 1 1 4 0 2 2 0 0 1-4 0z" fill="currentColor"/></svg>
+                                        </div>
+                                    </div>
+                                    <div class="card-number">•••• •••• •••• 5821</div>
+                                    <div class="card-bottom">
+                                        <div class="card-holder">
+                                            <span class="label">בעל הכרטיס</span>
+                                            <span class="val" id="creditCardHolderName">לקוח RIVO</span>
+                                        </div>
+                                        <div class="card-expires">
+                                            <span class="label">בתוקף עד</span>
+                                            <span class="val">12/29</span>
+                                        </div>
+                                        <div class="card-brand-logo">
+                                            <span>VISA</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card-actions-pills">
+                                    <button type="button" class="btn-pill-action" id="btnFreezeCardToggle">
+                                        <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93" stroke="currentColor" stroke-width="2"/></svg>
+                                        <span id="freezeCardText">הקפאת כרטיס</span>
+                                    </button>
+                                    <button type="button" class="btn-pill-action" id="btnCardDetailsModal">
+                                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+                                        <span>פרטי כרטיס</span>
+                                    </button>
+                                    <button type="button" class="btn-pill-action" id="btnCardSettings">
+                                        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                                        <span>הגדרות</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Expense Analysis Widget -->
+                            <div class="section-card widget-analytics">
+                                <div class="section-header">
+                                    <div class="header-titles">
+                                        <h3>סיכום חודשי</h3>
+                                        <span class="sub-header-text">הכנסות מול הוצאות</span>
+                                    </div>
+                                    <button type="button" class="btn-link" id="btnGoToAnalytics">ניתוח מלא</button>
+                                </div>
+                                <div class="monthly-stat-cards">
+                                    <div class="stat-mini-card green">
+                                        <span class="stat-dir">נכנס החודש</span>
+                                        <span class="stat-val" id="widgetTotalIn">+₪0.00</span>
+                                    </div>
+                                    <div class="stat-mini-card red">
+                                        <span class="stat-dir">יצא החודש</span>
+                                        <span class="stat-val" id="widgetTotalOut">-₪0.00</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar-wrap">
+                                    <div class="progress-labels">
+                                        <span>ניצול תקציב חודשי</span>
+                                        <span id="widgetBudgetPercent">0%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Savings Goals Widget -->
+                            <div class="section-card widget-goals">
+                                <div class="section-header">
+                                    <div class="header-titles">
+                                        <h3>יעדי חיסכון</h3>
+                                        <span class="sub-header-text">התקדמות לקראת המטרות</span>
+                                    </div>
+                                    <button type="button" class="btn-link" id="btnGoToGoals">הכל</button>
+                                </div>
+                                <div class="goals-mini-list" id="widgetGoalsList">
+                                    <!-- Dynamic Goals -->
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. TRANSFER VIEW (מסך העברת כסף מלא - בהשראת התמונה) -->
+                <section class="app-view" id="view-transfer">
+                    <div class="form-page-container">
+                        <div class="form-header-bar">
+                            <button type="button" class="btn-back" data-back="home">
+                                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            </button>
+                            <h2>העברת כסף</h2>
+                            <div class="step-indicator" id="transferStepIndicator">שלב 1 מתוך 3</div>
+                        </div>
+
+                        <!-- Step 1: Select Recipient -->
+                        <div class="flow-step active" id="transferStep1">
+                            <div class="search-box-large">
+                                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                                <input type="text" id="transferRecipientSearch" placeholder="חיפוש לפי שם או מספר טלפון...">
+                            </div>
+
+                            <div class="recipients-suggested-card">
+                                <h4>אנשי קשר אחרונים ומומלצים</h4>
+                                <div class="suggested-recipients-list" id="transferSuggestedList">
+                                    <!-- Injected Radio List of Recipients -->
+                                </div>
+                            </div>
+
+                            <div class="manual-recipient-box">
+                                <button type="button" class="btn-outline-text" id="btnShowManualPhone">
+                                    + הקלדת מספר טלפון ידנית
+                                </button>
+                                <div class="manual-phone-group" id="manualPhoneGroup" style="display:none;">
+                                    <label>מספר טלפון של המקבל:</label>
+                                    <input type="tel" id="transferManualPhone" placeholder="050-0000000" dir="ltr">
+                                    <input type="text" id="transferManualName" placeholder="שם המקבל (אופציונלי)">
+                                    <button type="button" class="btn-secondary" id="btnSelectManualRecipient">בחר איש קשר זה</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Enter Amount & Details -->
+                        <div class="flow-step" id="transferStep2">
+                            <!-- Selected Recipient Banner -->
+                            <div class="selected-recipient-pill">
+                                <img id="transferSelectedAvatar" src="" alt="">
+                                <div class="info">
+                                    <div class="name" id="transferSelectedName">נמען</div>
+                                    <div class="phone" id="transferSelectedPhone"></div>
+                                </div>
+                                <button type="button" class="btn-change" id="btnChangeRecipient">החלף</button>
+                            </div>
+
+                            <!-- Source of Funds Selector -->
+                            <div class="source-selector-card">
+                                <label>מקור התשלום:</label>
+                                <div class="source-dropdown-wrap">
+                                    <select id="transferFundingSource">
+                                        <option value="wallet">ארנק Rivo דיגיטלי (יתרה: ₪0.00)</option>
+                                        <option value="card_7635">כרטיס אשראי Platinum (•••• 7635)</option>
+                                        <option value="bank_leumi">חשבון בנק לאומי (•••• 8912)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Giant Amount Input (כמו בתמונה) -->
+                            <div class="amount-hero-box">
+                                <span class="currency">₪</span>
+                                <input type="number" id="transferAmountInput" placeholder="0" min="1" max="100000" inputmode="decimal">
+                                <div class="amount-caption">הזן סכום להעברה</div>
+                            </div>
+
+                            <!-- Quick Amount Chips -->
+                            <div class="quick-chips-row">
+                                <button type="button" class="chip" data-amount="50">₪50</button>
+                                <button type="button" class="chip" data-amount="100">₪100</button>
+                                <button type="button" class="chip" data-amount="200">₪200</button>
+                                <button type="button" class="chip" data-amount="300">₪300</button>
+                                <button type="button" class="chip" data-amount="500">₪500</button>
+                            </div>
+
+                            <!-- Note Input -->
+                            <div class="group-field">
+                                <label>הערה / סיבת העברה (אופציונלי):</label>
+                                <input type="text" id="transferNoteInput" placeholder="לדוגמה: תודה על הארוחה 🍕">
+                            </div>
+
+                            <!-- Continue Button -->
+                            <button type="button" class="btn-primary-large" id="btnTransferToConfirm">
+                                המשך לאישור ההעברה
+                            </button>
+                        </div>
+
+                        <!-- Step 3: Review & Confirmation -->
+                        <div class="flow-step" id="transferStep3">
+                            <div class="confirmation-card">
+                                <h3>אישור פרטי ההעברה</h3>
+                                <p class="confirm-desc">אנא ודא את פרטי העברת הכספים לפני הביצוע:</p>
+
+                                <div class="confirm-summary-list">
+                                    <div class="confirm-row">
+                                        <span class="label">נמען:</span>
+                                        <span class="value font-bold" id="confirmRecipientName">טום לוי</span>
+                                    </div>
+                                    <div class="confirm-row">
+                                        <span class="label">מספר טלפון:</span>
+                                        <span class="value" id="confirmRecipientPhone">052-***7698</span>
+                                    </div>
+                                    <div class="confirm-row">
+                                        <span class="label">מקור כספי:</span>
+                                        <span class="value" id="confirmFundingSource">ארנק Rivo</span>
+                                    </div>
+                                    <div class="confirm-row">
+                                        <span class="label">הערה:</span>
+                                        <span class="value" id="confirmNote">ללא הערה</span>
+                                    </div>
+                                    <div class="confirm-row">
+                                        <span class="label">עמלת העברה:</span>
+                                        <span class="value green-text font-bold">₪0.00 (חינם)</span>
+                                    </div>
+                                    <div class="confirm-row total-row">
+                                        <span class="label">סך הכל לחיוב:</span>
+                                        <span class="value total-amount" id="confirmTotalAmount">₪300.00</span>
+                                    </div>
+                                </div>
+
+                                <div class="actions-group">
+                                    <button type="button" class="btn-primary-large" id="btnExecuteTransfer">
+                                        <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                                        אישור והעברה עכשיו
+                                    </button>
+                                    <button type="button" class="btn-secondary" id="btnBackToStep2">חזרה לעריכה</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Success Screen -->
+                        <div class="flow-step" id="transferStep4">
+                            <div class="success-screen-box">
+                                <div class="success-circle-check">
+                                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                </div>
+                                <h2>ההעברה בוצעה בהצלחה!</h2>
+                                <div class="success-amount-pill" id="successAmountPill">₪300.00</div>
+                                <p class="success-recipient-text">הכסף הועבר לחשבונו של <strong id="successRecipientName">טום לוי</strong></p>
+
+                                <div class="receipt-card">
+                                    <div class="receipt-row">
+                                        <span>מספר אסמכתא:</span>
+                                        <strong id="successReferenceId">RIV-849204</strong>
+                                    </div>
+                                    <div class="receipt-row">
+                                        <span>תאריך ושעה:</span>
+                                        <span id="successTimestamp">17/11/2026 09:30</span>
+                                    </div>
+                                    <div class="receipt-row">
+                                        <span>מקור תשלום:</span>
+                                        <span id="successSource">ארנק דיגיטלי</span>
+                                    </div>
+                                    <div class="receipt-row">
+                                        <span>סטטוס:</span>
+                                        <span class="badge-success">הושלם ומאושר</span>
+                                    </div>
+                                </div>
+
+                                <div class="success-buttons-group">
+                                    <button type="button" class="btn-primary-large" id="btnTransferBackHome">
+                                        חזרה למסך הבית
+                                    </button>
+                                    <button type="button" class="btn-outline-full" id="btnShareReceipt">
+                                        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+                                        שיתוף אישור העברה
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- 3. REQUEST VIEW (מסך בקשת כסף) -->
+                <section class="app-view" id="view-request">
+                    <div class="form-page-container">
+                        <div class="form-header-bar">
+                            <button type="button" class="btn-back" data-back="home">
+                                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            </button>
+                            <h2>בקשת כסף</h2>
+                            <div class="step-indicator">שליחת דרישת תשלום</div>
+                        </div>
+
+                        <div class="request-box-card">
+                            <div class="group-field">
+                                <label>ממי לבקש?</label>
+                                <select id="requestRecipientSelect">
+                                    <!-- Dynamic Contacts -->
+                                </select>
+                            </div>
+
+                            <div class="amount-hero-box">
+                                <span class="currency">₪</span>
+                                <input type="number" id="requestAmountInput" placeholder="0" min="1" max="10000">
+                                <div class="amount-caption">סכום מבוקש</div>
+                            </div>
+
+                            <div class="quick-chips-row">
+                                <button type="button" class="chip" data-req-amount="50">₪50</button>
+                                <button type="button" class="chip" data-req-amount="100">₪100</button>
+                                <button type="button" class="chip" data-req-amount="200">₪200</button>
+                                <button type="button" class="chip" data-req-amount="300">₪300</button>
+                            </div>
+
+                            <div class="group-field">
+                                <label>עבור מה הבקשה?</label>
+                                <input type="text" id="requestNoteInput" placeholder="לדוגמה: חלקך בחשבון החשמל">
+                            </div>
+
+                            <button type="button" class="btn-primary-large" id="btnSendRequest">
+                                שלח בקשת תשלום
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. CONTACTS VIEW (אנשי קשר) -->
+                <section class="app-view" id="view-contacts">
+                    <div class="page-container">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>אנשי קשר</h2>
+                                <p>רשימת אנשי הקשר שלך להעברה ובקשה מיידית</p>
+                            </div>
+                            <div class="actions">
+                                <button type="button" class="btn-secondary" id="btnSyncContacts">
+                                    <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                                    סנכרון אנשי קשר
+                                </button>
+                                <button type="button" class="btn-primary" id="btnOpenNewContactModal">
+                                    + איש קשר חדש
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="search-box-large">
+                            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            <input type="text" id="contactsSearchInput" placeholder="חיפוש לפי שם או טלפון...">
+                        </div>
+
+                        <div class="contacts-grid" id="contactsGrid">
+                            <!-- Dynamic Contacts Cards -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. PAYMENTS VIEW (אמצעי תשלום - כרטיסי אשראי וחשבונות בנק) -->
+                <section class="app-view" id="view-payments">
+                    <div class="page-container">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>אמצעי תשלום</h2>
+                                <p>ניהול כרטיסי אשראי וחשבונות בנק מחוברים</p>
+                            </div>
+                        </div>
+
+                        <!-- Segmented Tabs -->
+                        <div class="segmented-control">
+                            <button type="button" class="segment-btn active" data-tab="cards">כרטיסי אשראי דיגיטליים</button>
+                            <button type="button" class="segment-btn" data-tab="banks">חשבונות בנק ישראליים</button>
+                        </div>
+
+                        <!-- Cards Tab Pane -->
+                        <div class="tab-pane active" id="pane-cards">
+                            <div class="cards-header-action">
+                                <h3>כרטיסים שמורים</h3>
+                                <button type="button" class="btn-primary-sm" id="btnOpenAddCardModal">+ הוספת כרטיס חדש</button>
+                            </div>
+                            <div class="cards-display-grid" id="cardsDisplayGrid">
+                                <!-- Dynamic Digital Cards -->
+                            </div>
+                        </div>
+
+                        <!-- Banks Tab Pane -->
+                        <div class="tab-pane" id="pane-banks">
+                            <div class="cards-header-action">
+                                <h3>חשבונות בנק מאומתים</h3>
+                                <button type="button" class="btn-primary-sm" id="btnOpenAddBankModal">+ חיבור חשבון בנק</button>
+                            </div>
+                            <div class="banks-display-grid" id="banksDisplayGrid">
+                                <!-- Dynamic Bank Accounts -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. ACTIVITY VIEW (פעילות והיסטוריית תנועות מפורטת) -->
+                <section class="app-view" id="view-activity">
+                    <div class="page-container">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>פעילות והיסטוריית תנועות</h2>
+                                <p>מעקב מלא אחר כל ההעברות, ההפקדות והתשלומים</p>
+                            </div>
+                            <button type="button" class="btn-secondary" id="btnExportActivityCsv">
+                                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                                ייצוא לאקסל / CSV
+                            </button>
+                        </div>
+
+                        <div class="activity-filter-bar">
+                            <div class="filter-pills-row">
+                                <button type="button" class="filter-pill active" data-act-filter="all">הכל</button>
+                                <button type="button" class="filter-pill" data-act-filter="in">כסף שנכנס (+)</button>
+                                <button type="button" class="filter-pill" data-act-filter="out">כסף שיצא (-)</button>
+                                <button type="button" class="filter-pill" data-act-filter="req">בקשות כסף</button>
+                            </div>
+                            <div class="activity-search-wrap">
+                                <input type="text" id="activitySearchInput" placeholder="חיפוש לפי שם, סכום או אסמכתא...">
+                            </div>
+                        </div>
+
+                        <!-- Transactions Grouped Feed -->
+                        <div class="activity-full-feed" id="activityFullFeed">
+                            <!-- Injected Groups: היום, השבוע, החודש... -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. DEPOSIT VIEW (הוספת כסף לארנק) -->
+                <section class="app-view" id="view-deposit">
+                    <div class="form-page-container">
+                        <div class="form-header-bar">
+                            <button type="button" class="btn-back" data-back="home">
+                                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            </button>
+                            <h2>הוספת כסף לארנק</h2>
+                            <div class="step-indicator">הטענה מיידית</div>
+                        </div>
+
+                        <div class="deposit-card-box">
+                            <div class="group-field">
+                                <label>מאיזה מקור ברצונך להפקיד?</label>
+                                <select id="depositSourceSelect">
+                                    <option value="bank_leumi">חשבון בנק לאומי (•••• 8912)</option>
+                                    <option value="card_7635">כרטיס Rivo Platinum (•••• 7635)</option>
+                                    <option value="bank_hapoalim">חשבון בנק הפועלים (•••• 3341)</option>
+                                </select>
+                            </div>
+
+                            <div class="amount-hero-box">
+                                <span class="currency">₪</span>
+                                <input type="number" id="depositAmountInput" placeholder="0" min="10" max="50000">
+                                <div class="amount-caption">סכום להפקדה</div>
+                            </div>
+
+                            <div class="quick-chips-row">
+                                <button type="button" class="chip" data-dep-amount="100">₪100</button>
+                                <button type="button" class="chip" data-dep-amount="250">₪250</button>
+                                <button type="button" class="chip" data-dep-amount="500">₪500</button>
+                                <button type="button" class="chip" data-dep-amount="1000">₪1,000</button>
+                                <button type="button" class="chip" data-dep-amount="2500">₪2,500</button>
+                            </div>
+
+                            <div class="deposit-info-note">
+                                🔒 ההפקדה הינה סימולציה מאובטחת בסביבת הדגמה. היתרה תתעדכן מיד בחשבונך.
+                            </div>
+
+                            <button type="button" class="btn-primary-large" id="btnConfirmDeposit">
+                                בצע הפקדה מיידית לארנק
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. ANALYTICS VIEW (ניתוח הוצאות וגרפים) -->
+                <section class="app-view" id="view-analytics">
+                    <div class="page-container">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>ניתוח הוצאות ותובנות</h2>
+                                <p>תמונת מצב חודשית על התנהלות הכסף שלך</p>
+                            </div>
+                        </div>
+
+                        <!-- Top Inflow Outflow Summary -->
+                        <div class="analytics-stat-grid">
+                            <div class="stat-card-lg income">
+                                <div class="icon-wrap">
+                                    <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                                </div>
+                                <div class="meta">
+                                    <span class="label">סה"כ הכנסות החודש</span>
+                                    <span class="val green" id="anaTotalIn">₪8,450.00</span>
+                                </div>
+                            </div>
+                            <div class="stat-card-lg expense">
+                                <div class="icon-wrap">
+                                    <svg viewBox="0 0 24 24"><path d="M5 15h4v6h6v-6h4l-7-7-7 7zm14-12v2H5V3h14z"/></svg>
+                                </div>
+                                <div class="meta">
+                                    <span class="label">סה"כ הוצאות החודש</span>
+                                    <span class="val red" id="anaTotalOut">₪3,820.00</span>
+                                </div>
+                            </div>
+                            <div class="stat-card-lg net">
+                                <div class="icon-wrap">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+                                </div>
+                                <div class="meta">
+                                    <span class="label">חיסכון נטו</span>
+                                    <span class="val blue" id="anaTotalNet">+₪4,630.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart & Categories Split -->
+                        <div class="analytics-content-grid">
+                            <!-- Visual Category Breakdown -->
+                            <div class="section-card category-breakdown-card">
+                                <h3>חלוקה לפי קטגוריות החודש</h3>
+                                <div class="category-bars-list" id="anaCategoryList">
+                                    <!-- Dynamic Category Bars -->
+                                </div>
+                            </div>
+
+                            <!-- Monthly Trend Comparison -->
+                            <div class="section-card monthly-trend-card">
+                                <h3>השוואה ל-6 חודשים אחרונים</h3>
+                                <div class="trend-bars-canvas" id="anaTrendCanvas">
+                                    <!-- Visual Trend Bars -->
+                                </div>
+                                <div class="trend-insight-box">
+                                    💡 <strong>תובנה פיננסית:</strong> החודש חסכת <strong>18% יותר</strong> בהשוואה לחודש שעבר. כל הכבוד!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. QR VIEW (סריקת QR ותשלום) -->
+                <section class="app-view" id="view-qr">
+                    <div class="page-container qr-page-wrap">
+                        <div class="segmented-control">
+                            <button type="button" class="segment-btn active" data-qr-tab="scan">סריקת קוד לתשלום</button>
+                            <button type="button" class="segment-btn" data-qr-tab="myqr">ה-QR שלי לקבלת כסף</button>
+                        </div>
+
+                        <!-- Scanner Tab -->
+                        <div class="qr-tab-content active" id="qrScanTab">
+                            <div class="scanner-viewport">
+                                <div class="laser-scanner-line"></div>
+                                <div class="corner-bracket top-left"></div>
+                                <div class="corner-bracket top-right"></div>
+                                <div class="corner-bracket bottom-left"></div>
+                                <div class="corner-bracket bottom-right"></div>
+                                <div class="scanner-instruction">כוונו את המצלמה לעבר קוד ה-QR לתשלום</div>
+                            </div>
+                            <div class="scanner-controls">
+                                <button type="button" class="btn-scanner-toggle" id="btnToggleFlash">
+                                    <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                                    <span>פנס</span>
+                                </button>
+                                <button type="button" class="btn-primary" id="btnSimulateScan">
+                                    ⚡ הדמיית סריקת קוד מוצלחת
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- My QR Tab -->
+                        <div class="qr-tab-content" id="qrMyTab">
+                            <div class="my-qr-card">
+                                <div class="qr-user-header">
+                                    <img id="myQrAvatar" src="" alt="">
+                                    <h4 id="myQrName">לקוח RIVO</h4>
+                                    <span class="handle" id="myQrHandle">@rivo</span>
+                                </div>
+                                <div class="qr-code-graphic">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=rivo://pay/noam" alt="QR Code">
+                                </div>
+                                <p class="qr-desc">הציגו קוד זה לחבר כדי לקבל תשלום ישירות לארנק Rivo</p>
+                                <div class="qr-actions">
+                                    <button type="button" class="btn-secondary" id="btnCopyPayLink">
+                                        📋 העתקת קישור לתשלום
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. GOALS VIEW (יעדי חיסכון) -->
+                <section class="app-view" id="view-goals">
+                    <div class="page-container">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>יעדי חיסכון דיגיטליים</h2>
+                                <p>הגדירו יעדים, הפקידו כסף וראו את החלומות מתגשמים</p>
+                            </div>
+                            <button type="button" class="btn-primary" id="btnOpenNewGoalModal">
+                                + יעד חיסכון חדש
+                            </button>
+                        </div>
+
+                        <div class="goals-cards-grid" id="goalsCardsGrid">
+                            <!-- Dynamic Goals Cards -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11. NOTIFICATIONS VIEW (התראות) -->
+                <section class="app-view" id="view-notifications">
+                    <div class="page-container">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>מרכז התראות</h2>
+                                <p>עדכונים בזמן אמת על פעילות הארנק והעברות כספים</p>
+                            </div>
+                            <button type="button" class="btn-secondary" id="btnMarkAllNotificationsRead">
+                                סמן הכל כנקרא
+                            </button>
+                        </div>
+
+                        <div class="notifications-list" id="notificationsFullList">
+                            <!-- Dynamic Notifications -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 12. SETTINGS VIEW (הגדרות ופרופיל) -->
+                <section class="app-view" id="view-settings">
+                    <div class="page-container max-w-700">
+                        <div class="page-header-row">
+                            <div class="titles">
+                                <h2>הגדרות ופרופיל</h2>
+                                <p>ניהול החשבון, אבטחה והעדפות אפליקציה</p>
+                            </div>
+                        </div>
+
+                        <!-- Profile Overview Box -->
+                        <div class="profile-hero-card">
+                            <div class="profile-avatar-large">
+                                <img id="settingsAvatar" src="" alt="פרופיל">
+                            </div>
+                            <div class="profile-meta">
+                                <h3 id="settingsFullName">משתמש Rivo</h3>
+                                <p id="settingsPhone"></p>
+                                <p id="settingsEmail"></p>
+                            </div>
+                            <button type="button" class="btn-outline-sm" id="btnOpenEditProfileModal">
+                                עריכת פרטים
+                            </button>
+                        </div>
+
+                        <!-- Settings Options List -->
+                        <div class="settings-group-card">
+                            <h4>העדפות והתראות</h4>
+                            <div class="setting-toggle-row">
+                                <div class="text">
+                                    <div class="title">התראות Push מיידיות</div>
+                                    <div class="desc">קבלת עדכון על כל כסף שנכנס או יצא</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="togglePush" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-toggle-row">
+                                <div class="text">
+                                    <div class="title">הודעות SMS למספר הנייד</div>
+                                    <div class="desc">אישור פעולות בסכומים גבוהים ב-SMS</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggleSms" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-toggle-row">
+                                <div class="text">
+                                    <div class="title">אימות דו-שלבי מאובטח (2FA)</div>
+                                    <div class="desc">דרוש קוד אבטחה בעת התחברות ממכשיר חדש</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle2fa" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-group-card">
+                            <h4>מידע משפטי ואבטחה</h4>
+                            <button type="button" class="setting-link-row" id="btnOpenTermsModal">
+                                <span>תנאי שימוש באפליקציה</span>
+                                <span class="arrow">←</span>
+                            </button>
+                            <button type="button" class="setting-link-row" id="btnOpenPrivacyModal">
+                                <span>מדיניות פרטיות ואבטחת מידע</span>
+                                <span class="arrow">←</span>
+                            </button>
+                            <a href="admin.html" class="setting-link-row admin-only" id="settingsAdminRow" style="display:none;">
+                                <span>לוח בקרה מנהל מערכת (Admin) 🔐</span>
+                                <span class="arrow">←</span>
+                            </a>
+                        </div>
+
+                        <div class="logout-card">
+                            <button type="button" class="btn-logout-danger" id="settingsLogoutBtn">
+                                <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                                התנתק מחשבון Rivo
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Mobile Bottom Navigation Dock (כמו בתמונה) -->
+        <nav class="mobile-bottom-dock" id="mobileBottomDock">
+            <a href="#home" class="dock-item active" data-view="home">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>בית</span>
+            </a>
+            <a href="#contacts" class="dock-item" data-view="contacts">
+                <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <span>אנשי קשר</span>
+            </a>
+            <!-- Floating Center Glowing Transfer Button -->
+            <button type="button" class="dock-center-action" id="btnDockTransfer" aria-label="העברה">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+            <a href="#activity" class="dock-item" data-view="activity">
+                <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                <span>פעילות</span>
+            </a>
+            <a href="#settings" class="dock-item" data-view="settings">
+                <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                <span>הגדרות</span>
+            </a>
+        </nav>
+
+        <!-- Modals & Overlays -->
+
+        <!-- Transaction Receipt Modal -->
+        <dialog id="receiptModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>פרטי פעולה ואסמכתא</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('receiptModal').close()">✕</button>
+                </div>
+                <div class="modal-body" id="receiptModalBody">
+                    <!-- Dynamic Receipt Content -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="window.print()">🖨️ הדפסה</button>
+                    <button type="button" class="btn-primary" onclick="document.getElementById('receiptModal').close()">סגור</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Add Contact Modal -->
+        <dialog id="newContactModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>הוספת איש קשר חדש</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('newContactModal').close()">✕</button>
+                </div>
+                <form id="newContactForm">
+                    <div class="modal-body">
+                        <div class="group-field">
+                            <label>שם מלא:</label>
+                            <input type="text" id="newContactName" required placeholder="לדוגמה: יונתן שחר">
+                        </div>
+                        <div class="group-field">
+                            <label>מספר טלפון:</label>
+                            <input type="tel" id="newContactPhone" required placeholder="050-1234567" dir="ltr">
+                        </div>
+                        <div class="group-field">
+                            <label>כתובת אימייל (אופציונלי):</label>
+                            <input type="email" id="newContactEmail" placeholder="name@example.com" dir="ltr">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('newContactModal').close()">ביטול</button>
+                        <button type="submit" class="btn-primary">שמור איש קשר</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- Sync Contacts Simulation Modal -->
+        <dialog id="syncContactsModal" class="app-modal">
+            <div class="modal-card text-center">
+                <div class="modal-header">
+                    <h3>סנכרון אנשי קשר</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('syncContactsModal').close()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="sync-animation-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                    </div>
+                    <p>אפליקציית Rivo מבקשת גישה לאנשי הקשר שלך במכשיר לצורך זיהוי משתמשים והעברת כספים מהירה.</p>
+                    <div class="sync-progress-bar" id="syncProgressBar">
+                        <div class="bar-fill"></div>
+                    </div>
+                    <div class="sync-status-msg" id="syncStatusMsg">מוכן לסנכרון</div>
+                </div>
+                <div class="modal-footer justify-center">
+                    <button type="button" class="btn-primary" id="btnStartSyncProcess">אישור וסנכרון עכשיו</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Add Credit Card Modal -->
+        <dialog id="addCardModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>הוספת כרטיס אשראי חדש</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('addCardModal').close()">✕</button>
+                </div>
+                <form id="addCardForm">
+                    <div class="modal-body">
+                        <div class="group-field">
+                            <label>שם בעל הכרטיס:</label>
+                            <input type="text" id="addCardHolder" required placeholder="ישראל ישראלי">
+                        </div>
+                        <div class="group-field">
+                            <label>4 ספרות אחרונות של הכרטיס:</label>
+                            <input type="text" id="addCardDigits" maxlength="4" pattern="[0-9]{4}" required placeholder="1234" dir="ltr">
+                        </div>
+                        <div class="form-row-2">
+                            <div class="group-field">
+                                <label>תוקף (MM/YY):</label>
+                                <input type="text" id="addCardExp" maxlength="5" placeholder="12/28" required dir="ltr">
+                            </div>
+                            <div class="group-field">
+                                <label>סוג כרטיס:</label>
+                                <select id="addCardBrand">
+                                    <option value="Visa">Visa</option>
+                                    <option value="Mastercard">Mastercard</option>
+                                    <option value="American Express">American Express</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('addCardModal').close()">ביטול</button>
+                        <button type="submit" class="btn-primary">הוסף כרטיס</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- Add Bank Account Modal -->
+        <dialog id="addBankModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>חיבור חשבון בנק ישראלי</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('addBankModal').close()">✕</button>
+                </div>
+                <form id="addBankForm">
+                    <div class="modal-body">
+                        <div class="group-field">
+                            <label>בחר בנק:</label>
+                            <select id="addBankName" required>
+                                <option value="בנק לאומי">בנק לאומי (10)</option>
+                                <option value="בנק הפועלים">בנק הפועלים (12)</option>
+                                <option value="בנק דיסקונט">בנק דיסקונט (11)</option>
+                                <option value="בנק מזרחי טפחות">בנק מזרחי טפחות (20)</option>
+                                <option value="בנק יהב">בנק יהב (04)</option>
+                                <option value="בנק One Zero">בנק One Zero (19)</option>
+                            </select>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="group-field">
+                                <label>מספר סניף:</label>
+                                <input type="text" id="addBankBranch" maxlength="3" required placeholder="800" dir="ltr">
+                            </div>
+                            <div class="group-field">
+                                <label>מספר חשבון:</label>
+                                <input type="text" id="addBankAccount" maxlength="8" required placeholder="12345678" dir="ltr">
+                            </div>
+                        </div>
+                        <div class="group-field">
+                            <label>שם בעל החשבון:</label>
+                            <input type="text" id="addBankHolder" required placeholder="שם מלא לפי תעודת זהות">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('addBankModal').close()">ביטול</button>
+                        <button type="submit" class="btn-primary">חבר חשבון בנק</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- Add Goal Modal -->
+        <dialog id="addGoalModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>יעד חיסכון חדש</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('addGoalModal').close()">✕</button>
+                </div>
+                <form id="addGoalForm">
+                    <div class="modal-body">
+                        <div class="group-field">
+                            <label>שם היעד:</label>
+                            <input type="text" id="newGoalTitle" required placeholder="לדוגמה: טיול לאיסלנד ✈️">
+                        </div>
+                        <div class="group-field">
+                            <label>סכום מטרה (₪):</label>
+                            <input type="number" id="newGoalTarget" required min="100" placeholder="5000">
+                        </div>
+                        <div class="group-field">
+                            <label>סכום פתיחה ראשוני (₪):</label>
+                            <input type="number" id="newGoalInitial" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('addGoalModal').close()">ביטול</button>
+                        <button type="submit" class="btn-primary">צור יעד חיסכון</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- Deposit to Goal Modal -->
+        <dialog id="depositToGoalModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 id="depGoalModalTitle">הפקדה ליעד חיסכון</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('depositToGoalModal').close()">✕</button>
+                </div>
+                <form id="depositToGoalForm">
+                    <input type="hidden" id="depGoalId">
+                    <div class="modal-body">
+                        <p>הסכום יועבר ישירות מיתרת הארנק שלך אל קופת החיסכון.</p>
+                        <div class="group-field">
+                            <label>סכום להפקדה (₪):</label>
+                            <input type="number" id="depGoalAmountInput" required min="1" placeholder="200">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('depositToGoalModal').close()">ביטול</button>
+                        <button type="submit" class="btn-primary">הפקד עכשיו</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- Card Details View Modal -->
+        <dialog id="cardDetailsModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>פרטי כרטיס אשראי מאובטחים</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('cardDetailsModal').close()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="card-details-box">
+                        <div class="detail-row">
+                            <span>מספר כרטיס מלא:</span>
+                            <code class="ltr-code">4580 9214 7635 8892</code>
+                        </div>
+                        <div class="detail-row">
+                            <span>תוקף:</span>
+                            <code class="ltr-code">09/29</code>
+                        </div>
+                        <div class="detail-row">
+                            <span>קוד אבטחה (CVV):</span>
+                            <code class="ltr-code">742</code>
+                        </div>
+                        <div class="detail-row">
+                            <span>שם בעל הכרטיס:</span>
+                            <span id="cardDetailsHolderName">לקוח RIVO</span>
+                        </div>
+                    </div>
+                    <p class="security-caption">🔒 הפרטים מוצגים בסביבת הדגמה מוגנת ומוצפנת.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-primary" onclick="document.getElementById('cardDetailsModal').close()">הבנתי, סגור</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Terms of Service Dialog -->
+        <dialog id="termsModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>תנאי שימוש - RIVO</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('termsModal').close()">✕</button>
+                </div>
+                <div class="modal-body terms-text">
+                    <p>ברוכים הבאים לאפליקציית <strong>RIVO Pay</strong>.</p>
+                    <p>אפליקציה זו פותחה במסגרת פרויקט גמר לימודי מדעי המחשב ומשמשת כסביבת הדגמה ופרוטוטייפ פיננסי בלבד.</p>
+                    <p>כל העברות הכספים, היתרות וכרטיסי האשראי המוצגים הינם וירטואליים ומדומים לצורך הדגמת היכולות הטכנולוגיות בלבד. לא מתבצעת סליקה אמיתית.</p>
+                    <p>השימוש במערכת נועד להדגמת תהליכים פיננסיים, עבודה מול שרת Web API ב-#C ומסד נתונים SQL Server.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-primary" onclick="document.getElementById('termsModal').close()">אישור וסגירה</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Privacy Policy Dialog -->
+        <dialog id="privacyModal" class="app-modal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>מדיניות פרטיות - RIVO</h3>
+                    <button type="button" class="btn-modal-close" onclick="document.getElementById('privacyModal').close()">✕</button>
+                </div>
+                <div class="modal-body terms-text">
+                    <p>אנו ב-<strong>RIVO</strong> רואים באבטחת המידע של המשתמשים ערך עליון.</p>
+                    <p>כל הסיסמאות במערכת מוצפנות באמצעות אלגוריתם PBKDF2 מתקדם עם 100,000 סבבי הצפנה ו-Salt ייחודי.</p>
+                    <p>הגישה לשרת מוגנת בשכבת אבטחה (Middleware) שחוסמת הורדת קבצי קוד רגישים.</p>
+                    <p>פרטי כרטיסי האשראי במסדי הנתונים נשמרים בצורה ממוסכת (Masked) כדי להגן על פרטיות המשתמש.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-primary" onclick="document.getElementById('privacyModal').close()">סגור</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Toast Notification Container -->
+        <div id="toastContainer" class="toast-container"></div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
