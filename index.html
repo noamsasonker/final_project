@@ -79,10 +79,6 @@
                     <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
                     <span>יעדי חיסכון</span>
                 </a>
-                <a href="#qr" class="nav-item" data-view="qr">
-                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 19h2v2h-2v-2zm-6 0h2v2h-2v-2zm2-2h2v2h-2v-2zm2-2h2v2h-2v-2zm-2-2h2v2h-2v-2zm4 4h2v2h-2v-2zm0-4h2v2h-2v-2zm-4-2h2v2h-2v-2z"/></svg>
-                    <span>תשלום QR</span>
-                </a>
                 <a href="#notifications" class="nav-item" data-view="notifications">
                     <div class="nav-icon-wrap">
                         <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
@@ -198,12 +194,6 @@
                                                 <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
                                             </span>
                                             <span>בקשת כסף</span>
-                                        </button>
-                                        <button type="button" class="btn-card-action" id="btnActionScan">
-                                            <span class="icon-circle">
-                                                <svg viewBox="0 0 24 24"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 19h2v2h-2v-2zm-6 0h2v2h-2v-2zm2-2h2v2h-2v-2zm2-2h2v2h-2v-2zm-2-2h2v2h-2v-2zm4 4h2v2h-2v-2zm0-4h2v2h-2v-2zm-4-2h2v2h-2v-2z"/></svg>
-                                            </span>
-                                            <span>סריקת QR</span>
                                         </button>
                                     </div>
                                 </div>
@@ -600,10 +590,6 @@
                                 <p>רשימת אנשי הקשר שלך להעברה ובקשה מיידית</p>
                             </div>
                             <div class="actions">
-                                <button type="button" class="btn-secondary" id="btnSyncContacts">
-                                    <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
-                                    סנכרון אנשי קשר
-                                </button>
                                 <button type="button" class="btn-primary" id="btnOpenNewContactModal">
                                     + איש קשר חדש
                                 </button>
@@ -797,59 +783,8 @@
                                 <div class="trend-bars-canvas" id="anaTrendCanvas">
                                     <!-- Visual Trend Bars -->
                                 </div>
-                                <div class="trend-insight-box">
-                                    💡 <strong>תובנה פיננסית:</strong> החודש חסכת <strong>18% יותר</strong> בהשוואה לחודש שעבר. כל הכבוד!
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 9. QR VIEW (סריקת QR ותשלום) -->
-                <section class="app-view" id="view-qr">
-                    <div class="page-container qr-page-wrap">
-                        <div class="segmented-control">
-                            <button type="button" class="segment-btn active" data-qr-tab="scan">סריקת קוד לתשלום</button>
-                            <button type="button" class="segment-btn" data-qr-tab="myqr">ה-QR שלי לקבלת כסף</button>
-                        </div>
-
-                        <!-- Scanner Tab -->
-                        <div class="qr-tab-content active" id="qrScanTab">
-                            <div class="scanner-viewport">
-                                <div class="laser-scanner-line"></div>
-                                <div class="corner-bracket top-left"></div>
-                                <div class="corner-bracket top-right"></div>
-                                <div class="corner-bracket bottom-left"></div>
-                                <div class="corner-bracket bottom-right"></div>
-                                <div class="scanner-instruction">כוונו את המצלמה לעבר קוד ה-QR לתשלום</div>
-                            </div>
-                            <div class="scanner-controls">
-                                <button type="button" class="btn-scanner-toggle" id="btnToggleFlash">
-                                    <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-                                    <span>פנס</span>
-                                </button>
-                                <button type="button" class="btn-primary" id="btnSimulateScan">
-                                    ⚡ הדמיית סריקת קוד מוצלחת
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- My QR Tab -->
-                        <div class="qr-tab-content" id="qrMyTab">
-                            <div class="my-qr-card">
-                                <div class="qr-user-header">
-                                    <img id="myQrAvatar" src="" alt="">
-                                    <h4 id="myQrName">לקוח RIVO</h4>
-                                    <span class="handle" id="myQrHandle">@rivo</span>
-                                </div>
-                                <div class="qr-code-graphic">
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=rivo://pay/noam" alt="QR Code">
-                                </div>
-                                <p class="qr-desc">הציגו קוד זה לחבר כדי לקבל תשלום ישירות לארנק Rivo</p>
-                                <div class="qr-actions">
-                                    <button type="button" class="btn-secondary" id="btnCopyPayLink">
-                                        📋 העתקת קישור לתשלום
-                                    </button>
+                                <div class="trend-insight-box" id="anaInsightText">
+                                    הנתונים מחושבים בזמן אמת מתוך היסטוריית התנועות שלך במסד הנתונים.
                                 </div>
                             </div>
                         </div>
@@ -921,34 +856,14 @@
 
                         <!-- Settings Options List -->
                         <div class="settings-group-card">
-                            <h4>העדפות והתראות</h4>
+                            <h4>העדפות ותראות</h4>
                             <div class="setting-toggle-row">
                                 <div class="text">
-                                    <div class="title">התראות Push מיידיות</div>
-                                    <div class="desc">קבלת עדכון על כל כסף שנכנס או יצא</div>
+                                    <div class="title">התראות במרכז ההתראות</div>
+                                    <div class="desc">קבלת עדכון בזמן אמת על העברות והפקדות בארנק</div>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="togglePush" checked>
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                            <div class="setting-toggle-row">
-                                <div class="text">
-                                    <div class="title">הודעות SMS למספר הנייד</div>
-                                    <div class="desc">אישור פעולות בסכומים גבוהים ב-SMS</div>
-                                </div>
-                                <label class="switch">
-                                    <input type="checkbox" id="toggleSms" checked>
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                            <div class="setting-toggle-row">
-                                <div class="text">
-                                    <div class="title">אימות דו-שלבי מאובטח (2FA)</div>
-                                    <div class="desc">דרוש קוד אבטחה בעת התחברות ממכשיר חדש</div>
-                                </div>
-                                <label class="switch">
-                                    <input type="checkbox" id="toggle2fa" checked>
                                     <span class="slider"></span>
                                 </label>
                             </div>
@@ -1052,29 +967,6 @@
                         <button type="submit" class="btn-primary">שמור איש קשר</button>
                     </div>
                 </form>
-            </div>
-        </dialog>
-
-        <!-- Sync Contacts Simulation Modal -->
-        <dialog id="syncContactsModal" class="app-modal">
-            <div class="modal-card text-center">
-                <div class="modal-header">
-                    <h3>סנכרון אנשי קשר</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('syncContactsModal').close()">✕</button>
-                </div>
-                <div class="modal-body">
-                    <div class="sync-animation-icon">
-                        <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
-                    </div>
-                    <p>אפליקציית Rivo מבקשת גישה לאנשי הקשר שלך במכשיר לצורך זיהוי משתמשים והעברת כספים מהירה.</p>
-                    <div class="sync-progress-bar" id="syncProgressBar">
-                        <div class="bar-fill"></div>
-                    </div>
-                    <div class="sync-status-msg" id="syncStatusMsg">מוכן לסנכרון</div>
-                </div>
-                <div class="modal-footer justify-center">
-                    <button type="button" class="btn-primary" id="btnStartSyncProcess">אישור וסנכרון עכשיו</button>
-                </div>
             </div>
         </dialog>
 

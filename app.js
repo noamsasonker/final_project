@@ -1,266 +1,16 @@
 /**
  * ==========================================================================
- * RIVO PAY - MAIN JAVASCRIPT APPLICATION (app.js)
- * High-performance, reactive, dual desktop & mobile financial wallet
+ * RIVO PAY - אפליקציית הארנק הדיגיטלי (צד לקוח)
+ * מחוברת לשרת ASP.NET Core ולמסד הנתונים SQL Server
  * ==========================================================================
  */
 
-// Configuration & API Base
-const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) 
-    ? `${window.location.origin}/api` 
-    : 'http://localhost:5000/api';
+const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file'))
+    ? `${window.location.origin}/api`
+    : 'https://localhost:5001/api';
 
 // ==========================================================================
-// DEFAULT SEED DATA (Used when user has no existing wallet data)
-// ==========================================================================
-const DEFAULT_CONTACTS = [
-    {
-        id: 'c1',
-        name: 'נועה לוי',
-        phone: '052-841-9921',
-        avatar: '',
-        email: 'noa.levi@example.com'
-    },
-    {
-        id: 'c2',
-        name: 'עומר כהן',
-        phone: '054-219-4432',
-        avatar: '',
-        email: 'omer.c@example.com'
-    },
-    {
-        id: 'c3',
-        name: 'דניאל אברהם',
-        phone: '050-771-3321',
-        avatar: '',
-        email: 'daniel.a@example.com'
-    },
-    {
-        id: 'c4',
-        name: 'מאיה ששון',
-        phone: '053-992-8812',
-        avatar: '',
-        email: 'maya.sasson@example.com'
-    },
-    {
-        id: 'c5',
-        name: 'יובל מזרחי',
-        phone: '058-443-1129',
-        avatar: '',
-        email: 'yuval.m@example.com'
-    },
-    {
-        id: 'c6',
-        name: 'איתי ברק',
-        phone: '052-334-9988',
-        avatar: '',
-        email: 'itai.b@example.com'
-    }
-];
-
-const DEFAULT_TRANSACTIONS = [
-    {
-        id: 'tx_101',
-        ref: 'RIV-91204',
-        title: 'עומר כהן',
-        category: 'העברה אישית',
-        type: 'in', // 'in' or 'out'
-        amount: 250.00,
-        date: '17/11/2026',
-        time: '09:15',
-        group: 'היום',
-        status: 'completed',
-        source: 'ארנק Rivo',
-        note: 'חלקך בחשבון המסעדה 🍕',
-        avatar: ''
-    },
-    {
-        id: 'tx_102',
-        ref: 'RIV-88319',
-        title: 'וולט (Wolt)',
-        category: 'מסעדות ואוכל',
-        type: 'out',
-        amount: 142.50,
-        date: '16/11/2026',
-        time: '20:45',
-        group: 'השבוע',
-        status: 'completed',
-        source: 'כרטיס Rivo Platinum',
-        note: 'משלוח ארוחת ערב',
-        avatar: ''
-    },
-    {
-        id: 'tx_103',
-        ref: 'RIV-74910',
-        title: 'נועה לוי',
-        category: 'העברה אישית',
-        type: 'out',
-        amount: 180.00,
-        date: '15/11/2026',
-        time: '14:20',
-        group: 'השבוע',
-        status: 'completed',
-        source: 'ארנק Rivo',
-        note: 'כרטיסים להופעה 🎸',
-        avatar: ''
-    },
-    {
-        id: 'tx_104',
-        ref: 'RIV-66291',
-        title: 'סופר-פארם',
-        category: 'קניות ובריאות',
-        type: 'out',
-        amount: 89.90,
-        date: '14/11/2026',
-        time: '18:10',
-        group: 'השבוע',
-        status: 'completed',
-        source: 'כרטיס Rivo Platinum',
-        note: 'מוצרי טיפוח',
-        avatar: ''
-    },
-    {
-        id: 'tx_105',
-        ref: 'RIV-55102',
-        title: 'הפקדה מבנק לאומי',
-        category: 'הפקדה לחשבון',
-        type: 'in',
-        amount: 2500.00,
-        date: '10/11/2026',
-        time: '11:00',
-        group: 'החודש',
-        status: 'completed',
-        source: 'חשבון בנק לאומי (•••• 8912)',
-        note: 'הטענת ארנק חודשית',
-        avatar: ''
-    },
-    {
-        id: 'tx_106',
-        ref: 'RIV-44021',
-        title: 'שופרסל דיל',
-        category: 'קניות וסופרמרקט',
-        type: 'out',
-        amount: 456.70,
-        date: '08/11/2026',
-        time: '16:30',
-        group: 'החודש',
-        status: 'completed',
-        source: 'כרטיס Rivo Platinum',
-        note: 'קניות שבועיות לבית',
-        avatar: ''
-    },
-    {
-        id: 'tx_107',
-        ref: 'RIV-33910',
-        title: 'מאיה ששון',
-        category: 'בקשת כסף',
-        type: 'req',
-        amount: 75.00,
-        date: '05/11/2026',
-        time: '13:00',
-        group: 'החודש',
-        status: 'pending',
-        source: 'ארנק Rivo',
-        note: 'קפה ומאפה ☕',
-        avatar: ''
-    }
-];
-
-const DEFAULT_CARDS = [
-    {
-        id: 'card_1',
-        brand: 'Visa',
-        name: 'Rivo Platinum Visa',
-        digits: '7635',
-        exp: '09/29',
-        holder: 'נועם ששונקר',
-        frozen: false,
-        bgGradient: 'linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%)'
-    },
-    {
-        id: 'card_2',
-        brand: 'Mastercard',
-        name: 'Rivo Gold Mastercard',
-        digits: '4419',
-        exp: '03/28',
-        holder: 'נועם ששונקר',
-        frozen: false,
-        bgGradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)'
-    }
-];
-
-const DEFAULT_BANKS = [
-    {
-        id: 'bank_1',
-        name: 'בנק לאומי (10)',
-        branch: '800',
-        account: '•••• 8912',
-        holder: 'נועם ששונקר',
-        verified: true
-    },
-    {
-        id: 'bank_2',
-        name: 'בנק הפועלים (12)',
-        branch: '612',
-        account: '•••• 3341',
-        holder: 'נועם ששונקר',
-        verified: true
-    }
-];
-
-const DEFAULT_GOALS = [
-    {
-        id: 'goal_1',
-        title: 'חופשה ביוון ✈️',
-        current: 4200,
-        target: 6000,
-        icon: '✈️'
-    },
-    {
-        id: 'goal_2',
-        title: 'קרן חירום 🛡️',
-        current: 8500,
-        target: 10000,
-        icon: '🛡️'
-    },
-    {
-        id: 'goal_3',
-        title: 'מחשב גיימינג 💻',
-        current: 3000,
-        target: 5000,
-        icon: '💻'
-    }
-];
-
-const DEFAULT_NOTIFICATIONS = [
-    {
-        id: 'notif_1',
-        title: 'קיבלת תשלום!',
-        desc: 'עומר כהן העביר לך ₪250.00 עבור "חלקך בחשבון המסעדה 🍕"',
-        time: 'לפני 15 דקות',
-        unread: true,
-        type: 'transfer'
-    },
-    {
-        id: 'notif_2',
-        title: 'העברה הושלמה בהצלחה',
-        desc: 'הועברו ₪180.00 לנועה לוי בהצלחה. אסמכתא: RIV-74910',
-        time: 'אתמול ב-14:20',
-        unread: true,
-        type: 'success'
-    },
-    {
-        id: 'notif_3',
-        title: 'אבטחה: התחברות חדשה',
-        desc: 'זוהתה התחברות מוצלחת לארנק הדיגיטלי שלך ממכשיר מוכר.',
-        time: 'לפני 3 ימים',
-        unread: false,
-        type: 'security'
-    }
-];
-
-// ==========================================================================
-// STATE MANAGEMENT (RivoApp Store)
+// ניהול מצב הארנק מול השרת (RivoStore)
 // ==========================================================================
 class RivoStore {
     constructor() {
@@ -273,12 +23,9 @@ class RivoStore {
             email: '',
             isAdmin: false
         };
-
-        this.storageKey = 'rivo_wallet_user_default';
         this.isBalanceHidden = localStorage.getItem('rivo_hide_balance') === 'true';
-
         this.data = {
-            balance: 0.00,
+            balance: 0,
             contacts: [],
             transactions: [],
             cards: [],
@@ -288,417 +35,362 @@ class RivoStore {
         };
     }
 
-    async init() {
-        // 1. קריאת פרטי משתמש שמורים מקומית תחילה אם ישנם
-        const cachedUserStr = localStorage.getItem('rivo_user');
-        if (cachedUserStr) {
-            try {
-                const u = JSON.parse(cachedUserStr);
-                this.currentUser.id = u.userID || u.id || 0;
-                this.currentUser.username = u.username || '';
-                this.currentUser.fullName = u.fullName || u.username || '';
-                this.currentUser.email = u.email || '';
-                this.currentUser.phone = u.phone || '';
-                this.currentUser.isAdmin = !!u.isAdmin;
-            } catch (e) {}
-        }
+    getAuthHeaders() {
+        return {
+            'Authorization': `Bearer ${this.token || ''}`,
+            'Content-Type': 'application/json'
+        };
+    }
 
-        // 2. אם אין טוקן ואין משתמש שמור - מפנים מיידית להתחברות
-        if (!this.token && !this.currentUser.username) {
+    async init() {
+        if (!this.token) {
             window.location.href = 'login.html';
             return false;
         }
 
-        // 3. אימות משתמש עדכני מול השרת
-        if (this.token) {
-            try {
-                const res = await fetch(`${API_BASE}/me`, {
-                    headers: { 'Authorization': `Bearer ${this.token}` }
-                });
-                if (res.ok) {
-                    const json = await res.json();
-                    if (json.success && json.user) {
-                        this.currentUser.id = json.user.userID;
-                        this.currentUser.username = json.user.username;
-                        this.currentUser.fullName = json.user.username;
-                        this.currentUser.email = json.user.email || this.currentUser.email;
-                        this.currentUser.phone = json.user.phone || this.currentUser.phone || '050-1234567';
-                        this.currentUser.isAdmin = !!json.user.isAdmin;
-                        localStorage.setItem('rivo_user', JSON.stringify(this.currentUser));
-                    }
-                } else if (res.status === 401) {
-                    localStorage.removeItem('rivo_token');
-                    localStorage.removeItem('rivo_user');
-                    window.location.href = 'login.html';
-                    return false;
-                }
-            } catch (err) {
-                console.warn('Backend unavailable, running with local user session:', err);
+        // אימות טוקן מול השרת
+        try {
+            const meRes = await fetch(`${API_BASE}/me`, {
+                headers: { 'Authorization': `Bearer ${this.token}` }
+            });
+
+            if (!meRes.ok) {
+                localStorage.removeItem('rivo_token');
+                localStorage.removeItem('rivo_user');
+                window.location.href = 'login.html';
+                return false;
             }
+
+            const meJson = await meRes.json();
+            if (meJson.success && meJson.user) {
+                this.currentUser.id = meJson.user.userID;
+                this.currentUser.username = meJson.user.username;
+                this.currentUser.fullName = meJson.user.username;
+                this.currentUser.email = meJson.user.email || '';
+                this.currentUser.phone = meJson.user.phone || '';
+                this.currentUser.isAdmin = !!meJson.user.isAdmin;
+                localStorage.setItem('rivo_user', JSON.stringify(this.currentUser));
+            }
+        } catch (err) {
+            alert('לא ניתן להתחבר לשרת. אנא ודא שהשרת פועל.');
+            window.location.href = 'login.html';
+            return false;
         }
 
-        // 4. אם המשתמש המחובר הוא אדמין (Admin) - מפנים מיידית לפאנל הניהול של האדמין,
-        // אלא אם המנהל בחר לצפות בממשק הלקוח (לדוגמה בלחיצה על כפתור תצוגת לקוח בלוח האדמין עם פרמטר view=client)
+        // הפניית מנהל מערכת ללוח הניהול, אלא אם נפתחה תצוגת לקוח מפורשת
         const isClientPreview = window.location.search.includes('view=client') || window.location.search.includes('preview=true');
         if (this.currentUser.isAdmin && !isClientPreview) {
             window.location.href = 'admin.html';
             return false;
         }
 
-        // 5. טעינת נתוני הארנק האישיים של הלקוח הספציפי
-        this.storageKey = `rivo_wallet_user_${this.currentUser.id || this.currentUser.username}`;
-        const saved = localStorage.getItem(this.storageKey);
-
-        if (saved) {
-            try {
-                this.data = JSON.parse(saved);
-                // ניקוי מזהי דמה ישנים במידה והיו
-                if (this.data.balance === 12450.00 && this.data.transactions?.some(t => t.title === 'וולט (Wolt)')) {
-                    this.initNewUserWallet();
-                } else {
-                    // וידוא שלכרטיס הדיגיטלי יש את שם הלקוח המחובר
-                    if (this.data.cards && this.data.cards.length > 0) {
-                        this.data.cards[0].holder = this.currentUser.fullName || this.currentUser.username;
-                    }
-                }
-            } catch (e) {
-                this.initNewUserWallet();
-            }
-        } else {
-            this.initNewUserWallet();
-        }
-
+        // טעינת נתוני הארנק ממסד הנתונים בשרת
+        await this.loadFromServer();
         return true;
     }
 
-    initNewUserWallet() {
-        const uName = this.currentUser.fullName || this.currentUser.username || 'לקוח Rivo';
-        this.data = {
-            balance: 0.00,
-            contacts: [],
-            transactions: [],
-            cards: [
-                {
-                    id: 'card_digital_' + (this.currentUser.id || '1'),
-                    brand: 'Visa',
-                    name: 'כרטיס Rivo Digital',
-                    digits: '5821',
-                    exp: '12/29',
-                    holder: uName,
-                    frozen: false,
-                    bgGradient: 'linear-gradient(135deg, #0d9488 0%, #1e3a8a 100%)'
-                }
-            ],
-            banks: [],
-            goals: [],
-            notifications: [
-                {
-                    id: 'notif_welcome',
-                    title: 'ברוכים הבאים ל-RIVO! 🎉',
-                    desc: `שלום ${uName}, שמחים שהצטרפת לארנק הדיגיטלי. החשבון שלך פעיל ומוכן לשימוש.`,
-                    time: 'עכשיו',
-                    unread: true,
-                    type: 'security'
-                }
-            ]
-        };
-        this.save();
-    }
-
-    save() {
-        try {
-            localStorage.setItem(this.storageKey, JSON.stringify(this.data));
-        } catch (e) {
-            console.error('Failed to save to localStorage', e);
-        }
-    }
-
-    // Core Business Operations
-    executeTransfer(recipient, amount, note, source) {
-        amount = parseFloat(amount);
-        if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
-        if (amount > this.data.balance && source === 'wallet') {
-            return { success: false, message: 'יתרת הארנק אינה מספיקה להעברה זו' };
-        }
-
-        if (source === 'wallet') {
-            this.data.balance -= amount;
-        }
-
-        const now = new Date();
-        const refId = 'RIV-' + Math.floor(100000 + Math.random() * 900000);
-        const dateStr = now.toLocaleDateString('he-IL');
-        const timeStr = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-
-        const tx = {
-            id: 'tx_' + Date.now(),
-            ref: refId,
-            title: recipient.name,
-            category: 'העברה אישית',
-            type: 'out',
-            amount: amount,
-            date: dateStr,
-            time: timeStr,
-            group: 'היום',
-            status: 'completed',
-            source: source === 'wallet' ? 'ארנק דיגיטלי' : source,
-            note: note || 'ללא הערה',
-            avatar: recipient.avatar || ''
-        };
-
-        this.data.transactions.unshift(tx);
-
-        // Add to notifications
-        this.data.notifications.unshift({
-            id: 'notif_' + Date.now(),
-            title: 'העברה בוצעה בהצלחה',
-            desc: `העברת ₪${amount.toFixed(2)} ל${recipient.name}. אסמכתא: ${refId}`,
-            time: 'הרגע',
-            unread: true,
-            type: 'transfer'
+    async loadFromServer() {
+        const res = await fetch(`${API_BASE}/wallet`, {
+            headers: { 'Authorization': `Bearer ${this.token}` }
         });
+        if (!res.ok) return;
 
-        this.save();
-        return { success: true, transaction: tx };
+        const wallet = await res.json();
+        if (!wallet.success) return;
+
+        this.data.balance = wallet.balance || 0;
+        this.data.contacts = (wallet.contacts || []).map(c => ({
+            id: c.id,
+            name: c.name,
+            phone: c.phone,
+            email: c.email || '',
+            avatar: UI.getUserAvatar(c.name)
+        }));
+        this.data.transactions = (wallet.transactions || []).map(t => this.mapTransaction(t));
+        this.data.cards = (wallet.cards || []).map(c => ({
+            id: c.id,
+            brand: c.brand,
+            name: c.name,
+            digits: c.lastDigits,
+            exp: c.expiry,
+            holder: c.holderName,
+            frozen: c.isFrozen,
+            bgGradient: c.bgGradient
+        }));
+        this.data.banks = (wallet.banks || []).map(b => ({
+            id: b.id,
+            name: b.bankName,
+            branch: b.branch,
+            account: b.accountMasked,
+            holder: b.holderName,
+            verified: b.isVerified
+        }));
+        this.data.goals = (wallet.goals || []).map(g => ({
+            id: g.id,
+            title: g.title,
+            current: g.currentAmount,
+            target: g.targetAmount,
+            icon: g.icon || '🎯'
+        }));
+        this.data.notifications = (wallet.notifications || []).map(n => ({
+            id: n.id,
+            title: n.title,
+            desc: n.description,
+            time: this.formatDate(n.createdAt),
+            unread: n.isUnread,
+            type: n.type
+        }));
     }
 
-    executeRequest(recipient, amount, note) {
-        amount = parseFloat(amount);
-        if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
-
-        const now = new Date();
-        const refId = 'REQ-' + Math.floor(100000 + Math.random() * 900000);
-        const dateStr = now.toLocaleDateString('he-IL');
-        const timeStr = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-
-        const tx = {
-            id: 'tx_' + Date.now(),
-            ref: refId,
-            title: recipient.name,
-            category: 'דרישת תשלום',
-            type: 'req',
-            amount: amount,
-            date: dateStr,
-            time: timeStr,
-            group: 'היום',
-            status: 'pending',
-            source: 'ארנק Rivo',
-            note: note || 'בקשת תשלום',
-            avatar: recipient.avatar || ''
-        };
-
-        this.data.transactions.unshift(tx);
-
-        this.data.notifications.unshift({
-            id: 'notif_' + Date.now(),
-            title: 'בקשת תשלום נשלחה',
-            desc: `נשלחה בקשה ע"ס ₪${amount.toFixed(2)} ל${recipient.name}`,
-            time: 'הרגע',
-            unread: true,
-            type: 'request'
-        });
-
-        this.save();
-        return { success: true, transaction: tx };
+    formatDate(dateInput) {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        return d.toLocaleDateString('he-IL');
     }
 
-    executeDeposit(amount, source) {
-        amount = parseFloat(amount);
-        if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
+    formatTime(dateInput) {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        return d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    }
 
-        this.data.balance += amount;
-
-        const now = new Date();
-        const refId = 'DEP-' + Math.floor(100000 + Math.random() * 900000);
-        const dateStr = now.toLocaleDateString('he-IL');
-        const timeStr = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-
-        const tx = {
-            id: 'tx_' + Date.now(),
-            ref: refId,
-            title: 'הפקדה לארנק',
-            category: 'הפקדה',
-            type: 'in',
-            amount: amount,
-            date: dateStr,
-            time: timeStr,
-            group: 'היום',
-            status: 'completed',
-            source: source,
-            note: 'טעינת יתרה בארנק',
+    mapTransaction(t) {
+        return {
+            id: t.id,
+            ref: t.referenceId,
+            title: t.title,
+            category: t.category,
+            type: t.type,
+            amount: t.amount,
+            date: this.formatDate(t.createdAt),
+            time: this.formatTime(t.createdAt),
+            group: 'תנועות בחשבון',
+            status: t.status,
+            source: t.source,
+            note: t.note || 'ללא הערה',
             avatar: ''
         };
-
-        this.data.transactions.unshift(tx);
-
-        this.data.notifications.unshift({
-            id: 'notif_' + Date.now(),
-            title: 'יתרת הארנק עודכנה',
-            desc: `הפקדת ₪${amount.toFixed(2)} בהצלחה לארנק שלך.`,
-            time: 'הרגע',
-            unread: true,
-            type: 'deposit'
-        });
-
-        this.save();
-        return { success: true, transaction: tx };
     }
 
-    addContact(name, phone, email) {
-        const contact = {
-            id: 'c_' + Date.now(),
-            name: name.trim(),
-            phone: phone.trim(),
-            email: email ? email.trim() : '',
-            avatar: UI.getUserAvatar(name)
-        };
-        this.data.contacts.unshift(contact);
-        this.save();
-        return contact;
-    }
-
-    syncContacts() {
-        const sampleSynced = [
-            { id: 'c_s1', name: 'שירה גולדשטיין', phone: '050-449-1122', avatar: UI.getUserAvatar('שירה גולדשטיין') },
-            { id: 'c_s2', name: 'יוסי פרידמן', phone: '052-881-3344', avatar: UI.getUserAvatar('יוסי פרידמן') },
-            { id: 'c_s3', name: 'ליאן אדרי', phone: '054-992-5566', avatar: UI.getUserAvatar('ליאן אדרי') },
-            { id: 'c_s4', name: 'דניאל כהן', phone: '058-771-4433', avatar: UI.getUserAvatar('דניאל כהן') }
-        ];
-
-        sampleSynced.forEach(sc => {
-            if (!this.data.contacts.some(c => c.phone === sc.phone)) {
-                this.data.contacts.push(sc);
-            }
-        });
-
-        this.save();
-        return sampleSynced.length;
-    }
-
-    addCard(holder, digits, exp, brand) {
-        const newCard = {
-            id: 'card_' + Date.now(),
-            brand: brand || 'Visa',
-            name: `כרטיס ${brand || 'Visa'}`,
-            digits: digits,
-            exp: exp,
-            holder: holder,
-            frozen: false,
-            bgGradient: 'linear-gradient(135deg, #0d9488 0%, #0284c7 100%)'
-        };
-        this.data.cards.push(newCard);
-        this.save();
-        return newCard;
-    }
-
-    addBank(bankName, branch, account, holder) {
-        const newBank = {
-            id: 'bank_' + Date.now(),
-            name: bankName,
-            branch: branch,
-            account: '•••• ' + account.slice(-4),
-            holder: holder,
-            verified: true
-        };
-        this.data.banks.push(newBank);
-        this.save();
-        return newBank;
-    }
-
-    addGoal(title, target, initial) {
-        target = parseFloat(target);
-        initial = parseFloat(initial) || 0;
-        const goal = {
-            id: 'goal_' + Date.now(),
-            title: title,
-            current: initial,
-            target: target,
-            icon: '🎯'
-        };
-        this.data.goals.push(goal);
-        this.save();
-        return goal;
-    }
-
-    depositToGoal(goalId, amount) {
+    async executeTransfer(recipient, amount, note, source) {
         amount = parseFloat(amount);
         if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
-        if (amount > this.data.balance) return { success: false, message: 'יתרת הארנק אינה מספיקה' };
 
-        const goal = this.data.goals.find(g => g.id === goalId);
-        if (!goal) return { success: false, message: 'היעד לא נמצא' };
-
-        this.data.balance -= amount;
-        goal.current += amount;
-
-        const now = new Date();
-        this.data.transactions.unshift({
-            id: 'tx_' + Date.now(),
-            ref: 'GOAL-' + Math.floor(100000 + Math.random() * 900000),
-            title: `הפקדה ליעד: ${goal.title}`,
-            category: 'חיסכון',
-            type: 'out',
-            amount: amount,
-            date: now.toLocaleDateString('he-IL'),
-            time: now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
-            group: 'היום',
-            status: 'completed',
-            source: 'ארנק Rivo',
-            note: 'העברה לקופת חיסכון',
-            avatar: ''
+        const res = await fetch(`${API_BASE}/wallet/transfer`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({
+                recipientName: recipient.name,
+                recipientEmail: recipient.email || null,
+                recipientPhone: recipient.phone || null,
+                amount: amount,
+                note: note || '',
+                source: source || 'wallet'
+            })
         });
 
-        this.save();
-        return { success: true, goal };
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            return { success: false, message: data.message || 'שגיאה בביצוע ההעברה' };
+        }
+
+        await this.loadFromServer();
+        return { success: true, transaction: this.mapTransaction(data.transaction) };
     }
 
-    markAllNotificationsRead() {
-        this.data.notifications.forEach(n => n.unread = false);
-        this.save();
+    async executeRequest(recipient, amount, note) {
+        amount = parseFloat(amount);
+        if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
+
+        const res = await fetch(`${API_BASE}/wallet/request`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({
+                recipientName: recipient.name,
+                amount: amount,
+                note: note || ''
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            return { success: false, message: data.message || 'שגיאה בשליחת הבקשה' };
+        }
+
+        await this.loadFromServer();
+        return { success: true };
+    }
+
+    async executeDeposit(amount, source) {
+        amount = parseFloat(amount);
+        if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
+
+        const res = await fetch(`${API_BASE}/wallet/deposit`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({ amount, source })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            return { success: false, message: data.message || 'שגיאה בהפקדה' };
+        }
+
+        await this.loadFromServer();
+        return { success: true };
+    }
+
+    async addContact(name, phone, email) {
+        const res = await fetch(`${API_BASE}/wallet/contacts`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({ name, phone, email })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await this.loadFromServer();
+        }
+        return data;
+    }
+
+    async addCard(holder, digits, exp, brand) {
+        const res = await fetch(`${API_BASE}/wallet/cards`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({ holderName: holder, lastDigits: digits, expiry: exp, brand })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await this.loadFromServer();
+        }
+        return data;
+    }
+
+    async toggleCardFreeze(cardId) {
+        const res = await fetch(`${API_BASE}/wallet/cards/${cardId}/toggle-freeze`, {
+            method: 'POST',
+            headers: this.getAuthHeaders()
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await this.loadFromServer();
+            return data.card.isFrozen;
+        }
+        return null;
+    }
+
+    async addBank(bankName, branch, accountNumber, holder) {
+        const res = await fetch(`${API_BASE}/wallet/banks`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({ bankName, branch, accountNumber, holderName: holder })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await this.loadFromServer();
+        }
+        return data;
+    }
+
+    async addGoal(title, target, initial) {
+        const res = await fetch(`${API_BASE}/wallet/goals`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({
+                title,
+                targetAmount: parseFloat(target),
+                initialAmount: parseFloat(initial) || 0
+            })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await this.loadFromServer();
+        }
+        return data;
+    }
+
+    async depositToGoal(goalId, amount) {
+        amount = parseFloat(amount);
+        if (isNaN(amount) || amount <= 0) return { success: false, message: 'סכום לא תקין' };
+
+        const res = await fetch(`${API_BASE}/wallet/goals/${goalId}/deposit`, {
+            method: 'POST',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({ amount })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            return { success: false, message: data.message || 'שגיאה בהפקדה ליעד' };
+        }
+        await this.loadFromServer();
+        return { success: true };
+    }
+
+    async markAllNotificationsRead() {
+        await fetch(`${API_BASE}/wallet/notifications/read-all`, {
+            method: 'POST',
+            headers: this.getAuthHeaders()
+        });
+        await this.loadFromServer();
     }
 }
 
-// Instantiate Store
 const store = new RivoStore();
 
 // ==========================================================================
-// UI CONTROLLER & VIEW SWITCHER
+// בקר ממשק המשתמש (UI)
 // ==========================================================================
 const UI = {
     currentView: 'home',
     selectedTransferRecipient: null,
+    homeFilter: 'all',
+    activityFilter: 'all',
+    activitySearch: '',
 
     init() {
         this.bindNavigation();
         this.bindBalanceEye();
+        this.bindActivityFilters();
         this.bindTransferFlow();
         this.bindRequestFlow();
         this.bindDepositFlow();
         this.bindContactsEvents();
         this.bindPaymentsEvents();
         this.bindGoalsEvents();
-        this.bindQrEvents();
         this.bindSettingsEvents();
         this.renderAll();
 
-        // Listen to Hash Changes
         window.addEventListener('hashchange', () => {
             const hash = window.location.hash.replace('#', '') || 'home';
             this.switchView(hash);
         });
 
-        // Initial Route
         const initialHash = window.location.hash.replace('#', '') || 'home';
         this.switchView(initialHash);
 
-        // Hide Loader
         setTimeout(() => {
             const loader = document.getElementById('appLoader');
             if (loader) loader.classList.add('hidden');
-        }, 350);
+        }, 250);
     },
 
-    // View Switcher
+    // ניקוי תווים מסוכנים למניעת XSS לפני הכנסה ל-HTML
+    escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    },
+
+    // פתיחת חלון מודאלי בצורה מרכזית
+    openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal && typeof modal.showModal === 'function') {
+            modal.showModal();
+        }
+    },
+
     switchView(viewName) {
         const targetView = document.getElementById(`view-${viewName}`);
         if (!targetView) {
@@ -708,12 +400,10 @@ const UI = {
         document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
         document.getElementById(`view-${viewName}`).classList.add('active');
 
-        // Update Desktop Sidebar Active Link
         document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
             item.classList.toggle('active', item.dataset.view === viewName);
         });
 
-        // Update Mobile Dock Active Link
         document.querySelectorAll('.mobile-bottom-dock .dock-item').forEach(item => {
             item.classList.toggle('active', item.dataset.view === viewName);
         });
@@ -721,23 +411,28 @@ const UI = {
         this.currentView = viewName;
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        // View Specific Refreshes
         if (viewName === 'analytics') this.renderAnalytics();
-        if (viewName === 'activity') this.renderActivityFeed();
+        if (viewName === 'activity') this.renderActivityFeed(this.activityFilter, this.activitySearch);
         if (viewName === 'contacts') this.renderContactsList();
         if (viewName === 'payments') this.renderPayments();
         if (viewName === 'goals') this.renderGoals();
         if (viewName === 'notifications') this.renderNotifications();
     },
 
-    // Toast Notification Utility
     showToast(message, type = 'info') {
         const container = document.getElementById('toastContainer');
         if (!container) return;
 
         const pill = document.createElement('div');
         pill.className = `toast-pill ${type}`;
-        pill.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span> <span>${message}</span>`;
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = message;
+
+        pill.appendChild(iconSpan);
+        pill.appendChild(document.createTextNode(' '));
+        pill.appendChild(textSpan);
         container.appendChild(pill);
 
         setTimeout(() => {
@@ -747,15 +442,19 @@ const UI = {
         }, 3500);
     },
 
-    // Format Currency Helper
     formatCurrency(amount) {
         return (amount || 0).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     },
 
-    // Generates an inline SVG circle avatar with Hebrew initials
     getUserAvatar(name) {
         name = (name || '').trim();
-        const initials = name ? name.split(' ').map(w => w[0]).join('').slice(0, 2) : 'R';
+        const words = name ? name.split(' ') : [];
+        let initials = '';
+        for (let i = 0; i < words.length && initials.length < 2; i++) {
+            if (words[i]) initials += words[i][0];
+        }
+        if (!initials) initials = 'R';
+
         const colors = ['#0d9488', '#0284c7', '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
         let hash = 0;
         for (let i = 0; i < initials.length; i++) hash += initials.charCodeAt(i);
@@ -765,7 +464,7 @@ const UI = {
     },
 
     // ==========================================================================
-    // RENDERERS
+    // רינדור מסכים
     // ==========================================================================
     renderAll() {
         this.renderUserData();
@@ -776,6 +475,8 @@ const UI = {
         this.renderHomeAnalyticsWidget();
         this.renderHomeGoalsWidget();
         this.renderNotificationsBadge();
+        this.renderSuggestedRecipients();
+        this.populateRequestRecipients();
     },
 
     renderUserData() {
@@ -803,10 +504,6 @@ const UI = {
         if (settingsPhone) settingsPhone.textContent = u.phone || 'לא הוגדר';
         const settingsEmail = document.getElementById('settingsEmail');
         if (settingsEmail) settingsEmail.textContent = u.email || 'לא הוגדר';
-        const myQrName = document.getElementById('myQrName');
-        if (myQrName) myQrName.textContent = u.fullName || u.username || 'לקוח Rivo';
-        const myQrHandle = document.getElementById('myQrHandle');
-        if (myQrHandle) myQrHandle.textContent = `@${u.username}`;
         const cardDetailsHolder = document.getElementById('cardDetailsHolderName');
         if (cardDetailsHolder) cardDetailsHolder.textContent = u.fullName || u.username || 'לקוח Rivo';
 
@@ -831,7 +528,6 @@ const UI = {
             centsEl.textContent = '.' + (parts[1] || '00');
         }
 
-        // Also update source selector in transfer
         const sourceSelect = document.getElementById('transferFundingSource');
         if (sourceSelect && sourceSelect.options[0]) {
             sourceSelect.options[0].text = `ארנק Rivo דיגיטלי (יתרה: ₪${formatted})`;
@@ -842,7 +538,6 @@ const UI = {
         const scroll = document.getElementById('homeRecentsScroll');
         if (!scroll) return;
 
-        // Retain Add New Button
         const addNewBtn = scroll.querySelector('.add-new');
         scroll.innerHTML = '';
         if (addNewBtn) scroll.appendChild(addNewBtn);
@@ -856,20 +551,48 @@ const UI = {
             return;
         }
 
-        store.data.contacts.slice(0, 8).forEach(c => {
+        const limit = Math.min(8, store.data.contacts.length);
+        for (let i = 0; i < limit; i++) {
+            const c = store.data.contacts[i];
             const item = document.createElement('div');
             item.className = 'recent-item';
             item.innerHTML = `
                 <div class="avatar-circle">
-                    <img src="${c.avatar || UI.getUserAvatar(c.name)}" alt="${c.name}">
+                    <img src="${c.avatar || UI.getUserAvatar(c.name)}" alt="">
                 </div>
-                <span class="name">${c.name.split(' ')[0]}</span>
+                <span class="name">${this.escapeHtml(c.name.split(' ')[0])}</span>
             `;
-            item.onclick = () => {
-                UI.startTransferWithRecipient(c);
-            };
+            item.onclick = () => UI.startTransferWithRecipient(c);
             scroll.appendChild(item);
-        });
+        }
+    },
+
+    // פונקציית עזר משותפת ליצירת שורת תנועה (למניעת כפילות קוד)
+    createTransactionRow(tx, showTime) {
+        const row = document.createElement('div');
+        row.className = 'activity-row';
+        const isIncoming = tx.type === 'in';
+        const sign = isIncoming ? '+' : tx.type === 'out' ? '-' : '';
+        const amountClass = isIncoming ? 'in' : tx.type === 'out' ? 'out' : '';
+        const metaDate = showTime ? `${this.escapeHtml(tx.date)} ${this.escapeHtml(tx.time)}` : this.escapeHtml(tx.date);
+
+        row.innerHTML = `
+            <div class="act-right">
+                <div class="act-avatar">
+                    <img src="${UI.getUserAvatar(tx.title)}" alt="">
+                </div>
+                <div>
+                    <div class="act-title">${this.escapeHtml(tx.title)}</div>
+                    <div class="act-meta">${this.escapeHtml(tx.category)} • ${metaDate}</div>
+                </div>
+            </div>
+            <div class="act-left">
+                <div class="act-amount ${amountClass}">₪${this.formatCurrency(tx.amount)} ${sign}</div>
+                <span class="act-status-badge ${this.escapeHtml(tx.status)}">${tx.status === 'completed' ? 'הושלם' : 'ממתין'}</span>
+            </div>
+        `;
+        row.onclick = () => UI.openReceiptModal(tx);
+        return row;
     },
 
     renderHomeActivity() {
@@ -877,44 +600,29 @@ const UI = {
         if (!list) return;
 
         list.innerHTML = '';
-        const recent = store.data.transactions.slice(0, 5);
+        const filtered = [];
+        for (let i = 0; i < store.data.transactions.length; i++) {
+            const tx = store.data.transactions[i];
+            if (this.homeFilter === 'all' || tx.type === this.homeFilter) {
+                filtered.push(tx);
+                if (filtered.length >= 5) break;
+            }
+        }
 
-        if (recent.length === 0) {
+        if (filtered.length === 0) {
             list.innerHTML = `
                 <div class="empty-state" style="padding: 26px 12px; text-align: center; color: var(--text-muted);">
                     <div style="font-size: 1.8rem; margin-bottom: 6px;">💳</div>
-                    <div style="font-weight: 600; color: var(--text-main); margin-bottom: 4px;">אין עדיין תנועות בארנק</div>
+                    <div style="font-weight: 600; color: var(--text-main); margin-bottom: 4px;">אין עדיין תנועות להצגה</div>
                     <div style="font-size: 0.85rem;">בצע העברה, בקש תשלום או טען כסף כדי לראות פעילות כאן.</div>
                 </div>
             `;
             return;
         }
 
-        recent.forEach(tx => {
-            const row = document.createElement('div');
-            row.className = 'activity-row';
-            const isIncoming = tx.type === 'in';
-            const sign = isIncoming ? '+' : tx.type === 'out' ? '-' : '';
-            const amountClass = isIncoming ? 'in' : tx.type === 'out' ? 'out' : '';
-
-            row.innerHTML = `
-                <div class="act-right">
-                    <div class="act-avatar">
-                        ${tx.avatar ? `<img src="${tx.avatar}" alt="">` : `<img src="${UI.getUserAvatar(tx.title)}" alt="">`}
-                    </div>
-                    <div>
-                        <div class="act-title">${tx.title}</div>
-                        <div class="act-meta">${tx.category} • ${tx.date}</div>
-                    </div>
-                </div>
-                <div class="act-left">
-                    <div class="act-amount ${amountClass}">₪${this.formatCurrency(tx.amount)} ${sign}</div>
-                    <span class="act-status-badge ${tx.status}">${tx.status === 'completed' ? 'הושלם' : 'ממתין'}</span>
-                </div>
-            `;
-            row.onclick = () => UI.openReceiptModal(tx);
-            list.appendChild(row);
-        });
+        for (let i = 0; i < filtered.length; i++) {
+            list.appendChild(this.createTransactionRow(filtered[i], false));
+        }
     },
 
     renderDigitalCard() {
@@ -922,13 +630,12 @@ const UI = {
         if (!card) return;
 
         const cardHolderEl = document.getElementById('creditCardHolderName');
-        if (cardHolderEl) cardHolderEl.textContent = card.holder || store.currentUser.fullName || store.currentUser.username || 'לקוח Rivo';
+        if (cardHolderEl) cardHolderEl.textContent = card.holder || store.currentUser.username || 'לקוח Rivo';
         const cardDetailsHolder = document.getElementById('cardDetailsHolderName');
-        if (cardDetailsHolder) cardDetailsHolder.textContent = card.holder || store.currentUser.fullName || store.currentUser.username || 'לקוח Rivo';
+        if (cardDetailsHolder) cardDetailsHolder.textContent = card.holder || store.currentUser.username || 'לקוח Rivo';
 
         const freezeBtnText = document.getElementById('freezeCardText');
         const freezeBtn = document.getElementById('btnFreezeCardToggle');
-
         if (freezeBtn && freezeBtnText) {
             if (card.frozen) {
                 freezeBtn.classList.add('frozen');
@@ -943,11 +650,11 @@ const UI = {
     renderHomeAnalyticsWidget() {
         let totalIn = 0;
         let totalOut = 0;
-
-        store.data.transactions.forEach(t => {
+        for (let i = 0; i < store.data.transactions.length; i++) {
+            const t = store.data.transactions[i];
             if (t.type === 'in') totalIn += t.amount;
             if (t.type === 'out') totalOut += t.amount;
-        });
+        }
 
         const totalInEl = document.getElementById('widgetTotalIn');
         const totalOutEl = document.getElementById('widgetTotalOut');
@@ -970,13 +677,15 @@ const UI = {
             return;
         }
 
-        store.data.goals.slice(0, 2).forEach(g => {
-            const percent = Math.min(100, Math.round((g.current / g.target) * 100));
+        const limit = Math.min(2, store.data.goals.length);
+        for (let i = 0; i < limit; i++) {
+            const g = store.data.goals[i];
+            const percent = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
             const item = document.createElement('div');
             item.className = 'goal-mini-item';
             item.innerHTML = `
                 <div class="goal-meta-row">
-                    <span>${g.title}</span>
+                    <span>${this.escapeHtml(g.title)}</span>
                     <span class="green-text">${percent}%</span>
                 </div>
                 <div class="progress-track">
@@ -985,11 +694,15 @@ const UI = {
             `;
             item.onclick = () => UI.switchView('goals');
             container.appendChild(item);
-        });
+        }
     },
 
     renderNotificationsBadge() {
-        const unreadCount = store.data.notifications.filter(n => n.unread).length;
+        let unreadCount = 0;
+        for (let i = 0; i < store.data.notifications.length; i++) {
+            if (store.data.notifications[i].unread) unreadCount++;
+        }
+
         const sidebarCount = document.getElementById('sidebarBadgeCount');
         const topbarCount = document.getElementById('topbarBadgeCount');
 
@@ -1003,44 +716,44 @@ const UI = {
         }
     },
 
-    // ==========================================================================
-    // SPECIFIC VIEWS RENDERERS
-    // ==========================================================================
     renderContactsList(filterText = '') {
         const grid = document.getElementById('contactsGrid');
         if (!grid) return;
 
         grid.innerHTML = '';
-        const contacts = store.data.contacts.filter(c => 
-            c.name.includes(filterText) || c.phone.includes(filterText)
-        );
+        const contacts = [];
+        for (let i = 0; i < store.data.contacts.length; i++) {
+            const c = store.data.contacts[i];
+            if (!filterText || c.name.includes(filterText) || c.phone.includes(filterText)) {
+                contacts.push(c);
+            }
+        }
 
         if (contacts.length === 0) {
             grid.innerHTML = `
                 <div class="empty-state" style="grid-column: 1 / -1; padding: 40px 20px; text-align: center; background: white; border-radius: 16px; border: 1px dashed var(--border);">
                     <div style="font-size: 2.5rem; margin-bottom: 12px;">👥</div>
                     <h3 style="font-size: 1.15rem; color: var(--text-main); margin-bottom: 6px;">אין עדיין אנשי קשר שמורים</h3>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">תוכל להוסיף איש קשר חדש ידנית או לסנכרן אנשי קשר מהטלפון הנייד.</p>
-                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-primary" onclick="UI.openModal('newContactModal')">➕ הוסף איש קשר</button>
-                        <button type="button" class="btn btn-secondary" onclick="UI.openSyncContactsModal()">🔄 סנכרן אנשי קשר</button>
-                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">תוכל להוסיף איש קשר חדש כדי לבצע העברות מהירות.</p>
+                    <button type="button" class="btn btn-primary" id="btnEmptyAddContact">➕ הוסף איש קשר</button>
                 </div>
             `;
+            document.getElementById('btnEmptyAddContact')?.addEventListener('click', () => UI.openModal('newContactModal'));
             return;
         }
 
-        contacts.forEach(c => {
+        for (let i = 0; i < contacts.length; i++) {
+            const c = contacts[i];
             const card = document.createElement('div');
             card.className = 'contact-card';
             card.innerHTML = `
                 <div class="contact-card-info">
                     <div class="contact-card-avatar">
-                        <img src="${c.avatar || UI.getUserAvatar(c.name)}" alt="${c.name}">
+                        <img src="${c.avatar || UI.getUserAvatar(c.name)}" alt="">
                     </div>
                     <div>
-                        <div class="contact-card-name">${c.name}</div>
-                        <div class="contact-card-phone">${c.phone}</div>
+                        <div class="contact-card-name">${this.escapeHtml(c.name)}</div>
+                        <div class="contact-card-phone">${this.escapeHtml(c.phone)}</div>
                     </div>
                 </div>
                 <div class="contact-card-actions">
@@ -1055,11 +768,10 @@ const UI = {
             card.querySelector('.btn-transfer-contact').onclick = () => UI.startTransferWithRecipient(c);
             card.querySelector('.btn-request-contact').onclick = () => UI.startRequestWithRecipient(c);
             grid.appendChild(card);
-        });
+        }
     },
 
     renderPayments() {
-        // Cards
         const cardsGrid = document.getElementById('cardsDisplayGrid');
         if (cardsGrid) {
             cardsGrid.innerHTML = '';
@@ -1067,11 +779,13 @@ const UI = {
                 cardsGrid.innerHTML = `
                     <div class="empty-state" style="padding: 30px; text-align: center; background: white; border-radius: 16px; border: 1px dashed var(--border);">
                         <p style="color: var(--text-muted); margin-bottom: 12px;">אין כרטיס אשראי שמור</p>
-                        <button type="button" class="btn btn-primary" onclick="UI.openModal('addCardModal')">➕ הוסף כרטיס אשראי</button>
+                        <button type="button" class="btn btn-primary" id="btnEmptyAddCard">➕ הוסף כרטיס אשראי</button>
                     </div>
                 `;
+                document.getElementById('btnEmptyAddCard')?.addEventListener('click', () => UI.openModal('addCardModal'));
             } else {
-                store.data.cards.forEach(card => {
+                for (let i = 0; i < store.data.cards.length; i++) {
+                    const card = store.data.cards[i];
                     const item = document.createElement('div');
                     item.className = 'credit-card-canvas';
                     item.style.background = card.bgGradient;
@@ -1081,21 +795,20 @@ const UI = {
                             <div class="card-chip">
                                 <svg viewBox="0 0 40 30" width="36" height="26"><rect width="40" height="30" rx="4" fill="#fbbf24"/><path d="M0 10h40M0 20h40M15 0v30M25 0v30" stroke="#b45309" stroke-width="1.5"/></svg>
                             </div>
-                            <div class="card-brand-logo"><span>${card.brand}</span></div>
+                            <div class="card-brand-logo"><span>${this.escapeHtml(card.brand)}</span></div>
                         </div>
-                        <div class="card-number">•••• •••• •••• ${card.digits}</div>
+                        <div class="card-number">•••• •••• •••• ${this.escapeHtml(card.digits)}</div>
                         <div class="card-bottom">
-                            <div class="card-holder"><span class="label">בעל הכרטיס</span><span class="val">${card.holder}</span></div>
-                            <div class="card-expires"><span class="label">תוקף</span><span class="val">${card.exp}</span></div>
+                            <div class="card-holder"><span class="label">בעל הכרטיס</span><span class="val">${this.escapeHtml(card.holder)}</span></div>
+                            <div class="card-expires"><span class="label">תוקף</span><span class="val">${this.escapeHtml(card.exp)}</span></div>
                             <div>${card.frozen ? '<span class="banner-pill" style="background:#fee2e2;color:#dc2626;">מוקפא</span>' : '<span class="banner-pill">פעיל</span>'}</div>
                         </div>
                     `;
                     cardsGrid.appendChild(item);
-                });
+                }
             }
         }
 
-        // Banks
         const banksGrid = document.getElementById('banksDisplayGrid');
         if (banksGrid) {
             banksGrid.innerHTML = '';
@@ -1103,25 +816,27 @@ const UI = {
                 banksGrid.innerHTML = `
                     <div class="empty-state" style="padding: 30px; text-align: center; background: white; border-radius: 16px; border: 1px dashed var(--border);">
                         <p style="color: var(--text-muted); margin-bottom: 12px;">אין חשבון בנק מקושר</p>
-                        <button type="button" class="btn btn-primary" onclick="UI.openModal('addBankModal')">➕ קשר חשבון בנק</button>
+                        <button type="button" class="btn btn-primary" id="btnEmptyAddBank">➕ קשר חשבון בנק</button>
                     </div>
                 `;
+                document.getElementById('btnEmptyAddBank')?.addEventListener('click', () => UI.openModal('addBankModal'));
             } else {
-                store.data.banks.forEach(bank => {
+                for (let i = 0; i < store.data.banks.length; i++) {
+                    const bank = store.data.banks[i];
                     const item = document.createElement('div');
                     item.className = 'bank-account-card';
                     item.innerHTML = `
                         <div class="bank-card-top">
-                            <span class="bank-name-badge">${bank.name}</span>
+                            <span class="bank-name-badge">${this.escapeHtml(bank.name)}</span>
                             <span class="bank-status-pill">מאומת ומחובר</span>
                         </div>
                         <div class="bank-card-details">
-                            <span class="bank-holder">${bank.holder}</span>
-                            <span class="bank-numbers">סניף: ${bank.branch} | חשבון: ${bank.account}</span>
+                            <span class="bank-holder">${this.escapeHtml(bank.holder)}</span>
+                            <span class="bank-numbers">סניף: ${this.escapeHtml(bank.branch)} | חשבון: ${this.escapeHtml(bank.account)}</span>
                         </div>
                     `;
                     banksGrid.appendChild(item);
-                });
+                }
             }
         }
     },
@@ -1131,19 +846,20 @@ const UI = {
         if (!feed) return;
 
         feed.innerHTML = '';
+        const s = (search || '').trim().toLowerCase();
+        const filtered = [];
 
-        let filtered = store.data.transactions;
-        if (filter === 'in') filtered = filtered.filter(t => t.type === 'in');
-        if (filter === 'out') filtered = filtered.filter(t => t.type === 'out');
-        if (filter === 'req') filtered = filtered.filter(t => t.type === 'req');
-
-        if (search) {
-            const s = search.toLowerCase();
-            filtered = filtered.filter(t => 
-                t.title.toLowerCase().includes(s) || 
-                t.category.toLowerCase().includes(s) || 
-                t.ref.toLowerCase().includes(s)
-            );
+        for (let i = 0; i < store.data.transactions.length; i++) {
+            const t = store.data.transactions[i];
+            if (filter !== 'all' && t.type !== filter) continue;
+            if (s) {
+                const matchTitle = t.title.toLowerCase().includes(s);
+                const matchCat = t.category.toLowerCase().includes(s);
+                const matchRef = t.ref.toLowerCase().includes(s);
+                const matchAmt = String(t.amount).includes(s);
+                if (!matchTitle && !matchCat && !matchRef && !matchAmt) continue;
+            }
+            filtered.push(t);
         }
 
         if (filtered.length === 0) {
@@ -1151,104 +867,67 @@ const UI = {
                 <div class="empty-state" style="padding: 40px 16px; text-align: center; color: var(--text-muted);">
                     <div style="font-size: 2.2rem; margin-bottom: 8px;">📜</div>
                     <div style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">לא נמצאו תנועות להצגה</div>
-                    <div style="font-size: 0.9rem;">כל פעולה שתבצע (העברה, טעינה או קבלת כסף) תופיע כאן בזמן אמת.</div>
+                    <div style="font-size: 0.9rem;">כל פעולה שתבצע תופיע כאן מתוך מסד הנתונים.</div>
                 </div>
             `;
             return;
         }
 
-        // Group by group label
-        const groups = {};
-        filtered.forEach(tx => {
-            const grp = tx.group || 'תנועות קודמות';
-            if (!groups[grp]) groups[grp] = [];
-            groups[grp].push(tx);
-        });
-
-        Object.keys(groups).forEach(groupName => {
-            const groupWrap = document.createElement('div');
-            groupWrap.className = 'activity-group-box';
-            groupWrap.innerHTML = `<div class="activity-group-title">${groupName}</div>`;
-
-            const listWrap = document.createElement('div');
-            listWrap.className = 'activity-list';
-
-            groups[groupName].forEach(tx => {
-                const row = document.createElement('div');
-                row.className = 'activity-row';
-                const isIncoming = tx.type === 'in';
-                const sign = isIncoming ? '+' : tx.type === 'out' ? '-' : '';
-                const amountClass = isIncoming ? 'in' : tx.type === 'out' ? 'out' : '';
-
-                row.innerHTML = `
-                    <div class="act-right">
-                        <div class="act-avatar">
-                            ${tx.avatar ? `<img src="${tx.avatar}" alt="">` : `<img src="${UI.getUserAvatar(tx.title)}" alt="">`}
-                        </div>
-                        <div>
-                            <div class="act-title">${tx.title}</div>
-                            <div class="act-meta">${tx.category} • ${tx.date} ${tx.time}</div>
-                        </div>
-                    </div>
-                    <div class="act-left">
-                        <div class="act-amount ${amountClass}">₪${this.formatCurrency(tx.amount)} ${sign}</div>
-                        <span class="act-status-badge ${tx.status}">${tx.status === 'completed' ? 'הושלם' : 'ממתין'}</span>
-                    </div>
-                `;
-                row.onclick = () => UI.openReceiptModal(tx);
-                listWrap.appendChild(row);
-            });
-
-            groupWrap.appendChild(listWrap);
-            feed.appendChild(groupWrap);
-        });
+        const listWrap = document.createElement('div');
+        listWrap.className = 'activity-list';
+        for (let i = 0; i < filtered.length; i++) {
+            listWrap.appendChild(this.createTransactionRow(filtered[i], true));
+        }
+        feed.appendChild(listWrap);
     },
 
     renderAnalytics() {
         let totalIn = 0;
         let totalOut = 0;
-
-        store.data.transactions.forEach(t => {
-            if (t.type === 'in') totalIn += t.amount;
-            if (t.type === 'out') totalOut += t.amount;
-        });
-
-        const net = totalIn - totalOut;
-
-        document.getElementById('anaTotalIn').textContent = `₪${this.formatCurrency(totalIn)}`;
-        document.getElementById('anaTotalOut').textContent = `₪${this.formatCurrency(totalOut)}`;
-        document.getElementById('anaTotalNet').textContent = `${net >= 0 ? '+' : ''}₪${this.formatCurrency(net)}`;
-
-        // Category breakdown from real customer transactions
         const catMap = {};
         const catColors = ['#0d9488', '#0284c7', '#6366f1', '#f59e0b', '#ec4899', '#10b981'];
         let colorIdx = 0;
 
-        store.data.transactions.filter(t => t.type === 'out').forEach(t => {
-            const c = t.category || 'כללי';
-            if (!catMap[c]) {
-                catMap[c] = { sum: 0, color: catColors[colorIdx % catColors.length] };
-                colorIdx++;
+        for (let i = 0; i < store.data.transactions.length; i++) {
+            const t = store.data.transactions[i];
+            if (t.type === 'in') totalIn += t.amount;
+            if (t.type === 'out') {
+                totalOut += t.amount;
+                const c = t.category || 'כללי';
+                if (!catMap[c]) {
+                    catMap[c] = { sum: 0, color: catColors[colorIdx % catColors.length] };
+                    colorIdx++;
+                }
+                catMap[c].sum += t.amount;
             }
-            catMap[c].sum += t.amount;
-        });
+        }
+
+        const net = totalIn - totalOut;
+        document.getElementById('anaTotalIn').textContent = `₪${this.formatCurrency(totalIn)}`;
+        document.getElementById('anaTotalOut').textContent = `₪${this.formatCurrency(totalOut)}`;
+        document.getElementById('anaTotalNet').textContent = `${net >= 0 ? '+' : ''}₪${this.formatCurrency(net)}`;
 
         const catContainer = document.getElementById('anaCategoryList');
         if (catContainer) {
             catContainer.innerHTML = '';
-            const totalCat = Object.values(catMap).reduce((a, b) => a + b.sum, 0);
+            const catKeys = Object.keys(catMap);
+            let totalCat = 0;
+            for (let i = 0; i < catKeys.length; i++) {
+                totalCat += catMap[catKeys[i]].sum;
+            }
 
             if (totalCat === 0) {
-                catContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 24px; font-size: 0.9rem;">אין עדיין הוצאות החודש. כל העברה שתבצע תסווג כאן לקטגוריות.</div>`;
+                catContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 24px; font-size: 0.9rem;">אין עדיין הוצאות להצגה.</div>`;
             } else {
-                Object.keys(catMap).forEach(catName => {
+                for (let i = 0; i < catKeys.length; i++) {
+                    const catName = catKeys[i];
                     const item = catMap[catName];
                     const pct = Math.round((item.sum / totalCat) * 100);
                     const row = document.createElement('div');
                     row.className = 'cat-item-row';
                     row.innerHTML = `
                         <div class="cat-info-row">
-                            <span>${catName}</span>
+                            <span>${this.escapeHtml(catName)}</span>
                             <span>₪${UI.formatCurrency(item.sum)} (${pct}%)</span>
                         </div>
                         <div class="cat-bar-track">
@@ -1256,31 +935,8 @@ const UI = {
                         </div>
                     `;
                     catContainer.appendChild(row);
-                });
+                }
             }
-        }
-
-        // Trend Canvas
-        const trendCanvas = document.getElementById('anaTrendCanvas');
-        if (trendCanvas) {
-            trendCanvas.innerHTML = '';
-            const months = [
-                { m: 'יוני', val: totalOut > 0 ? 30 : 0 },
-                { m: 'יולי', val: totalOut > 0 ? 45 : 0 },
-                { m: 'אוג׳', val: totalOut > 0 ? 55 : 0 },
-                { m: 'ספט׳', val: totalOut > 0 ? 40 : 0 },
-                { m: 'אוק׳', val: totalOut > 0 ? 60 : 0 },
-                { m: 'נוב׳', val: totalOut > 0 ? Math.min(100, Math.round((totalOut / 1000) * 100)) : 0 }
-            ];
-            months.forEach(item => {
-                const col = document.createElement('div');
-                col.className = 'trend-col';
-                col.innerHTML = `
-                    <div class="trend-bar" style="height: ${item.val}%;"></div>
-                    <span class="trend-month-label">${item.m}</span>
-                `;
-                trendCanvas.appendChild(col);
-            });
         }
     },
 
@@ -1294,20 +950,22 @@ const UI = {
                 <div class="empty-state" style="grid-column: 1 / -1; padding: 40px 20px; text-align: center; background: white; border-radius: 16px; border: 1px dashed var(--border);">
                     <div style="font-size: 2.5rem; margin-bottom: 10px;">🎯</div>
                     <h3 style="font-size: 1.15rem; color: var(--text-main); margin-bottom: 6px;">אין עדיין יעדי חיסכון</h3>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">הגדר יעד חיסכון אישי (חופשה, רכב חדש או קרן חירום) והתחל להפקיד אליו כסף מהארנק.</p>
-                    <button type="button" class="btn btn-primary" onclick="UI.openModal('addGoalModal')">➕ פתיחת יעד חיסכון חדש</button>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">הגדר יעד חיסכון אישי והתחל להפקיד אליו כסף מהארנק.</p>
+                    <button type="button" class="btn btn-primary" id="btnEmptyAddGoal">➕ פתיחת יעד חיסכון חדש</button>
                 </div>
             `;
+            document.getElementById('btnEmptyAddGoal')?.addEventListener('click', () => UI.openModal('addGoalModal'));
             return;
         }
 
-        store.data.goals.forEach(goal => {
-            const percent = Math.min(100, Math.round((goal.current / goal.target) * 100));
+        for (let i = 0; i < store.data.goals.length; i++) {
+            const goal = store.data.goals[i];
+            const percent = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
             const card = document.createElement('div');
             card.className = 'goal-card-full';
             card.innerHTML = `
                 <div class="goal-card-header">
-                    <span class="goal-title">${goal.title}</span>
+                    <span class="goal-title">${this.escapeHtml(goal.title)}</span>
                     <span class="goal-percent-badge">${percent}%</span>
                 </div>
                 <div class="goal-numbers-row">
@@ -1317,15 +975,11 @@ const UI = {
                 <div class="progress-track" style="height: 10px;">
                     <div class="progress-fill" style="width: ${percent}%;"></div>
                 </div>
-                <button type="button" class="btn-goal-deposit">
-                    + הפקדה לקופת חיסכון זו
-                </button>
+                <button type="button" class="btn-goal-deposit">+ הפקדה לקופת חיסכון זו</button>
             `;
-            card.querySelector('.btn-goal-deposit').onclick = () => {
-                UI.openDepositToGoalModal(goal);
-            };
+            card.querySelector('.btn-goal-deposit').onclick = () => UI.openDepositToGoalModal(goal);
             grid.appendChild(card);
-        });
+        }
     },
 
     renderNotifications() {
@@ -1338,7 +992,8 @@ const UI = {
             return;
         }
 
-        store.data.notifications.forEach(n => {
+        for (let i = 0; i < store.data.notifications.length; i++) {
+            const n = store.data.notifications[i];
             const card = document.createElement('div');
             card.className = `activity-row ${n.unread ? 'unread-bg' : ''}`;
             card.style.cursor = 'default';
@@ -1348,24 +1003,23 @@ const UI = {
                         <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
                     </div>
                     <div>
-                        <div class="act-title">${n.title}</div>
-                        <div class="act-meta">${n.desc}</div>
+                        <div class="act-title">${this.escapeHtml(n.title)}</div>
+                        <div class="act-meta">${this.escapeHtml(n.desc)}</div>
                     </div>
                 </div>
                 <div class="act-left">
-                    <span class="act-meta">${n.time}</span>
+                    <span class="act-meta">${this.escapeHtml(n.time)}</span>
                 </div>
             `;
             list.appendChild(card);
-        });
+        }
     },
 
     // ==========================================================================
-    // INTERACTIVE FLOWS & EVENT HANDLERS
+    // חיבור אירועים
     // ==========================================================================
     bindNavigation() {
-        // Desktop Nav Items
-        document.querySelectorAll('.sidebar-nav .nav-item').forEach(link => {
+        document.querySelectorAll('.sidebar-nav .nav-item, .mobile-bottom-dock .dock-item').forEach(link => {
             link.addEventListener('click', (e) => {
                 const view = link.dataset.view;
                 if (view) {
@@ -1375,36 +1029,18 @@ const UI = {
             });
         });
 
-        // Mobile Dock Items
-        document.querySelectorAll('.mobile-bottom-dock .dock-item').forEach(link => {
-            link.addEventListener('click', (e) => {
-                const view = link.dataset.view;
-                if (view) {
-                    e.preventDefault();
-                    window.location.hash = view;
-                }
-            });
-        });
-
-        // Floating Dock Transfer Button
         const dockTransfer = document.getElementById('btnDockTransfer');
-        if (dockTransfer) {
-            dockTransfer.onclick = () => window.location.hash = 'transfer';
-        }
+        if (dockTransfer) dockTransfer.onclick = () => window.location.hash = 'transfer';
 
-        // Back Buttons
         document.querySelectorAll('.btn-back').forEach(btn => {
             btn.onclick = () => {
-                const target = btn.dataset.back || 'home';
-                window.location.hash = target;
+                window.location.hash = btn.dataset.back || 'home';
             };
         });
 
-        // Direct Quick Buttons on Home
         document.getElementById('btnActionDeposit')?.addEventListener('click', () => window.location.hash = 'deposit');
         document.getElementById('btnActionTransfer')?.addEventListener('click', () => window.location.hash = 'transfer');
         document.getElementById('btnActionRequest')?.addEventListener('click', () => window.location.hash = 'request');
-        document.getElementById('btnActionScan')?.addEventListener('click', () => window.location.hash = 'qr');
         document.getElementById('subAccountBanner')?.addEventListener('click', () => window.location.hash = 'payments');
         document.getElementById('btnSeeAllContacts')?.addEventListener('click', () => window.location.hash = 'contacts');
         document.getElementById('btnViewFullActivity')?.addEventListener('click', () => window.location.hash = 'activity');
@@ -1413,20 +1049,20 @@ const UI = {
         document.getElementById('topbarBellBtn')?.addEventListener('click', () => window.location.hash = 'notifications');
         document.getElementById('topbarAvatarBtn')?.addEventListener('click', () => window.location.hash = 'settings');
 
-        // Global Search
         const searchInput = document.getElementById('globalSearchInput');
         if (searchInput) {
             searchInput.addEventListener('input', (e) => {
                 const val = e.target.value.trim();
-                if (val.length > 0 && UI.currentView !== 'activity' && UI.currentView !== 'contacts') {
+                this.activitySearch = val;
+                if (val.length > 0 && UI.currentView !== 'activity') {
                     window.location.hash = 'activity';
                     setTimeout(() => {
                         const actSearch = document.getElementById('activitySearchInput');
                         if (actSearch) {
                             actSearch.value = val;
-                            UI.renderActivityFeed('all', val);
+                            UI.renderActivityFeed(UI.activityFilter, val);
                         }
-                    }, 100);
+                    }, 80);
                 }
             });
         }
@@ -1439,21 +1075,45 @@ const UI = {
         eyeBtn.onclick = () => {
             store.isBalanceHidden = !store.isBalanceHidden;
             localStorage.setItem('rivo_hide_balance', store.isBalanceHidden);
-
             document.getElementById('eyeIconOpen').style.display = store.isBalanceHidden ? 'none' : 'block';
             document.getElementById('eyeIconClosed').style.display = store.isBalanceHidden ? 'block' : 'none';
-
             UI.renderBalance();
         };
     },
 
-    // --------------------------------------------------------------------------
-    // Transfer Flow Handlers
-    // --------------------------------------------------------------------------
+    bindActivityFilters() {
+        // סינון פעילות במסך הבית
+        document.querySelectorAll('.filter-pills-wrap .pill-btn[data-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-pills-wrap .pill-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                UI.homeFilter = btn.dataset.filter || 'all';
+                UI.renderHomeActivity();
+            });
+        });
+
+        // סינון במסך הפעילות המלא
+        document.querySelectorAll('.filter-pills-row .filter-pill[data-act-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-pills-row .filter-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                UI.activityFilter = btn.dataset.actFilter || 'all';
+                UI.renderActivityFeed(UI.activityFilter, UI.activitySearch);
+            });
+        });
+
+        const actSearch = document.getElementById('activitySearchInput');
+        if (actSearch) {
+            actSearch.addEventListener('input', (e) => {
+                UI.activitySearch = e.target.value.trim();
+                UI.renderActivityFeed(UI.activityFilter, UI.activitySearch);
+            });
+        }
+    },
+
     bindTransferFlow() {
         this.renderSuggestedRecipients();
 
-        // Search in suggested
         const recSearch = document.getElementById('transferRecipientSearch');
         if (recSearch) {
             recSearch.addEventListener('input', (e) => {
@@ -1461,7 +1121,6 @@ const UI = {
             });
         }
 
-        // Manual phone trigger
         const showManualBtn = document.getElementById('btnShowManualPhone');
         const manualGroup = document.getElementById('manualPhoneGroup');
         if (showManualBtn && manualGroup) {
@@ -1470,41 +1129,28 @@ const UI = {
             };
         }
 
-        // Select manual recipient
         const btnSelectManual = document.getElementById('btnSelectManualRecipient');
         if (btnSelectManual) {
             btnSelectManual.onclick = () => {
                 const phone = document.getElementById('transferManualPhone').value.trim();
-                const name = document.getElementById('transferManualName').value.trim() || 'איש קשר חדש';
-                if (!phone) {
-                    UI.showToast('נא להזין מספר טלפון', 'error');
+                const name = document.getElementById('transferManualName').value.trim() || phone;
+                if (!phone && !name) {
+                    UI.showToast('נא להזין שם או מספר טלפון', 'error');
                     return;
                 }
-                const customContact = {
-                    id: 'custom_' + Date.now(),
-                    name: name,
-                    phone: phone,
-                    avatar: ''
-                };
-                UI.selectRecipientForTransfer(customContact);
+                UI.selectRecipientForTransfer({ id: 0, name, phone, email: '', avatar: '' });
             };
         }
 
-        // Change recipient button
-        document.getElementById('btnChangeRecipient')?.addEventListener('click', () => {
-            UI.showTransferStep(1);
-        });
+        document.getElementById('btnChangeRecipient')?.addEventListener('click', () => UI.showTransferStep(1));
 
-        // Quick chip amounts
         document.querySelectorAll('.quick-chips-row .chip[data-amount]').forEach(chip => {
             chip.onclick = () => {
-                const amt = chip.dataset.amount;
                 const input = document.getElementById('transferAmountInput');
-                if (input) input.value = amt;
+                if (input) input.value = chip.dataset.amount;
             };
         });
 
-        // Step 2 to Step 3 (Continue to Confirm)
         document.getElementById('btnTransferToConfirm')?.addEventListener('click', () => {
             const amtInput = document.getElementById('transferAmountInput');
             const amt = parseFloat(amtInput?.value);
@@ -1513,40 +1159,32 @@ const UI = {
                 amtInput?.focus();
                 return;
             }
-
             if (!UI.selectedTransferRecipient) {
                 UI.showToast('נא לבחור איש קשר להעברה', 'error');
                 UI.showTransferStep(1);
                 return;
             }
 
-            // Populate Step 3
             document.getElementById('confirmRecipientName').textContent = UI.selectedTransferRecipient.name;
-            document.getElementById('confirmRecipientPhone').textContent = UI.selectedTransferRecipient.phone;
+            document.getElementById('confirmRecipientPhone').textContent = UI.selectedTransferRecipient.phone || 'משתמש Rivo';
             document.getElementById('confirmNote').textContent = document.getElementById('transferNoteInput')?.value.trim() || 'ללא הערה';
             document.getElementById('confirmTotalAmount').textContent = `₪${UI.formatCurrency(amt)}`;
-
             UI.showTransferStep(3);
         });
 
-        // Back to Step 2
-        document.getElementById('btnBackToStep2')?.addEventListener('click', () => {
-            UI.showTransferStep(2);
-        });
+        document.getElementById('btnBackToStep2')?.addEventListener('click', () => UI.showTransferStep(2));
 
-        // Step 3 Execute Transfer
-        document.getElementById('btnExecuteTransfer')?.addEventListener('click', () => {
+        document.getElementById('btnExecuteTransfer')?.addEventListener('click', async () => {
             const amt = parseFloat(document.getElementById('transferAmountInput')?.value);
             const note = document.getElementById('transferNoteInput')?.value.trim();
             const source = document.getElementById('transferFundingSource')?.value;
 
-            const res = store.executeTransfer(UI.selectedTransferRecipient, amt, note, source);
+            const res = await store.executeTransfer(UI.selectedTransferRecipient, amt, note, source);
             if (!res.success) {
                 UI.showToast(res.message, 'error');
                 return;
             }
 
-            // Populate Step 4 Success Screen
             document.getElementById('successAmountPill').textContent = `₪${UI.formatCurrency(amt)}`;
             document.getElementById('successRecipientName').textContent = UI.selectedTransferRecipient.name;
             document.getElementById('successReferenceId').textContent = res.transaction.ref;
@@ -1558,13 +1196,11 @@ const UI = {
             UI.showToast('ההעברה הושלמה בהצלחה!', 'success');
         });
 
-        // Step 4 Back Home
         document.getElementById('btnTransferBackHome')?.addEventListener('click', () => {
             UI.resetTransferFlow();
             window.location.hash = 'home';
         });
 
-        // Step 4 Share
         document.getElementById('btnShareReceipt')?.addEventListener('click', () => {
             const ref = document.getElementById('successReferenceId')?.textContent;
             navigator.clipboard?.writeText(`אסמכתא להעברת כספים ב-RIVO: ${ref}`);
@@ -1588,35 +1224,32 @@ const UI = {
         if (!list) return;
 
         list.innerHTML = '';
-        const contacts = store.data.contacts.filter(c => 
-            c.name.includes(filterText) || c.phone.includes(filterText)
-        );
+        for (let i = 0; i < store.data.contacts.length; i++) {
+            const c = store.data.contacts[i];
+            if (filterText && !c.name.includes(filterText) && !c.phone.includes(filterText)) continue;
 
-        contacts.forEach(c => {
             const row = document.createElement('div');
             row.className = 'recipient-select-row';
             row.innerHTML = `
                 <div class="rec-right">
                     <div class="rec-avatar"><img src="${c.avatar}" alt=""></div>
                     <div>
-                        <div class="rec-name">${c.name}</div>
-                        <div class="rec-phone">${c.phone}</div>
+                        <div class="rec-name">${this.escapeHtml(c.name)}</div>
+                        <div class="rec-phone">${this.escapeHtml(c.phone)}</div>
                     </div>
                 </div>
                 <div class="rec-radio"></div>
             `;
-            row.onclick = () => {
-                UI.selectRecipientForTransfer(c);
-            };
+            row.onclick = () => UI.selectRecipientForTransfer(c);
             list.appendChild(row);
-        });
+        }
     },
 
     selectRecipientForTransfer(recipient) {
         this.selectedTransferRecipient = recipient;
-        document.getElementById('transferSelectedAvatar').src = recipient.avatar;
+        document.getElementById('transferSelectedAvatar').src = recipient.avatar || this.getUserAvatar(recipient.name);
         document.getElementById('transferSelectedName').textContent = recipient.name;
-        document.getElementById('transferSelectedPhone').textContent = recipient.phone;
+        document.getElementById('transferSelectedPhone').textContent = recipient.phone || '';
         this.showTransferStep(2);
     },
 
@@ -1634,35 +1267,39 @@ const UI = {
         this.showTransferStep(1);
     },
 
-    // --------------------------------------------------------------------------
-    // Request Flow Handlers
-    // --------------------------------------------------------------------------
-    bindRequestFlow() {
+    populateRequestRecipients() {
         const select = document.getElementById('requestRecipientSelect');
-        if (select) {
-            select.innerHTML = '';
-            store.data.contacts.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.id;
-                opt.textContent = `${c.name} (${c.phone})`;
-                select.appendChild(opt);
-            });
+        if (!select) return;
+        select.innerHTML = '';
+        for (let i = 0; i < store.data.contacts.length; i++) {
+            const c = store.data.contacts[i];
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = `${c.name} (${c.phone})`;
+            select.appendChild(opt);
         }
+    },
 
-        // Quick Chips for Request
+    bindRequestFlow() {
+        this.populateRequestRecipients();
+
         document.querySelectorAll('[data-req-amount]').forEach(chip => {
             chip.onclick = () => {
-                const amt = chip.dataset.reqAmount;
                 const input = document.getElementById('requestAmountInput');
-                if (input) input.value = amt;
+                if (input) input.value = chip.dataset.reqAmount;
             };
         });
 
-        // Send Request
-        document.getElementById('btnSendRequest')?.addEventListener('click', () => {
+        document.getElementById('btnSendRequest')?.addEventListener('click', async () => {
             const selectEl = document.getElementById('requestRecipientSelect');
-            const contactId = selectEl?.value;
-            const recipient = store.data.contacts.find(c => c.id === contactId);
+            const contactId = parseInt(selectEl?.value, 10);
+            let recipient = null;
+            for (let i = 0; i < store.data.contacts.length; i++) {
+                if (store.data.contacts[i].id === contactId) {
+                    recipient = store.data.contacts[i];
+                    break;
+                }
+            }
 
             const amtInput = document.getElementById('requestAmountInput');
             const amt = parseFloat(amtInput?.value);
@@ -1677,13 +1314,15 @@ const UI = {
                 return;
             }
 
-            const res = store.executeRequest(recipient, amt, note);
+            const res = await store.executeRequest(recipient, amt, note);
             if (res.success) {
                 UI.showToast(`בקשת תשלום ע"ס ₪${amt} נשלחה בהצלחה ל${recipient.name}!`, 'success');
                 amtInput.value = '';
                 document.getElementById('requestNoteInput').value = '';
                 UI.renderAll();
-                setTimeout(() => window.location.hash = 'activity', 500);
+                setTimeout(() => window.location.hash = 'activity', 400);
+            } else {
+                UI.showToast(res.message, 'error');
             }
         });
     },
@@ -1696,21 +1335,15 @@ const UI = {
         }, 100);
     },
 
-    // --------------------------------------------------------------------------
-    // Deposit Flow Handlers
-    // --------------------------------------------------------------------------
     bindDepositFlow() {
-        // Quick Chips for Deposit
         document.querySelectorAll('[data-dep-amount]').forEach(chip => {
             chip.onclick = () => {
-                const amt = chip.dataset.depAmount;
                 const input = document.getElementById('depositAmountInput');
-                if (input) input.value = amt;
+                if (input) input.value = chip.dataset.depAmount;
             };
         });
 
-        // Confirm Deposit
-        document.getElementById('btnConfirmDeposit')?.addEventListener('click', () => {
+        document.getElementById('btnConfirmDeposit')?.addEventListener('click', async () => {
             const amtInput = document.getElementById('depositAmountInput');
             const amt = parseFloat(amtInput?.value);
             const sourceSelect = document.getElementById('depositSourceSelect');
@@ -1722,19 +1355,18 @@ const UI = {
                 return;
             }
 
-            const res = store.executeDeposit(amt, sourceName);
+            const res = await store.executeDeposit(amt, sourceName);
             if (res.success) {
                 UI.showToast(`₪${amt} הופקדו בהצלחה לארנק שלך! 💳`, 'success');
                 amtInput.value = '';
                 UI.renderAll();
-                setTimeout(() => window.location.hash = 'home', 500);
+                setTimeout(() => window.location.hash = 'home', 400);
+            } else {
+                UI.showToast(res.message, 'error');
             }
         });
     },
 
-    // --------------------------------------------------------------------------
-    // Contacts Events
-    // --------------------------------------------------------------------------
     bindContactsEvents() {
         const searchInput = document.getElementById('contactsSearchInput');
         if (searchInput) {
@@ -1743,142 +1375,81 @@ const UI = {
             });
         }
 
-        // Add Contact Modal
-        document.getElementById('btnQuickAddContact')?.addEventListener('click', () => {
-            document.getElementById('newContactModal')?.showModal();
-        });
-        document.getElementById('btnOpenNewContactModal')?.addEventListener('click', () => {
-            document.getElementById('newContactModal')?.showModal();
-        });
+        document.getElementById('btnQuickAddContact')?.addEventListener('click', () => UI.openModal('newContactModal'));
+        document.getElementById('btnOpenNewContactModal')?.addEventListener('click', () => UI.openModal('newContactModal'));
 
-        // Add Contact Form Submit
-        document.getElementById('newContactForm')?.addEventListener('submit', (e) => {
+        document.getElementById('newContactForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('newContactName').value;
             const phone = document.getElementById('newContactPhone').value;
             const email = document.getElementById('newContactEmail').value;
 
-            store.addContact(name, phone, email);
+            await store.addContact(name, phone, email);
             document.getElementById('newContactModal')?.close();
             e.target.reset();
 
+            UI.renderAll();
             UI.renderContactsList();
-            UI.renderRecentRecipients();
-            UI.renderSuggestedRecipients();
-            UI.bindRequestFlow();
             UI.showToast(`איש הקשר ${name} נוסף בהצלחה!`, 'success');
-        });
-
-        // Sync Contacts
-        document.getElementById('btnSyncContacts')?.addEventListener('click', () => {
-            const modal = document.getElementById('syncContactsModal');
-            if (modal) {
-                document.getElementById('syncProgressBar').style.display = 'none';
-                document.getElementById('syncStatusMsg').textContent = 'מוכן לסנכרון';
-                document.getElementById('btnStartSyncProcess').style.display = 'block';
-                modal.showModal();
-            }
-        });
-
-        document.getElementById('btnStartSyncProcess')?.addEventListener('click', () => {
-            const bar = document.getElementById('syncProgressBar');
-            const msg = document.getElementById('syncStatusMsg');
-            const btn = document.getElementById('btnStartSyncProcess');
-
-            bar.style.display = 'block';
-            bar.querySelector('.bar-fill').style.width = '10%';
-            btn.style.display = 'none';
-            msg.textContent = 'קורא אנשי קשר מהמכשיר...';
-
-            setTimeout(() => {
-                bar.querySelector('.bar-fill').style.width = '65%';
-                msg.textContent = 'מזהה משתמשי Rivo פעילים...';
-            }, 800);
-
-            setTimeout(() => {
-                bar.querySelector('.bar-fill').style.width = '100%';
-                const count = store.syncContacts();
-                msg.textContent = `סנכרון הושלם! נוספו ${count} אנשי קשר חדשים.`;
-                UI.renderContactsList();
-                UI.renderRecentRecipients();
-                UI.renderSuggestedRecipients();
-                UI.showToast(`סונכרנו בהצלחה ${count} אנשי קשר חדשים!`, 'success');
-
-                setTimeout(() => {
-                    document.getElementById('syncContactsModal')?.close();
-                }, 1200);
-            }, 1800);
         });
     },
 
-    // --------------------------------------------------------------------------
-    // Payments (Cards & Banks) Events
-    // --------------------------------------------------------------------------
     bindPaymentsEvents() {
-        // Tab switching
         document.querySelectorAll('.segmented-control .segment-btn').forEach(btn => {
             btn.onclick = () => {
                 document.querySelectorAll('.segmented-control .segment-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-
                 const tab = btn.dataset.tab;
                 document.getElementById('pane-cards').classList.toggle('active', tab === 'cards');
                 document.getElementById('pane-banks').classList.toggle('active', tab === 'banks');
             };
         });
 
-        // Freeze Card Toggle
-        document.getElementById('btnFreezeCardToggle')?.addEventListener('click', () => {
+        document.getElementById('btnFreezeCardToggle')?.addEventListener('click', async () => {
             const card = store.data.cards[0];
             if (!card) return;
-            card.frozen = !card.frozen;
-            store.save();
-            UI.renderDigitalCard();
-            UI.renderPayments();
-            UI.showToast(card.frozen ? 'הכרטיס הוקפא בהצלחה ❄️' : 'הקפאת הכרטיס בוטלה בהצלחה ✅', card.frozen ? 'info' : 'success');
+            const frozen = await store.toggleCardFreeze(card.id);
+            if (frozen !== null) {
+                UI.renderDigitalCard();
+                UI.renderPayments();
+                UI.showToast(frozen ? 'הכרטיס הוקפא בהצלחה ❄️' : 'הקפאת הכרטיס בוטלה בהצלחה ✅', frozen ? 'info' : 'success');
+            }
         });
 
-        // View Card Details Modal
         document.getElementById('btnCardDetailsModal')?.addEventListener('click', () => {
             const card = store.data.cards[0];
             if (card) {
                 document.getElementById('cardDetailsHolderName').textContent = card.holder;
             }
-            document.getElementById('cardDetailsModal')?.showModal();
+            UI.openModal('cardDetailsModal');
         });
 
-        // Add Card Modal
-        document.getElementById('btnOpenAddCardModal')?.addEventListener('click', () => {
-            document.getElementById('addCardModal')?.showModal();
-        });
+        document.getElementById('btnOpenAddCardModal')?.addEventListener('click', () => UI.openModal('addCardModal'));
 
-        document.getElementById('addCardForm')?.addEventListener('submit', (e) => {
+        document.getElementById('addCardForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const holder = document.getElementById('addCardHolder').value;
             const digits = document.getElementById('addCardDigits').value;
             const exp = document.getElementById('addCardExp').value;
             const brand = document.getElementById('addCardBrand').value;
 
-            store.addCard(holder, digits, exp, brand);
+            await store.addCard(holder, digits, exp, brand);
             document.getElementById('addCardModal')?.close();
             e.target.reset();
             UI.renderPayments();
-            UI.showToast('כרטיס אשראי נוסף בהצלחה לסביבת ההדגמה!', 'success');
+            UI.showToast('כרטיס האשראי נשמר במסד הנתונים!', 'success');
         });
 
-        // Add Bank Modal
-        document.getElementById('btnOpenAddBankModal')?.addEventListener('click', () => {
-            document.getElementById('addBankModal')?.showModal();
-        });
+        document.getElementById('btnOpenAddBankModal')?.addEventListener('click', () => UI.openModal('addBankModal'));
 
-        document.getElementById('addBankForm')?.addEventListener('submit', (e) => {
+        document.getElementById('addBankForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const bank = document.getElementById('addBankName').value;
             const branch = document.getElementById('addBankBranch').value;
             const acc = document.getElementById('addBankAccount').value;
             const holder = document.getElementById('addBankHolder').value;
 
-            store.addBank(bank, branch, acc, holder);
+            await store.addBank(bank, branch, acc, holder);
             document.getElementById('addBankModal')?.close();
             e.target.reset();
             UI.renderPayments();
@@ -1886,34 +1457,33 @@ const UI = {
         });
     },
 
-    // --------------------------------------------------------------------------
-    // Savings Goals Events
-    // --------------------------------------------------------------------------
     bindGoalsEvents() {
-        document.getElementById('btnOpenNewGoalModal')?.addEventListener('click', () => {
-            document.getElementById('addGoalModal')?.showModal();
-        });
+        document.getElementById('btnOpenNewGoalModal')?.addEventListener('click', () => UI.openModal('addGoalModal'));
 
-        document.getElementById('addGoalForm')?.addEventListener('submit', (e) => {
+        document.getElementById('addGoalForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const title = document.getElementById('newGoalTitle').value;
             const target = document.getElementById('newGoalTarget').value;
             const initial = document.getElementById('newGoalInitial').value;
 
-            store.addGoal(title, target, initial);
+            const res = await store.addGoal(title, target, initial);
+            if (!res.success) {
+                UI.showToast(res.message || 'שגיאה ביצירת היעד', 'error');
+                return;
+            }
             document.getElementById('addGoalModal')?.close();
             e.target.reset();
+            UI.renderAll();
             UI.renderGoals();
-            UI.renderHomeGoalsWidget();
             UI.showToast(`יעד החיסכון "${title}" נוצר בהצלחה! 🎯`, 'success');
         });
 
-        document.getElementById('depositToGoalForm')?.addEventListener('submit', (e) => {
+        document.getElementById('depositToGoalForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const goalId = document.getElementById('depGoalId').value;
             const amt = document.getElementById('depGoalAmountInput').value;
 
-            const res = store.depositToGoal(goalId, amt);
+            const res = await store.depositToGoal(goalId, amt);
             if (!res.success) {
                 UI.showToast(res.message, 'error');
                 return;
@@ -1930,63 +1500,25 @@ const UI = {
     openDepositToGoalModal(goal) {
         document.getElementById('depGoalId').value = goal.id;
         document.getElementById('depGoalModalTitle').textContent = `הפקדה ל-${goal.title}`;
-        document.getElementById('depositToGoalModal')?.showModal();
+        UI.openModal('depositToGoalModal');
     },
 
-    // --------------------------------------------------------------------------
-    // QR Code Events
-    // --------------------------------------------------------------------------
-    bindQrEvents() {
-        document.querySelectorAll('[data-qr-tab]').forEach(btn => {
-            btn.onclick = () => {
-                document.querySelectorAll('[data-qr-tab]').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                const tab = btn.dataset.qrTab;
-                document.getElementById('qrScanTab').classList.toggle('active', tab === 'scan');
-                document.getElementById('qrMyTab').classList.toggle('active', tab === 'myqr');
-            };
-        });
-
-        // Flashlight toggle simulation
-        document.getElementById('btnToggleFlash')?.addEventListener('click', function() {
-            this.classList.toggle('active');
-            UI.showToast(this.classList.contains('active') ? 'פנס המצלמה הופעל 💡' : 'פנס המצלמה כובה', 'info');
-        });
-
-        // Simulate Scan
-        document.getElementById('btnSimulateScan')?.addEventListener('click', () => {
-            const sampleRecipient = store.data.contacts[0] || { name: 'עסק לדוגמה', phone: '050-000-0000', avatar: '' };
-            UI.showToast('קוד ה-QR נסרק בהצלחה! מועבר להעברה...', 'success');
-            setTimeout(() => {
-                UI.startTransferWithRecipient(sampleRecipient);
-            }, 600);
-        });
-
-        // Copy Pay Link
-        document.getElementById('btnCopyPayLink')?.addEventListener('click', () => {
-            navigator.clipboard?.writeText(`https://rivo.app/pay/${store.currentUser.username}`);
-            UI.showToast('קישור התשלום הועתק ללוח! 📋', 'success');
-        });
+    sanitizeCsvCell(val) {
+        const str = String(val || '');
+        const safe = /^[=+\-@]/.test(str) ? "'" + str : str;
+        return `"${safe.replace(/"/g, '""')}"`;
     },
 
-    // --------------------------------------------------------------------------
-    // Settings & Profile Events
-    // --------------------------------------------------------------------------
     bindSettingsEvents() {
-        document.getElementById('btnOpenTermsModal')?.addEventListener('click', () => {
-            document.getElementById('termsModal')?.showModal();
-        });
-        document.getElementById('btnOpenPrivacyModal')?.addEventListener('click', () => {
-            document.getElementById('privacyModal')?.showModal();
-        });
+        document.getElementById('btnOpenTermsModal')?.addEventListener('click', () => UI.openModal('termsModal'));
+        document.getElementById('btnOpenPrivacyModal')?.addEventListener('click', () => UI.openModal('privacyModal'));
 
-        // Activity CSV Export
         document.getElementById('btnExportActivityCsv')?.addEventListener('click', () => {
             let csv = 'מזהה,תאריך,שעה,נמען/שולח,סוג,סכום,מקור,סטטוס\n';
-            store.data.transactions.forEach(t => {
-                csv += `"${t.ref}","${t.date}","${t.time}","${t.title}","${t.category}","${t.amount}","${t.source}","${t.status}"\n`;
-            });
+            for (let i = 0; i < store.data.transactions.length; i++) {
+                const t = store.data.transactions[i];
+                csv += `${this.sanitizeCsvCell(t.ref)},${this.sanitizeCsvCell(t.date)},${this.sanitizeCsvCell(t.time)},${this.sanitizeCsvCell(t.title)},${this.sanitizeCsvCell(t.category)},${t.amount},${this.sanitizeCsvCell(t.source)},${this.sanitizeCsvCell(t.status)}\n`;
+            }
 
             const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
@@ -1996,25 +1528,33 @@ const UI = {
             UI.showToast('קובץ CSV הורד בהצלחה 📥', 'success');
         });
 
-        // Mark All Notifications Read
-        document.getElementById('btnMarkAllNotificationsRead')?.addEventListener('click', () => {
-            store.markAllNotificationsRead();
+        document.getElementById('btnMarkAllNotificationsRead')?.addEventListener('click', async () => {
+            await store.markAllNotificationsRead();
             UI.renderNotifications();
             UI.renderNotificationsBadge();
             UI.showToast('כל ההתראות סומנו כנקראו', 'info');
         });
 
-        // Logout
-        const doLogout = () => {
+        // התנתקות מלאה: ביטול הטוקן בשרת לפני מחיקה מקומית
+        const doLogout = async () => {
+            const token = localStorage.getItem('rivo_token');
+            if (token) {
+                try {
+                    await fetch(`${API_BASE}/logout`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                } catch (e) {}
+            }
             localStorage.removeItem('rivo_token');
-            window.location.href = 'login.html';
+            localStorage.removeItem('rivo_user');
+            window.location.href = 'login.html?logout=true';
         };
 
         document.getElementById('sidebarLogoutBtn')?.addEventListener('click', doLogout);
         document.getElementById('settingsLogoutBtn')?.addEventListener('click', doLogout);
     },
 
-    // Receipt Modal Viewer
     openReceiptModal(tx) {
         const body = document.getElementById('receiptModalBody');
         if (!body) return;
@@ -2027,49 +1567,46 @@ const UI = {
                 <div style="font-size: 2.2rem; font-weight: 800; color: ${isIncoming ? 'var(--success)' : 'var(--danger)'}">
                     ₪${UI.formatCurrency(tx.amount)} ${sign}
                 </div>
-                <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-top: 4px;">${tx.title}</div>
-                <span class="act-status-badge ${tx.status}">${tx.status === 'completed' ? 'הושלם בהצלחה' : 'ממתין לאישור'}</span>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-top: 4px;">${this.escapeHtml(tx.title)}</div>
+                <span class="act-status-badge ${this.escapeHtml(tx.status)}">${tx.status === 'completed' ? 'הושלם בהצלחה' : 'ממתין לאישור'}</span>
             </div>
             <div class="receipt-card">
                 <div class="receipt-row">
                     <span>מספר אסמכתא:</span>
-                    <strong>${tx.ref}</strong>
+                    <strong>${this.escapeHtml(tx.ref)}</strong>
                 </div>
                 <div class="receipt-row">
                     <span>תאריך ושעה:</span>
-                    <span>${tx.date} ${tx.time}</span>
+                    <span>${this.escapeHtml(tx.date)} ${this.escapeHtml(tx.time)}</span>
                 </div>
                 <div class="receipt-row">
                     <span>קטגוריה:</span>
-                    <span>${tx.category}</span>
+                    <span>${this.escapeHtml(tx.category)}</span>
                 </div>
                 <div class="receipt-row">
                     <span>מקור חיוב/זיכוי:</span>
-                    <span>${tx.source}</span>
+                    <span>${this.escapeHtml(tx.source)}</span>
                 </div>
                 <div class="receipt-row">
                     <span>הערה:</span>
-                    <span>${tx.note || 'ללא הערה'}</span>
+                    <span>${this.escapeHtml(tx.note || 'ללא הערה')}</span>
                 </div>
             </div>
         `;
 
-        document.getElementById('receiptModal')?.showModal();
+        UI.openModal('receiptModal');
     }
 };
 
-// ==========================================================================
-// STARTUP BOOTSTRAP
-// ==========================================================================
 document.addEventListener('DOMContentLoaded', async () => {
-    // If not authenticated, redirect to login
     const token = localStorage.getItem('rivo_token');
-    if (!token && !window.location.search.includes('demo=true')) {
-        // Redirect to login if user never logged in
+    if (!token) {
         window.location.href = 'login.html';
         return;
     }
 
-    await store.init();
-    UI.init();
+    const ok = await store.init();
+    if (ok) {
+        UI.init();
+    }
 });

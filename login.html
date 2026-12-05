@@ -549,7 +549,7 @@
 
         const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) 
             ? `${window.location.origin}/api` 
-            : 'http://localhost:5000/api';
+            : 'https://localhost:5001/api';
 
         // התחברות (Login)
         loginForm.onsubmit = async event => {
@@ -643,13 +643,13 @@
                 const response = await fetch(`${API_BASE}/signup`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: fullName, email, password })
+                    body: JSON.stringify({ username: fullName, email, password, phone })
                 });
 
                 const data = await response.json();
                 if (response.ok && data.success) {
                     if (data.token) localStorage.setItem('rivo_token', data.token);
-                    const userObj = {
+                    const userObj = data.user || {
                         username: fullName,
                         email: email,
                         phone: phone,
@@ -667,20 +667,8 @@
                     signupError.classList.add('show');
                 }
             } catch (err) {
-                // מצב הדגמה אם השרת לא זמין
-                const userObj = {
-                    username: fullName,
-                    email: email,
-                    phone: phone,
-                    isAdmin: false
-                };
-                localStorage.setItem('rivo_user', JSON.stringify(userObj));
-                localStorage.setItem('rivo_token', 'demo-token');
-                signupSuccess.textContent = 'החשבון נוצר בהצלחה! מועבר לאפליקציה...';
-                signupSuccess.classList.add('show');
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 600);
+                signupError.textContent = 'שגיאת תקשורת: השרת אינו זמין כעת. אנא ודא שהשרת פועל ונסה שנית.';
+                signupError.classList.add('show');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'יצירת חשבון';
@@ -721,7 +709,7 @@
                     resetEmailError.classList.add('show');
                 }
             } catch (err) {
-                resetEmailError.textContent = 'שגיאה בתקשורת עם השרת. ודא שהשרת רץ בפורט 5000.';
+                resetEmailError.textContent = 'שגיאה בתקשורת עם השרת. ודא שהשרת רץ בפורט 5001.';
                 resetEmailError.classList.add('show');
             } finally {
                 submitBtn.disabled = false;
@@ -835,7 +823,7 @@
         });
 
         // --- Google Identity Services (Sign-In) ---
-        let googleClientId = '307898522514-ke9ssq5k3367upehgh25dhah43qukuei.apps.googleusercontent.com';
+        let googleClientId = '';
 
         async function initGoogleAuth() {
             try {

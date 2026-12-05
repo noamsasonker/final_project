@@ -970,11 +970,8 @@
                                     <th>שם מלא</th>
                                     <th>שם משתמש</th>
                                     <th>אימייל</th>
-                                    <th>סיסמה מוצפנת (Hash)</th>
+                                    <th>תפקיד (Role)</th>
                                     <th>סטטוס אימות</th>
-                                    <th>קוד אימות מוצפן</th>
-                                    <th>תוקף קוד</th>
-                                    <th>טוקן פעיל (Auth Token)</th>
                                     <th style="text-align: center;">פעולות</th>
                                 </tr>
                             </thead>
@@ -1046,8 +1043,8 @@
                         </div>
                         <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.7;">
                             שרת נתונים: <strong>Microsoft SQL Server</strong><br>
-                            סביבה: <strong>Kestrel (ASP.NET Core .NET 9)</strong><br>
-                            פורט פעיל: <strong>http://localhost:5000</strong>
+                            סביבה: <strong>Kestrel (ASP.NET Core .NET 9) + TCP Port 5555</strong><br>
+                            פורט פעיל: <strong>https://localhost:5001</strong>
                         </p>
                     </div>
                 </div>
@@ -1132,7 +1129,7 @@
     <script>
         const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) 
             ? `${window.location.origin}/api` 
-            : 'http://localhost:5000/api';
+            : 'https://localhost:5001/api';
         const API_ADMIN = `${API_BASE}/admin`;
 
         // State
@@ -1158,7 +1155,7 @@
         function initAdminGreeting() {
             try {
                 const loggedUser = JSON.parse(localStorage.getItem('rivo_user') || '{}');
-                const adminName = loggedUser.username || 'Roni Levy';
+                const adminName = loggedUser.username || 'מנהל מערכת';
                 const greetingElem = document.getElementById('adminGreetingName');
                 if (greetingElem) greetingElem.textContent = adminName;
             } catch (e) {}
@@ -1220,7 +1217,7 @@
         async function checkAdminAuth() {
             const token = localStorage.getItem('rivo_token');
             if (!token) {
-                alert('גישה חסומה: עליך להתחבר כמנהל מערכת (נועם ששונקר) כדי לגשת ללוח הבקרה.');
+                alert('גישה חסומה: עליך להתחבר כמנהל מערכת כדי לגשת ללוח הבקרה.');
                 window.location.href = 'login.html';
                 return false;
             }
@@ -1243,7 +1240,9 @@
                 }
                 return true;
             } catch (err) {
-                return true;
+                alert('לא ניתן לאמת הרשאות מול השרת.');
+                window.location.href = 'login.html';
+                return false;
             }
         }
 
@@ -1309,14 +1308,14 @@
             }
         }
 
-        // Render Users Table
+        // Render Users Table (ללא onclick מחרוזתי למניעת XSS)
         function renderUsersTable(users) {
             usersCountBadge.textContent = `מציג ${users.length} משתמשים`;
 
             if (users.length === 0) {
                 usersTableBody.innerHTML = `
                     <tr>
-                        <td colspan="10" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                        <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">
                             לא נמצאו משתמשים התואמים את החיפוש.
                         </td>
                     </tr>`;
@@ -1326,9 +1325,10 @@
             usersTableBody.innerHTML = users.map(u => {
                 const safeName = escapeHtml(u.username);
                 const safeEmail = u.email ? escapeHtml(u.email) : '';
-                const safeHash = escapeHtml(u.passwordHashPreview || '9FC0BDEA857C99...');
-                const tokenPreview = `7DCF4ACB13DFEB...`;
                 const isVerified = Boolean(u.email && u.email.trim().length > 0);
+                const roleBadge = u.isAdmin
+                    ? '<span class="status-verified">מנהל</span>'
+                    : '<span class="cell-badge">משתמש</span>';
 
                 return `
                 <tr>
@@ -1336,29 +1336,18 @@
                     <td class="user-name-bold">${safeName}</td>
                     <td>${safeName}</td>
                     <td>${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #2563eb; text-decoration: none;">${safeEmail}</a>` : `<span class="cell-muted">—</span>`}</td>
-                    <td>
-                        <span class="cell-badge" onclick="copyText('${safeHash}')" title="לחץ להעתקת הסיסמה המוצפנת">${safeHash}</span>
-                    </td>
+                    <td>${roleBadge}</td>
                     <td>
                         ${isVerified 
                             ? `<span class="status-verified">✓ מאומת</span>` 
                             : `<span class="status-pending">ממתין לאימות</span>`}
                     </td>
                     <td>
-                        <span class="cell-muted">—</span>
-                    </td>
-                    <td>
-                        <span class="cell-muted">—</span>
-                    </td>
-                    <td>
-                        <span class="cell-badge" onclick="copyText('${tokenPreview}')" title="לחץ להעתקת טוקן האימות">${tokenPreview}</span>
-                    </td>
-                    <td>
                         <div class="actions-cell">
-                            <button type="button" class="btn-table-icon" onclick="openEditModal(${u.userID})" title="עריכת משתמש">
+                            <button type="button" class="btn-table-icon" data-action="edit" data-id="${u.userID}" title="עריכת משתמש">
                                 <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </button>
-                            <button type="button" class="btn-table-icon btn-table-delete" onclick="openDeleteModal(${u.userID}, '${safeName}')" title="מחיקת משתמש">
+                            <button type="button" class="btn-table-icon btn-table-delete" data-action="delete" data-id="${u.userID}" title="מחיקת משתמש">
                                 <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             </button>
                         </div>
@@ -1367,6 +1356,16 @@
                 `;
             }).join('');
         }
+
+        // האזנה בטוחה לכפתורי הטבלה באמצעות addEventListener
+        usersTableBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const userId = parseInt(btn.getAttribute('data-id'), 10);
+            const action = btn.getAttribute('data-action');
+            if (action === 'edit') openEditModal(userId);
+            if (action === 'delete') openDeleteModal(userId);
+        });
 
         // Copy text helper
         function copyText(text) {
@@ -1397,8 +1396,7 @@
             const filtered = allUsers.filter(u => 
                 u.userID.toString().includes(query) ||
                 (u.username && u.username.toLowerCase().includes(query)) ||
-                (u.email && u.email.toLowerCase().includes(query)) ||
-                (u.passwordHashPreview && u.passwordHashPreview.toLowerCase().includes(query))
+                (u.email && u.email.toLowerCase().includes(query))
             );
             renderUsersTable(filtered);
         });
@@ -1481,11 +1479,13 @@
             }
         };
 
-        // Delete User
-        window.openDeleteModal = (id, username) => {
+        // Delete User (שימוש ב-textContent למניעת XSS)
+        window.openDeleteModal = (id) => {
+            const user = allUsers.find(u => u.userID === id);
+            if (!user) return;
             userToDeleteId = id;
-            document.getElementById('deleteConfirmMessage').innerHTML = 
-                `האם אתה בטוח שברצונך למחוק את המשתמש <strong>${username}</strong> (מזהה #${id}) ממסד הנתונים?`;
+            const msgEl = document.getElementById('deleteConfirmMessage');
+            msgEl.textContent = `האם אתה בטוח שברצונך למחוק את המשתמש ${user.username} (מזהה #${id}) ממסד הנתונים?`;
             openModal('deleteUserModal');
         };
 
@@ -1512,6 +1512,12 @@
             }
         };
 
+        function sanitizeCsvCell(val) {
+            const str = String(val || '');
+            const safe = /^[=+\-@]/.test(str) ? "'" + str : str;
+            return `"${safe.replace(/"/g, '""')}"`;
+        }
+
         // Export to CSV
         document.getElementById('exportCsvBtn').onclick = () => {
             if (allUsers.length === 0) {
@@ -1519,11 +1525,10 @@
                 return;
             }
 
-            let csvContent = "\uFEFFUserID,FullName,Username,Email,PasswordHash\n";
+            let csvContent = "\uFEFFUserID,Username,Email,Role\n";
             allUsers.forEach(u => {
-                const email = u.email ? `"${u.email.replace(/"/g, '""')}"` : "";
-                const username = `"${u.username.replace(/"/g, '""')}"`;
-                csvContent += `${u.userID},${username},${username},${email},"${u.passwordHashPreview}"\n`;
+                const role = u.isAdmin ? 'Admin' : 'User';
+                csvContent += `${u.userID},${sanitizeCsvCell(u.username)},${sanitizeCsvCell(u.email)},${role}\n`;
             });
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1582,7 +1587,8 @@
 
         // Initialize Activity Logs
         (() => {
-            addActivityLog('התחברות מנהל מערכת (Roni Levy)');
+            const loggedUser = JSON.parse(localStorage.getItem('rivo_user') || '{}');
+            addActivityLog('התחברות מנהל מערכת (' + (loggedUser.username || 'מנהל') + ')');
             addActivityLog('טעינת נתונים חיים ממסד הנתונים SQL Server');
         })();
 
@@ -1631,7 +1637,7 @@
             if (isManualDisconnect) return;
 
             const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const host = window.location.host || 'localhost:5000';
+            const host = window.location.host || 'localhost:5001';
             const wsUrl = `${protocol}//${host}/ws/status`;
 
             try {
