@@ -583,8 +583,9 @@
 
             <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;">
                 <div><strong>פרויקט:</strong> Rivo Digital Wallet</div>
-                <div><strong>גרסה:</strong> ASP.NET Core 9.0 + EF Core</div>
-                <div><strong>שרת מקומי:</strong> http://localhost:5000</div>
+                <div><strong>גרסה:</strong> ASP.NET Core 9.0 + TCP Sockets</div>
+                <div><strong>שרת HTTPS:</strong> https://localhost:5001</div>
+                <div><strong>שרת TCP:</strong> Port 5555 (RSA + AES-GCM)</div>
             </div>
         </aside>
 
@@ -601,7 +602,7 @@
         <div class="speech-box">
             <div class="speech-box-title">🎤 איך לפתוח את ההגנה מול הבוחן (נאום 60 שניות מנצח):</div>
             <div class="speech-box-text">
-                "שלום. פרויקט <strong>Rivo</strong> הוא אפליקציית ארנק דיגיטלי ותשלומים (Fintech / P2P Payments) מלאה ומאובטחת, המאפשרת העברות כספים, ניהול אמצעי תשלום, יעדי חיסכון ובקשות תשלום. המערכת בנויה בארכיטקטורת Client-Server מודרנית: בצד השרת פועל <strong>ASP.NET Core Web API 9.0</strong> מול מסד נתונים <strong>SQL Server</strong> באמצעות <strong>Entity Framework Core</strong>. האבטחה מבוססת על אלגוריתם הצפנת סיסמאות <strong>PBKDF2</strong> עם 100,000 איטרציות, ניהול טוקנים מהיר ב-<strong>MemoryCache</strong>, מנגנון איפוס סיסמאות מאובטח עם הגנת ספאם (Rate Limiting) ושליחת מיילים ב-SMTP ו-API, לצד תקשורת זמן אמת ב-<strong>WebSockets</strong>. בצד הלקוח פיתחתי ממשק Single Page Application (SPA) רספונסיבי לחלוטין התומך במחשב ובמובייל עם פאנל ניהול אדמין מתקדם."
+                "שלום. פרויקט <strong>Rivo</strong> הוא אפליקציית ארנק דיגיטלי ותשלומים (Fintech / P2P Payments) מלאה ומאובטחת, המאפשרת העברות כספים, ניהול אמצעי תשלום, יעדי חיסכון ובקשות תשלום. המערכת בנויה בארכיטקטורת Client-Server מודרנית: בצד השרת פועל <strong>ASP.NET Core Web API 9.0</strong> מול מסד נתונים <strong>SQL Server</strong> באמצעות <strong>Entity Framework Core</strong>. האבטחה מבוססת על אלגוריתם הצפנת סיסמאות <strong>PBKDF2</strong> עם 600,000 איטרציות, ניהול טוקנים מהיר ב-<strong>MemoryCache</strong>, מנגנון איפוס סיסמאות מאובטח עם הגנת ספאם (Rate Limiting) ושליחת מיילים ב-SMTP ו-API, לצד תקשורת זמן אמת ב-<strong>WebSockets</strong>. בצד הלקוח פיתחתי ממשק Single Page Application (SPA) רספונסיבי לחלוטין התומך במחשב ובמובייל עם פאנל ניהול אדמין מתקדם."
             </div>
         </div>
 
@@ -639,43 +640,42 @@
 
         <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 22px; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.8; direction: ltr; overflow-x: auto;">
 +-----------------------------------------------------------------------------------+
-|                            CLIENT SIDE (SPA / Browser)                            |
-|  [ index.html / app.html ]     [ login.html ]             [ admin.html ]          |
-|  - RivoStore (State Manager)   - 3-Step Reset Password    - Admin Dashboard (RTL) |
-|  - UI Controller (Routing)     - Google / Facebook SDK    - User Management Table |
-|  - Dual Layout (Desk / Mobile) - Client Validation        - Real-Time Stats       |
+|                            CLIENT SIDE (SPA & TCP Client)                         |
+|  [ index.html / app.html ]     [ login.html / admin.html ]  [ RivoTcpClient C# ]  |
+|  - RivoStore (API Wallet Sync) - HTTPS Auth & Admin Panel  - TcpClient (Port 5555)|
+|  - UI Controller (XSS-Safe)    - Google / Facebook OAuth   - RSA + AES-256-GCM    |
 +-----------------------------------------+-----------------------------------------+
-                                          | HTTP / JSON (REST API) & WebSockets
+                                          | HTTPS (5001) & Encrypted TCP (5555)
                                           v
 +-----------------------------------------------------------------------------------+
-|                        SERVER SIDE (.NET 9.0 Web API)                             |
+|                        SERVER SIDE (.NET 9.0 Web API + TCP)                       |
 |                                                                                   |
-|  [ Middleware Pipeline ]                                                          |
-|  - CORS Policy ("AllowAll")                                                       |
-|  - Security Middleware (Block .cs, .json, .secrets, .git -> 403 Forbidden)        |
-|  - Static Files Handler (Serve HTML, CSS, JS, Media)                              |
-|  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG)                          |
+|  [ Middleware & Security Pipeline ]                                               |
+|  - HTTPS Redirection, HSTS, Content-Security-Policy (CSP), RateLimiter            |
+|  - Security Middleware (Block .cs, .json, .secrets, etemp.json -> 403 Forbidden)  |
+|  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG with Timeout)             |
 |                                                                                   |
-|  [ Controllers Layer ]                                                            |
-|  - AuthController: Login, Signup, OAuth (Google/FB), 3-Step Password Reset        |
-|  - AdminController: Get Users, Create User, Update User, Delete User, Stats       |
+|  [ Controllers & TCP Server ]                                                     |
+|  - AuthController: Login (Lockout), Signup, OAuth (Audience/debug_token), Reset   |
+|  - WalletController: DB Transactions (Transfer, Deposit, Cards, Banks, Goals)     |
+|  - AdminController: Role-based (IsAdmin) User CRUD & Stats                        |
+|  - TcpWalletServer & TcpClientHandler: Thread-per-client, RSA+AES, Real-time NOTIFY|
 |                                                                                   |
 |  [ Services & Security Layer ]                                                    |
-|  - PasswordHasher: PBKDF2 (100,000 iterations, 16-byte Salt, FixedTimeEquals)     |
-|  - TokenService: MemoryCache Token Manager (Sliding Expiration: 7 Days)           |
-|  - PasswordResetManager: ConcurrentDictionary (10-min Expiry, 60s Cooldown, Lock) |
-|  - EmailService: Brevo API / Resend API / SMTP Gmail / Local Simulator            |
+|  - PasswordHasher: PBKDF2 (600,000 iterations, 16-byte Salt, FixedTimeEquals)     |
+|  - TokenService: MemoryCache (2h Sliding / 12h Absolute, Single-Session Revoke)   |
+|  - PasswordResetManager: Thread-safe lock, 10m Expiry, 60s Cooldown, Daily Cap    |
+|  - EmailService: Brevo API / Resend API / SMTP Gmail (HtmlEncode)                 |
 |                                                                                   |
 |  [ Data Access Layer (Entity Framework Core 9.0) ]                                |
-|  - AppDbContext (DbContext, DbSet&lt;User&gt;, ModelBuilder Fluent API)                |
+|  - AppDbContext (Users, WalletAccounts, WalletTransactions, Contacts, Cards, ...) |
 +-----------------------------------------+-----------------------------------------+
                                           | T-SQL / ADO.NET (Port 1433)
                                           v
 +-----------------------------------------------------------------------------------+
 |                       DATABASE LAYER (Microsoft SQL Server)                       |
-|  - Instance: .\SQLEXPRESS                                                         |
-|  - Database: FinalProjectDB                                                       |
-|  - Table: Users (UserID [PK, Identity], Username, Email, Password [NVARCHAR(255)])|
+|  - Instance: .\SQLEXPRESS | Database: FinalProjectDB                             |
+|  - Tables: Users (IsAdmin, UNIQUE Username/Email), WalletAccounts, Transactions.. |
 +-----------------------------------------------------------------------------------+
         </div>
 
@@ -866,7 +866,7 @@
             </div>
             <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
                 <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Services/</code>. מחלקה סטטית המבצעת הצפנת סיסמאות ובדיקת אימות ברמת בנקאות.</li>
-                <li><strong>מנגנון ההצפנה:</strong> שימוש ב-<strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong> עם <strong>100,000 איטרציות</strong>, <strong>16 בתים של מלח אקראי (Salt)</strong> ואלגוריתם <strong>SHA-256</strong>.</li>
+                <li><strong>מנגנון ההצפנה:</strong> שימוש ב-<strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong> עם <strong>600,000 איטרציות</strong>, <strong>16 בתים של מלח אקראי (Salt)</strong> ואלגוריתם <strong>SHA-256</strong>.</li>
                 <li><strong>מניעת מתקפות Timing Attacks:</strong> הפונקציה <code>Verify</code> משתמשת ב-<code>CryptographicOperations.FixedTimeEquals</code> למניעת מדידת זמני מעבד על ידי תוקפים.</li>
                 <li><strong>תאימות לאחור (Backwards Compatibility):</strong> תומכת גם בבדיקת סיסמאות ישנות מגרסאות קודמות (SHA-256) ומשדרגת אותן באופן שקט ל-PBKDF2 ברגע שהמשתמש מתחבר.</li>
             </ul>
@@ -1145,7 +1145,7 @@ var app = builder.Build();</div>
     byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
         Encoding.UTF8.GetBytes(password),
         salt,
-        Iterations, // 100,000 iterations
+        Iterations, // 600,000 iterations
         HashAlgorithmName.SHA256,
         KeySize); // 32 bytes
 
@@ -1171,7 +1171,7 @@ var app = builder.Build();</div>
                     </tr>
                     <tr>
                         <td><code>Rfc2898DeriveBytes.Pbkdf2(...)</code></td>
-                        <td>מריץ את אלגוריתם ה-Key Derivation התקני (RFC 2898) תוך שימוש ב-SHA-256 וב-100,000 סבבים. העלות החישובית הגבוהה הופכת ניסיונות פיצוח ב-GPU (כרטיסי מסך) לבלתי ישימים.</td>
+                        <td>מריץ את אלגוריתם ה-Key Derivation התקני (RFC 2898) תוך שימוש ב-SHA-256 וב-600,000 סבבים. העלות החישובית הגבוהה הופכת ניסיונות פיצוח ב-GPU (כרטיסי מסך) לבלתי ישימים.</td>
                     </tr>
                     <tr>
                         <td><code>"pbkdf2$100000$salt$hash"</code></td>
@@ -1273,12 +1273,12 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
         <div class="speech-box">
             <div class="speech-box-title">🧠 מה להסביר לבוחן על מושג המחלקה (Class) בפרויקט:</div>
             <div class="speech-box-text">
-                "מחלקה (Class) היא תבנית (Blueprint) המגדירה מאפיינים (Properties) והתנהגויות (Methods). בפרויקט שלי השתמשתי במחלקות לחמישה תפקידים מוגדרים:
-                1. <strong>Entity Models (User):</strong> ייצוג טבלאות נתונים ב-SQL Server.
+                "מחלקה (Class) היא תבנית (Blueprint) המגדירה מאפיינים (Properties) והתנהגויות (Methods). בפרויקט שלי השתמשתי במחלקות חמישה תפקידים מוגדרים, כולל <strong>הורשה (Inheritance)</strong>:
+                1. <strong>Entity Models (WalletEntity כמחלקת בסיס, ומתחתיה WalletAccount, WalletTransaction, Contact, CreditCard, BankAccount, SavingsGoal, Notification, ו-User):</strong> ייצוג טבלאות הנתונים ב-SQL Server כולל פעולות עסקיות כמו <code>Deposit</code> ו-<code>Withdraw</code>.
                 2. <strong>Data Access (AppDbContext):</strong> ניהול החיבור והשאילתות מול המסד.
-                3. <strong>Controllers (AuthController, AdminController):</strong> קליטת בקשות HTTP והחזרת תשובות JSON.
-                4. <strong>Services (TokenService, PasswordResetManager, EmailService):</strong> לוגיקה עסקית ומחזור חיים מבוסס Dependency Injection.
-                5. <strong>DTOs:</strong> מבני נתונים להעברה מאובטחת בין הלקוח לשרת."
+                3. <strong>Controllers (AuthController, WalletController, AdminController):</strong> קליטת בקשות HTTPS והחזרת תשובות JSON.
+                4. <strong>Services &amp; TCP Sockets (TokenService, PasswordResetManager, EmailService, TcpWalletServer, TcpClientHandler, CryptoHelper):</strong> לוגיקה עסקית, הצפנה וניהול סוקטים מבוסס Thread לכל לקוח.
+                5. <strong>DTOs:</strong> מבני נתונים להעברה מאובטחת עם מגבלות אורך ותקינות קלט."
             </div>
         </div>
 
@@ -1354,12 +1354,12 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
 
         <!-- 6. Client Classes: RivoStore -->
         <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 24px;">
-            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">6. מחלקת צד הלקוח: RivoStore (ניהול מצב האפליקציה)</h3>
-            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>app.js</code> (Lines 50-660) | <strong>סביבה:</strong> Client-Side JavaScript (ES6 Class)</p>
+            <h3 style="color: var(--primary); font-size: 1.25rem; margin-bottom: 10px;">6. מחלקת צד הלקוח: RivoStore (סנכרון מול השרת)</h3>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>קובץ:</strong> <code>app.js</code> | <strong>סביבה:</strong> Client-Side JavaScript (ES6 Class)</p>
             <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.94rem;">
-                <li><strong>תפקיד:</strong> Single Source of Truth של נתוני המשתמש המחובר בדפדפן (יתרת חשבון, כרטיסים, חשבונות בנק, יעדי חיסכון, אנשי קשר והיסטוריית תנועות).</li>
+                <li><strong>תפקיד:</strong> ניהול מצב הארנק בדפדפן וסנכרון מלא מול השרת (<code>/api/wallet</code>). כל היתרות, ההעברות, אנשי הקשר, הכרטיסים והיעדים נשמרים ב-<strong>SQL Server</strong> ולא ב-localStorage (ב-localStorage נשמר רק טוקן ההתחברות <code>rivo_token</code>).</li>
                 <li><strong>שדות מופע (Instance Properties):</strong>
-                    <code>this.currentUser</code> (שם, מזהה, אימייל), <code>this.storageKey</code> (מפתח ייחודי ב-localStorage לכל משתמש: <code>rivo_data_&lt;userID&gt;</code>), <code>this.data</code> (הארנק המלא).
+                    <code>this.token</code>, <code>this.currentUser</code> (שם, מזהה, אימייל, <code>isAdmin</code>), <code>this.data</code> (הארנק שנטען מהשרת).
                 </li>
                 <li><strong>שיטות ליבה:</strong>
                     <code>save()</code>, <code>transfer(...)</code>, <code>requestMoney(...)</code>, <code>deposit(...)</code>, <code>addContact(...)</code>, <code>addGoal(...)</code>, <code>depositToGoal(...)</code>.
@@ -1495,7 +1495,7 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
                         </td>
                         <td>
                             1. הגרלת 16 בתים אקראיים (Salt) בעזרת <code>RandomNumberGenerator</code>.<br>
-                            2. הפעלת <code>Rfc2898DeriveBytes.Pbkdf2</code> עם 100,000 איטרציות, SHA-256 ו-KeySize של 32 בתים.<br>
+                            2. הפעלת <code>Rfc2898DeriveBytes.Pbkdf2</code> עם 600,000 איטרציות, SHA-256 ו-KeySize של 32 בתים.<br>
                             3. המרת הבתים ל-Base64 והרכבת מחרוזת המודולר.
                         </td>
                         <td>אם הסיסמה ריקה או null – מחזיר מחרוזת ריקה.</td>
@@ -1638,7 +1638,7 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
             <div class="qa-card">
                 <div class="qa-q">🔒 4. PBKDF2 Password Hashing & Salting</div>
                 <div class="qa-a">
-                    <strong>הגדרה פשוטה:</strong> מנגנון שמערבל את הסיסמה עם תבלין אקראי (Salt) ומריץ עליה 100,000 סבבי הצפנה, כך שלעולם לא ניתן לחלץ ממנה את הסיסמה המקורית.<br>
+                    <strong>הגדרה פשוטה:</strong> מנגנון שמערבל את הסיסמה עם תבלין אקראי (Salt) ומריץ עליה 600,000 סבבי הצפנה, כך שלעולם לא ניתן לחלץ ממנה את הסיסמה המקורית.<br>
                     <strong>הסבר מקצועי:</strong> Password-Based Key Derivation Function 2 (RFC 2898) – אלגוריתם Cryptographic Hash איטי במכוון. ה-Salt מונע התקפות של טבלאות Rainbow Tables, ומספר האיטרציות הגבוה מנטרל ניסיונות פריצה בכרטיסי מסך רבי-עוצמה (GPUs).<br>
                     <strong>היכן מופיע בפרויקט?</strong> <code>Services/PasswordHasher.cs</code>.<br>
                     <strong>דוגמה מהקוד:</strong> <code>Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 100000, HashAlgorithmName.SHA256, 32);</code><br>
@@ -1673,7 +1673,7 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
             <div class="qa-card">
                 <div class="qa-q">🌍 7. CORS (Cross-Origin Resource Sharing)</div>
                 <div class="qa-a">
-                    <strong>הגדרה פשוטה:</strong> מנגנון אבטחה בדפדפן שמונע מאתרים בכתובת אחת (למשל localhost:5500) לפנות לשרת בכתובת אחרת (localhost:5000) ללא אישור מפורש מהשרת.<br>
+                    <strong>הגדרה פשוטה:</strong> מנגנון אבטחה בדפדפן שמונע מאתרים בכתובת אחת (למשל localhost:5500) לפנות לשרת בכתובת אחרת (localhost:5001) ללא אישור מפורש מהשרת.<br>
                     <strong>הסבר מקצועי:</strong> השרת שולח כותרות HTTP מיוחדות (כגון <code>Access-Control-Allow-Origin: *</code>) המאשרות לדפדפן לבצע פניות AJAX / Fetch מכל מקור.<br>
                     <strong>היכן מופיע בפרויקט?</strong> <code>Program.cs</code> (שורות 24-32 ו-172).<br>
                     <strong>דוגמה מהקוד:</strong> <code>app.UseCors("AllowAll");</code>
@@ -1764,7 +1764,7 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
                     <div class="flow-step-title">הצפנת הסיסמה ב-PBKDF2 ושמירה ב-SQL Server</div>
                     <div class="flow-step-details">
                         <strong>קבצים:</strong> <code>Services/PasswordHasher.cs</code> ו-<code>Data/AppDbContext.cs</code><br>
-                        מיוצר Salt אקראי של 16 בתים ומחושב האש ב-100,000 איטרציות. נוצר אובייקט <code>User</code> ונשמר במסד ע"י <code>_context.SaveChangesAsync()</code>.
+                        מיוצר Salt אקראי של 16 בתים ומחושב האש ב-600,000 איטרציות. נוצר אובייקט <code>User</code> ונשמר במסד ע"י <code>_context.SaveChangesAsync()</code>.
                     </div>
                 </div>
             </div>
@@ -2024,7 +2024,7 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
                 <div class="qa-q">❓ 8. מדוע בחרת ב-PBKDF2 ולא ב-SHA-256 רגיל להצפנת סיסמאות?</div>
                 <div class="qa-meta">רמה: עומק ואבטחה | קובץ: Services/PasswordHasher.cs</div>
                 <div class="qa-a">
-                    <strong>תשובה:</strong> SHA-256 תוכנן להיות אלגוריתם מהיר ביותר עבור חתימת קבצים. כרטיסי מסך מודרניים (GPUs) מסוגלים לחשב מיליארדי האשים בשנייה ולפרוץ סיסמאות ב-Brute Force. לעומת זאת, <strong>PBKDF2 הוא Key Derivation Function איטי במכוון</strong>, המריץ 100,000 סבבים עם Salt אקראי של 16 בתים. עלות החישוב של כל ניחוש מועצמת פי 100,000, מה שהופך פריצה למשימה בלתי אפשרית חישובית.
+                    <strong>תשובה:</strong> SHA-256 תוכנן להיות אלגוריתם מהיר ביותר עבור חתימת קבצים. כרטיסי מסך מודרניים (GPUs) מסוגלים לחשב מיליארדי האשים בשנייה ולפרוץ סיסמאות ב-Brute Force. לעומת זאת, <strong>PBKDF2 הוא Key Derivation Function איטי במכוון</strong>, המריץ 600,000 סבבים עם Salt אקראי של 16 בתים. עלות החישוב של כל ניחוש מועצמת פי 600,000, מה שהופך פריצה למשימה בלתי אפשרית חישובית.
                 </div>
             </div>
 

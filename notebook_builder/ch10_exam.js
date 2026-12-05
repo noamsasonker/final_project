@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch10">
         <div class="chapter-header">

@@ -65,8 +65,9 @@ const htmlContent = `<!DOCTYPE html>
 
             <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;">
                 <div><strong>פרויקט:</strong> Rivo Digital Wallet</div>
-                <div><strong>גרסה:</strong> ASP.NET Core 9.0 + EF Core</div>
-                <div><strong>שרת מקומי:</strong> http://localhost:5000</div>
+                <div><strong>גרסה:</strong> ASP.NET Core 9.0 + TCP Sockets</div>
+                <div><strong>שרת HTTPS:</strong> https://localhost:5001</div>
+                <div><strong>שרת TCP:</strong> Port 5555 (RSA + AES-GCM)</div>
             </div>
         </aside>
 

@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch1">
         <div class="chapter-header">
@@ -10,7 +10,7 @@ module.exports = {
         <div class="speech-box">
             <div class="speech-box-title">🎤 איך לפתוח את ההגנה מול הבוחן (נאום 60 שניות מנצח):</div>
             <div class="speech-box-text">
-                "שלום. פרויקט <strong>Rivo</strong> הוא אפליקציית ארנק דיגיטלי ותשלומים (Fintech / P2P Payments) מלאה ומאובטחת, המאפשרת העברות כספים, ניהול אמצעי תשלום, יעדי חיסכון ובקשות תשלום. המערכת בנויה בארכיטקטורת Client-Server מודרנית: בצד השרת פועל <strong>ASP.NET Core Web API 9.0</strong> מול מסד נתונים <strong>SQL Server</strong> באמצעות <strong>Entity Framework Core</strong>. האבטחה מבוססת על אלגוריתם הצפנת סיסמאות <strong>PBKDF2</strong> עם 100,000 איטרציות, ניהול טוקנים מהיר ב-<strong>MemoryCache</strong>, מנגנון איפוס סיסמאות מאובטח עם הגנת ספאם (Rate Limiting) ושליחת מיילים ב-SMTP ו-API, לצד תקשורת זמן אמת ב-<strong>WebSockets</strong>. בצד הלקוח פיתחתי ממשק Single Page Application (SPA) רספונסיבי לחלוטין התומך במחשב ובמובייל עם פאנל ניהול אדמין מתקדם."
+                "שלום. פרויקט <strong>Rivo</strong> הוא אפליקציית ארנק דיגיטלי ותשלומים (Fintech / P2P Payments) מלאה ומאובטחת, המאפשרת העברות כספים, ניהול אמצעי תשלום, יעדי חיסכון ובקשות תשלום. המערכת בנויה בארכיטקטורת Client-Server מודרנית: בצד השרת פועל <strong>ASP.NET Core Web API 9.0</strong> מול מסד נתונים <strong>SQL Server</strong> באמצעות <strong>Entity Framework Core</strong>. האבטחה מבוססת על אלגוריתם הצפנת סיסמאות <strong>PBKDF2</strong> עם 600,000 איטרציות, ניהול טוקנים מהיר ב-<strong>MemoryCache</strong>, מנגנון איפוס סיסמאות מאובטח עם הגנת ספאם (Rate Limiting) ושליחת מיילים ב-SMTP ו-API, לצד תקשורת זמן אמת ב-<strong>WebSockets</strong>. בצד הלקוח פיתחתי ממשק Single Page Application (SPA) רספונסיבי לחלוטין התומך במחשב ובמובייל עם פאנל ניהול אדמין מתקדם."
             </div>
         </div>
 
@@ -48,43 +48,42 @@ module.exports = {
 
         <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 22px; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.8; direction: ltr; overflow-x: auto;">
 +-----------------------------------------------------------------------------------+
-|                            CLIENT SIDE (SPA / Browser)                            |
-|  [ index.html / app.html ]     [ login.html ]             [ admin.html ]          |
-|  - RivoStore (State Manager)   - 3-Step Reset Password    - Admin Dashboard (RTL) |
-|  - UI Controller (Routing)     - Google / Facebook SDK    - User Management Table |
-|  - Dual Layout (Desk / Mobile) - Client Validation        - Real-Time Stats       |
+|                            CLIENT SIDE (SPA & TCP Client)                         |
+|  [ index.html / app.html ]     [ login.html / admin.html ]  [ RivoTcpClient C# ]  |
+|  - RivoStore (API Wallet Sync) - HTTPS Auth & Admin Panel  - TcpClient (Port 5555)|
+|  - UI Controller (XSS-Safe)    - Google / Facebook OAuth   - RSA + AES-256-GCM    |
 +-----------------------------------------+-----------------------------------------+
-                                          | HTTP / JSON (REST API) & WebSockets
+                                          | HTTPS (5001) & Encrypted TCP (5555)
                                           v
 +-----------------------------------------------------------------------------------+
-|                        SERVER SIDE (.NET 9.0 Web API)                             |
+|                        SERVER SIDE (.NET 9.0 Web API + TCP)                       |
 |                                                                                   |
-|  [ Middleware Pipeline ]                                                          |
-|  - CORS Policy ("AllowAll")                                                       |
-|  - Security Middleware (Block .cs, .json, .secrets, .git -> 403 Forbidden)        |
-|  - Static Files Handler (Serve HTML, CSS, JS, Media)                              |
-|  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG)                          |
+|  [ Middleware & Security Pipeline ]                                               |
+|  - HTTPS Redirection, HSTS, Content-Security-Policy (CSP), RateLimiter            |
+|  - Security Middleware (Block .cs, .json, .secrets, etemp.json -> 403 Forbidden)  |
+|  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG with Timeout)             |
 |                                                                                   |
-|  [ Controllers Layer ]                                                            |
-|  - AuthController: Login, Signup, OAuth (Google/FB), 3-Step Password Reset        |
-|  - AdminController: Get Users, Create User, Update User, Delete User, Stats       |
+|  [ Controllers & TCP Server ]                                                     |
+|  - AuthController: Login (Lockout), Signup, OAuth (Audience/debug_token), Reset   |
+|  - WalletController: DB Transactions (Transfer, Deposit, Cards, Banks, Goals)     |
+|  - AdminController: Role-based (IsAdmin) User CRUD & Stats                        |
+|  - TcpWalletServer & TcpClientHandler: Thread-per-client, RSA+AES, Real-time NOTIFY|
 |                                                                                   |
 |  [ Services & Security Layer ]                                                    |
-|  - PasswordHasher: PBKDF2 (100,000 iterations, 16-byte Salt, FixedTimeEquals)     |
-|  - TokenService: MemoryCache Token Manager (Sliding Expiration: 7 Days)           |
-|  - PasswordResetManager: ConcurrentDictionary (10-min Expiry, 60s Cooldown, Lock) |
-|  - EmailService: Brevo API / Resend API / SMTP Gmail / Local Simulator            |
+|  - PasswordHasher: PBKDF2 (600,000 iterations, 16-byte Salt, FixedTimeEquals)     |
+|  - TokenService: MemoryCache (2h Sliding / 12h Absolute, Single-Session Revoke)   |
+|  - PasswordResetManager: Thread-safe lock, 10m Expiry, 60s Cooldown, Daily Cap    |
+|  - EmailService: Brevo API / Resend API / SMTP Gmail (HtmlEncode)                 |
 |                                                                                   |
 |  [ Data Access Layer (Entity Framework Core 9.0) ]                                |
-|  - AppDbContext (DbContext, DbSet&lt;User&gt;, ModelBuilder Fluent API)                |
+|  - AppDbContext (Users, WalletAccounts, WalletTransactions, Contacts, Cards, ...) |
 +-----------------------------------------+-----------------------------------------+
                                           | T-SQL / ADO.NET (Port 1433)
                                           v
 +-----------------------------------------------------------------------------------+
 |                       DATABASE LAYER (Microsoft SQL Server)                       |
-|  - Instance: .\\SQLEXPRESS                                                         |
-|  - Database: FinalProjectDB                                                       |
-|  - Table: Users (UserID [PK, Identity], Username, Email, Password [NVARCHAR(255)])|
+|  - Instance: .\\SQLEXPRESS | Database: FinalProjectDB                             |
+|  - Tables: Users (IsAdmin, UNIQUE Username/Email), WalletAccounts, Transactions.. |
 +-----------------------------------------------------------------------------------+
         </div>
 

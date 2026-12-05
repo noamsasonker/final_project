@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch7">
         <div class="chapter-header">
@@ -49,7 +49,7 @@ module.exports = {
                     <div class="flow-step-title">הצפנת הסיסמה ב-PBKDF2 ושמירה ב-SQL Server</div>
                     <div class="flow-step-details">
                         <strong>קבצים:</strong> <code>Services/PasswordHasher.cs</code> ו-<code>Data/AppDbContext.cs</code><br>
-                        מיוצר Salt אקראי של 16 בתים ומחושב האש ב-100,000 איטרציות. נוצר אובייקט <code>User</code> ונשמר במסד ע"י <code>_context.SaveChangesAsync()</code>.
+                        מיוצר Salt אקראי של 16 בתים ומחושב האש ב-600,000 איטרציות. נוצר אובייקט <code>User</code> ונשמר במסד ע"י <code>_context.SaveChangesAsync()</code>.
                     </div>
                 </div>
             </div>

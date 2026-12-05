@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch2">
         <div class="chapter-header">
@@ -110,7 +110,7 @@ module.exports = {
             </div>
             <ul style="margin-right: 20px; line-height: 1.8; font-size: 0.95rem;">
                 <li><strong>מיקום ותפקיד:</strong> תיקיית <code>Services/</code>. מחלקה סטטית המבצעת הצפנת סיסמאות ובדיקת אימות ברמת בנקאות.</li>
-                <li><strong>מנגנון ההצפנה:</strong> שימוש ב-<strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong> עם <strong>100,000 איטרציות</strong>, <strong>16 בתים של מלח אקראי (Salt)</strong> ואלגוריתם <strong>SHA-256</strong>.</li>
+                <li><strong>מנגנון ההצפנה:</strong> שימוש ב-<strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong> עם <strong>600,000 איטרציות</strong>, <strong>16 בתים של מלח אקראי (Salt)</strong> ואלגוריתם <strong>SHA-256</strong>.</li>
                 <li><strong>מניעת מתקפות Timing Attacks:</strong> הפונקציה <code>Verify</code> משתמשת ב-<code>CryptographicOperations.FixedTimeEquals</code> למניעת מדידת זמני מעבד על ידי תוקפים.</li>
                 <li><strong>תאימות לאחור (Backwards Compatibility):</strong> תומכת גם בבדיקת סיסמאות ישנות מגרסאות קודמות (SHA-256) ומשדרגת אותן באופן שקט ל-PBKDF2 ברגע שהמשתמש מתחבר.</li>
             </ul>

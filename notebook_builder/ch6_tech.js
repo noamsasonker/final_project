@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch6">
         <div class="chapter-header">
@@ -55,7 +55,7 @@ module.exports = {
             <div class="qa-card">
                 <div class="qa-q">🔒 4. PBKDF2 Password Hashing & Salting</div>
                 <div class="qa-a">
-                    <strong>הגדרה פשוטה:</strong> מנגנון שמערבל את הסיסמה עם תבלין אקראי (Salt) ומריץ עליה 100,000 סבבי הצפנה, כך שלעולם לא ניתן לחלץ ממנה את הסיסמה המקורית.<br>
+                    <strong>הגדרה פשוטה:</strong> מנגנון שמערבל את הסיסמה עם תבלין אקראי (Salt) ומריץ עליה 600,000 סבבי הצפנה, כך שלעולם לא ניתן לחלץ ממנה את הסיסמה המקורית.<br>
                     <strong>הסבר מקצועי:</strong> Password-Based Key Derivation Function 2 (RFC 2898) – אלגוריתם Cryptographic Hash איטי במכוון. ה-Salt מונע התקפות של טבלאות Rainbow Tables, ומספר האיטרציות הגבוה מנטרל ניסיונות פריצה בכרטיסי מסך רבי-עוצמה (GPUs).<br>
                     <strong>היכן מופיע בפרויקט?</strong> <code>Services/PasswordHasher.cs</code>.<br>
                     <strong>דוגמה מהקוד:</strong> <code>Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 100000, HashAlgorithmName.SHA256, 32);</code><br>
@@ -90,7 +90,7 @@ module.exports = {
             <div class="qa-card">
                 <div class="qa-q">🌍 7. CORS (Cross-Origin Resource Sharing)</div>
                 <div class="qa-a">
-                    <strong>הגדרה פשוטה:</strong> מנגנון אבטחה בדפדפן שמונע מאתרים בכתובת אחת (למשל localhost:5500) לפנות לשרת בכתובת אחרת (localhost:5000) ללא אישור מפורש מהשרת.<br>
+                    <strong>הגדרה פשוטה:</strong> מנגנון אבטחה בדפדפן שמונע מאתרים בכתובת אחת (למשל localhost:5500) לפנות לשרת בכתובת אחרת (localhost:5001) ללא אישור מפורש מהשרת.<br>
                     <strong>הסבר מקצועי:</strong> השרת שולח כותרות HTTP מיוחדות (כגון <code>Access-Control-Allow-Origin: *</code>) המאשרות לדפדפן לבצע פניות AJAX / Fetch מכל מקור.<br>
                     <strong>היכן מופיע בפרויקט?</strong> <code>Program.cs</code> (שורות 24-32 ו-172).<br>
                     <strong>דוגמה מהקוד:</strong> <code>app.UseCors("AllowAll");</code>

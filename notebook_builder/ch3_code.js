@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch3">
         <div class="chapter-header">
@@ -134,7 +134,7 @@ var app = builder.Build();</div>
     byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
         Encoding.UTF8.GetBytes(password),
         salt,
-        Iterations, // 100,000 iterations
+        Iterations, // 600,000 iterations
         HashAlgorithmName.SHA256,
         KeySize); // 32 bytes
 
@@ -160,7 +160,7 @@ var app = builder.Build();</div>
                     </tr>
                     <tr>
                         <td><code>Rfc2898DeriveBytes.Pbkdf2(...)</code></td>
-                        <td>מריץ את אלגוריתם ה-Key Derivation התקני (RFC 2898) תוך שימוש ב-SHA-256 וב-100,000 סבבים. העלות החישובית הגבוהה הופכת ניסיונות פיצוח ב-GPU (כרטיסי מסך) לבלתי ישימים.</td>
+                        <td>מריץ את אלגוריתם ה-Key Derivation התקני (RFC 2898) תוך שימוש ב-SHA-256 וב-600,000 סבבים. העלות החישובית הגבוהה הופכת ניסיונות פיצוח ב-GPU (כרטיסי מסך) לבלתי ישימים.</td>
                     </tr>
                     <tr>
                         <td><code>"pbkdf2$100000$salt$hash"</code></td>

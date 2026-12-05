@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch8">
         <div class="chapter-header">
@@ -88,7 +88,7 @@ module.exports = {
                 <div class="qa-q">❓ 8. מדוע בחרת ב-PBKDF2 ולא ב-SHA-256 רגיל להצפנת סיסמאות?</div>
                 <div class="qa-meta">רמה: עומק ואבטחה | קובץ: Services/PasswordHasher.cs</div>
                 <div class="qa-a">
-                    <strong>תשובה:</strong> SHA-256 תוכנן להיות אלגוריתם מהיר ביותר עבור חתימת קבצים. כרטיסי מסך מודרניים (GPUs) מסוגלים לחשב מיליארדי האשים בשנייה ולפרוץ סיסמאות ב-Brute Force. לעומת זאת, <strong>PBKDF2 הוא Key Derivation Function איטי במכוון</strong>, המריץ 100,000 סבבים עם Salt אקראי של 16 בתים. עלות החישוב של כל ניחוש מועצמת פי 100,000, מה שהופך פריצה למשימה בלתי אפשרית חישובית.
+                    <strong>תשובה:</strong> SHA-256 תוכנן להיות אלגוריתם מהיר ביותר עבור חתימת קבצים. כרטיסי מסך מודרניים (GPUs) מסוגלים לחשב מיליארדי האשים בשנייה ולפרוץ סיסמאות ב-Brute Force. לעומת זאת, <strong>PBKDF2 הוא Key Derivation Function איטי במכוון</strong>, המריץ 600,000 סבבים עם Salt אקראי של 16 בתים. עלות החישוב של כל ניחוש מועצמת פי 600,000, מה שהופך פריצה למשימה בלתי אפשרית חישובית.
                 </div>
             </div>
 

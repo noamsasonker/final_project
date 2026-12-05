@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
     render: () => `
     <section class="chapter-card" id="ch5">
         <div class="chapter-header">
@@ -126,7 +126,7 @@ module.exports = {
                         </td>
                         <td>
                             1. הגרלת 16 בתים אקראיים (Salt) בעזרת <code>RandomNumberGenerator</code>.<br>
-                            2. הפעלת <code>Rfc2898DeriveBytes.Pbkdf2</code> עם 100,000 איטרציות, SHA-256 ו-KeySize של 32 בתים.<br>
+                            2. הפעלת <code>Rfc2898DeriveBytes.Pbkdf2</code> עם 600,000 איטרציות, SHA-256 ו-KeySize של 32 בתים.<br>
                             3. המרת הבתים ל-Base64 והרכבת מחרוזת המודולר.
                         </td>
                         <td>אם הסיסמה ריקה או null – מחזיר מחרוזת ריקה.</td>
