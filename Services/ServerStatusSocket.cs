@@ -1,17 +1,17 @@
-// ספריות לעבודה עם WebSockets וטקסט ב-JSON
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 
 namespace FinalProject.Services;
 
-// מחלקה שמנהלת חיבור סוקט (WebSocket) ישיר בין השרת לדפדפן בזמן אמת
+// מחלקה שמנהלת חיבור WebSocket לדופק השרת מול לוח הבקרה של המנהל
 public static class ServerStatusSocket
 {
-    // פעולה שמקבלת את הפנייה מהדפדפן ופותחת ערוץ סוקט דו-כיווני
+    private static int _activeConnections = 0;
+    private const int MaxConnections = 50;
+
     public static async Task CheckStatus(HttpContext http)
     {
-        // בדיקה שהפנייה היא אכן בקשת סוקט ולא גלישה רגילה
         if (!http.WebSockets.IsWebSocketRequest)
         {
             http.Response.StatusCode = StatusCodes.Status400BadRequest;
@@ -19,60 +19,81 @@ public static class ServerStatusSocket
             return;
         }
 
-        // מקבלים את החיבור ומשדרגים אותו ל-WebSocket
-        using var webSocket = await http.WebSockets.AcceptWebSocketAsync();
-        var buffer = new byte[1024 * 4];
-
-        // שולחים לדפדפן הודעה ראשונית שהחיבור הצליח
-        var initialPayload = JsonSerializer.Serialize(new
+        if (Interlocked.Increment(ref _activeConnections) > MaxConnections)
         {
-            type = "CONNECTED",
-            status = "online",
-            serverTime = DateTime.UtcNow.ToString("o"),
-            message = "Server status WebSocket connected successfully"
-        });
-        byte[] initialBytes = Encoding.UTF8.GetBytes(initialPayload);
-        await webSocket.SendAsync(new ArraySegment<byte>(initialBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+            Interlocked.Decrement(ref _activeConnections);
+            http.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await http.Response.WriteAsync("Too many WebSocket connections.");
+            return;
+        }
 
-        // לולאה שרצה כל עוד הדפדפן מחובר
-        while (webSocket.State == WebSocketState.Open)
+        try
         {
-            // ממתינים להודעה מהדפדפן
-            var result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+            using var webSocket = await http.WebSockets.AcceptWebSocketAsync();
+            var buffer = new byte[1024 * 4];
 
-            // אם המשתמש סגר את הדף
-            if (result.MessageType == WebSocketMessageType.Close)
+            var initialPayload = JsonSerializer.Serialize(new
             {
-                await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
-                break;
-            }
+                type = "CONNECTED",
+                status = "online",
+                serverTime = DateTime.UtcNow.ToString("o"),
+                message = "Server status WebSocket connected successfully"
+            });
+            byte[] initialBytes = Encoding.UTF8.GetBytes(initialPayload);
+            await webSocket.SendAsync(new ArraySegment<byte>(initialBytes), WebSocketMessageType.Text, true, CancellationToken.None);
 
-            // אם התקבלה הודעת טקסט
-            if (result.MessageType == WebSocketMessageType.Text)
+            while (webSocket.State == WebSocketState.Open)
             {
-                string receivedText = Encoding.UTF8.GetString(buffer, 0, result.Count).Trim();
+                // הגבלת זמן המתנה (Timeout) של 30 שניות לכל הודעה כדי למנוע חיבורים תקועים
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cts.Token);
 
-                // אם הדפדפן שאל PING (בדיקת דופק) - השרת עונה מיד PONG
-                if (receivedText.Equals("PING", StringComparison.OrdinalIgnoreCase))
+                if (result.MessageType == WebSocketMessageType.Close)
                 {
-                    byte[] pongBytes = Encoding.UTF8.GetBytes("PONG");
-                    await webSocket.SendAsync(new ArraySegment<byte>(pongBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                    await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
+                    break;
                 }
-                else
+
+                if (result.MessageType == WebSocketMessageType.Text)
                 {
-                    // אם הדפדפן ביקש נתונים - מחזירים לו כמה שניות השרת רץ ושם המסד
-                    var statusPayload = JsonSerializer.Serialize(new
+                    string receivedText = Encoding.UTF8.GetString(buffer, 0, result.Count).Trim();
+
+                    if (receivedText.Equals("PING", StringComparison.OrdinalIgnoreCase))
                     {
-                        type = "STATUS_UPDATE",
-                        status = "online",
-                        serverTime = DateTime.UtcNow.ToString("o"),
-                        uptimeSeconds = Environment.TickCount64 / 1000,
-                        database = "FinalProjectDB"
-                    });
-                    byte[] statusBytes = Encoding.UTF8.GetBytes(statusPayload);
-                    await webSocket.SendAsync(new ArraySegment<byte>(statusBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                        byte[] pongBytes = Encoding.UTF8.GetBytes("PONG");
+                        await webSocket.SendAsync(new ArraySegment<byte>(pongBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                    }
+                    else
+                    {
+                        var statusPayload = JsonSerializer.Serialize(new
+                        {
+                            type = "STATUS_UPDATE",
+                            status = "online",
+                            serverTime = DateTime.UtcNow.ToString("o"),
+                            uptimeSeconds = Environment.TickCount64 / 1000,
+                            database = "FinalProjectDB"
+                        });
+                        byte[] statusBytes = Encoding.UTF8.GetBytes(statusPayload);
+                        await webSocket.SendAsync(new ArraySegment<byte>(statusBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                    }
                 }
             }
+        }
+        catch (WebSocketException)
+        {
+            // ניתוק פתאומי של הלקוח - נסגר בצורה בטוחה בלי להפיל את השרת
+        }
+        catch (OperationCanceledException)
+        {
+            // חריגה מזמן ההמתנה (Timeout)
+        }
+        catch (Exception)
+        {
+            // כל שגיאת תקשורת אחרת מטופלת בשקט
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _activeConnections);
         }
     }
 }

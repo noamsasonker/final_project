@@ -1,4 +1,3 @@
-// ספריות לעבודה עם בקרים (Controllers) ומסד הנתונים
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FinalProject.Data;
@@ -17,7 +16,6 @@ public class AdminController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly ITokenService _tokenService;
 
-    // בנאי שמקבל את השירותים הנחוצים לניהול המשתמשים
     public AdminController(
         AppDbContext context,
         ILogger<AdminController> logger,
@@ -33,7 +31,7 @@ public class AdminController : ControllerBase
     // שומר סף: בדיקת הרשאות מנהל לפי הטוקן בזיכרון המטמון
     private bool CheckAdminAccess(out IActionResult? errorResult)
     {
-        var authHeader = Request.Headers["Authorization"].ToString();
+        string authHeader = Request.Headers["Authorization"].ToString();
         var session = _tokenService.ValidateToken(authHeader);
         if (session == null)
         {
@@ -51,30 +49,31 @@ public class AdminController : ControllerBase
         return true;
     }
 
-    /// <summary>
-    /// שליפת כל המשתמשים ישירות ממסד הנתונים SQL Server
-    /// </summary>
+    // שליפת כל המשתמשים ממסד הנתונים (ללא חשיפת תצוגה מקדימה של הסיסמה)
     [HttpGet("users")]
     public async Task<IActionResult> GetAllUsers()
     {
         if (!CheckAdminAccess(out var authError)) return authError!;
         try
         {
-            var users = await _context.Users
+            var dbUsers = await _context.Users
                 .AsNoTracking()
                 .OrderBy(u => u.UserID)
-                .Select(u => new AdminUserDto
+                .ToListAsync();
+
+            var result = new List<AdminUserDto>();
+            foreach (var u in dbUsers)
+            {
+                result.Add(new AdminUserDto
                 {
                     UserID = u.UserID,
                     Username = u.Username,
                     Email = u.Email,
-                    PasswordHashPreview = u.Password.Length > 16 
-                        ? u.Password.Substring(0, 16) + "..." 
-                        : u.Password
-                })
-                .ToListAsync();
+                    IsAdmin = u.IsAdmin
+                });
+            }
 
-            return Ok(users);
+            return Ok(result);
         }
         catch (Exception ex)
         {
@@ -83,9 +82,7 @@ public class AdminController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// יצירת משתמש חדש ישירות מלוח הבקרה
-    /// </summary>
+    // יצירת משתמש חדש מלוח הבקרה
     [HttpPost("users")]
     public async Task<IActionResult> CreateUser([FromBody] AdminCreateUserRequest request)
     {
@@ -96,21 +93,40 @@ public class AdminController : ControllerBase
             return BadRequest(new ApiResponse { Success = false, Message = "חובה לספק שם משתמש וסיסמה" });
         }
 
-        var trimmedUsername = request.Username.Trim();
-        var exists = await _context.Users.AnyAsync(u => u.Username == trimmedUsername);
-        if (exists)
+        string trimmedUsername = request.Username.Trim();
+        string? trimmedEmail = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim().ToLowerInvariant();
+
+        bool usernameExists = await _context.Users.AnyAsync(u => u.Username == trimmedUsername);
+        if (usernameExists)
         {
             return BadRequest(new ApiResponse { Success = false, Message = "שם המשתמש כבר קיים במערכת" });
+        }
+
+        if (trimmedEmail != null)
+        {
+            bool emailExists = await _context.Users.AnyAsync(u => u.Email != null && u.Email.ToLower() == trimmedEmail);
+            if (emailExists)
+            {
+                return BadRequest(new ApiResponse { Success = false, Message = "כתובת האימייל כבר קיימת במערכת" });
+            }
         }
 
         var newUser = new User
         {
             Username = trimmedUsername,
-            Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
-            Password = PasswordHasher.Hash(request.Password)
+            Email = trimmedEmail,
+            Password = PasswordHasher.Hash(request.Password),
+            IsAdmin = false
         };
 
         _context.Users.Add(newUser);
+        await _context.SaveChangesAsync();
+
+        _context.WalletAccounts.Add(new WalletAccount
+        {
+            UserID = newUser.UserID,
+            Balance = 0m
+        });
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Admin created user {Username} (ID: {UserID})", newUser.Username, newUser.UserID);
@@ -124,14 +140,12 @@ public class AdminController : ControllerBase
                 UserID = newUser.UserID,
                 Username = newUser.Username,
                 Email = newUser.Email,
-                PasswordHashPreview = newUser.Password.Length > 16 ? newUser.Password.Substring(0, 16) + "..." : newUser.Password
+                IsAdmin = newUser.IsAdmin
             }
         });
     }
 
-    /// <summary>
-    /// עריכת משתמש קיים (שם משתמש, אימייל ו/או איפוס סיסמה)
-    /// </summary>
+    // עריכת משתמש קיים וביטול טוקנים פעילים שלו
     [HttpPut("users/{id:int}")]
     public async Task<IActionResult> UpdateUser(int id, [FromBody] AdminUpdateUserRequest request)
     {
@@ -143,10 +157,10 @@ public class AdminController : ControllerBase
             return NotFound(new ApiResponse { Success = false, Message = "המשתמש לא נמצא במסד" });
         }
 
-        var trimmedUsername = request.Username.Trim();
+        string trimmedUsername = request.Username.Trim();
         if (trimmedUsername != user.Username)
         {
-            var exists = await _context.Users.AnyAsync(u => u.Username == trimmedUsername && u.UserID != id);
+            bool exists = await _context.Users.AnyAsync(u => u.Username == trimmedUsername && u.UserID != id);
             if (exists)
             {
                 return BadRequest(new ApiResponse { Success = false, Message = "שם המשתמש כבר תפוס על ידי משתמש אחר" });
@@ -154,7 +168,16 @@ public class AdminController : ControllerBase
             user.Username = trimmedUsername;
         }
 
-        user.Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
+        string? trimmedEmail = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim().ToLowerInvariant();
+        if (trimmedEmail != null && trimmedEmail != user.Email)
+        {
+            bool emailExists = await _context.Users.AnyAsync(u => u.Email != null && u.Email.ToLower() == trimmedEmail && u.UserID != id);
+            if (emailExists)
+            {
+                return BadRequest(new ApiResponse { Success = false, Message = "כתובת האימייל כבר תפוסה על ידי משתמש אחר" });
+            }
+        }
+        user.Email = trimmedEmail;
 
         if (!string.IsNullOrWhiteSpace(request.NewPassword))
         {
@@ -166,6 +189,10 @@ public class AdminController : ControllerBase
         }
 
         await _context.SaveChangesAsync();
+
+        // ביטול כל הסשנים הפעילים של המשתמש לאחר עדכון פרטיו
+        _tokenService.RevokeAllUserTokens(id);
+
         _logger.LogInformation("Admin updated user ID {UserID}", id);
 
         return Ok(new ApiResponse
@@ -177,14 +204,12 @@ public class AdminController : ControllerBase
                 UserID = user.UserID,
                 Username = user.Username,
                 Email = user.Email,
-                PasswordHashPreview = user.Password.Length > 16 ? user.Password.Substring(0, 16) + "..." : user.Password
+                IsAdmin = user.IsAdmin
             }
         });
     }
 
-    /// <summary>
-    /// מחיקת משתמש ממסד הנתונים
-    /// </summary>
+    // מחיקת משתמש ממסד הנתונים וביטול הטוקנים שלו
     [HttpDelete("users/{id:int}")]
     public async Task<IActionResult> DeleteUser(int id)
     {
@@ -196,32 +221,55 @@ public class AdminController : ControllerBase
             return NotFound(new ApiResponse { Success = false, Message = "המשתמש לא נמצא" });
         }
 
+        _tokenService.RevokeAllUserTokens(id);
+
+        // מחיקת נתוני הארנק הקשורים למשתמש
+        var accounts = await _context.WalletAccounts.Where(a => a.UserID == id).ToListAsync();
+        _context.WalletAccounts.RemoveRange(accounts);
+
+        var txs = await _context.WalletTransactions.Where(t => t.UserID == id).ToListAsync();
+        _context.WalletTransactions.RemoveRange(txs);
+
+        var contacts = await _context.Contacts.Where(c => c.UserID == id).ToListAsync();
+        _context.Contacts.RemoveRange(contacts);
+
+        var cards = await _context.CreditCards.Where(c => c.UserID == id).ToListAsync();
+        _context.CreditCards.RemoveRange(cards);
+
+        var banks = await _context.BankAccounts.Where(b => b.UserID == id).ToListAsync();
+        _context.BankAccounts.RemoveRange(banks);
+
+        var goals = await _context.SavingsGoals.Where(g => g.UserID == id).ToListAsync();
+        _context.SavingsGoals.RemoveRange(goals);
+
+        var notifications = await _context.Notifications.Where(n => n.UserID == id).ToListAsync();
+        _context.Notifications.RemoveRange(notifications);
+
         _context.Users.Remove(user);
         await _context.SaveChangesAsync();
+
         _logger.LogInformation("Admin deleted user {Username} (ID: {UserID})", user.Username, id);
 
-        return Ok(new ApiResponse { Success = true, Message = $"המשתמש {user.Username} נמחק בהצלחה ממסד הנתונים" });
+        return Ok(new ApiResponse { Success = true, Message = "המשתמש " + user.Username + " נמחק בהצלחה ממסד הנתונים" });
     }
 
-    /// <summary>
-    /// סטטיסטיקות מערכת ומצב חיבור למסד הנתונים
-    /// </summary>
+    // סטטיסטיקות מערכת ומצב חיבור למסד הנתונים
     [HttpGet("stats")]
     public async Task<IActionResult> GetStats()
     {
         if (!CheckAdminAccess(out var authError)) return authError!;
         try
         {
-            var canConnect = await _context.Database.CanConnectAsync();
-            var totalUsers = await _context.Users.CountAsync();
-            var withEmail = await _context.Users.CountAsync(u => u.Email != null && u.Email != "");
-            var withoutEmail = totalUsers - withEmail;
+            bool canConnect = await _context.Database.CanConnectAsync();
+            int totalUsers = await _context.Users.CountAsync();
+            int withEmail = await _context.Users.CountAsync(u => u.Email != null && u.Email != "");
+            int withoutEmail = totalUsers - withEmail;
 
             string server = "SQLEXPRESS";
             string database = "FinalProjectDB";
             try
             {
-                var connStr = _configuration.GetConnectionString("DefaultConnection");
+                string? connStr = _configuration.GetConnectionString("DefaultConnection");
                 if (!string.IsNullOrWhiteSpace(connStr))
                 {
                     var csb = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connStr);

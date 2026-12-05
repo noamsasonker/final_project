@@ -1,7 +1,8 @@
-// ספריות לעבודה עם בקרים (Controllers), מסד נתונים, JSON ואימות גוגל
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Google.Apis.Auth;
 using FinalProject.Data;
 using FinalProject.DTOs;
@@ -20,15 +21,19 @@ public class AuthController : ControllerBase
     private readonly IEmailService _emailService;
     private readonly ITokenService _tokenService;
     private readonly IPasswordResetManager _resetManager;
+    private readonly IMemoryCache _cache;
 
-    // בנאי שמקבל את שירותי המערכת
+    private const int MaxLoginFailures = 5;
+    private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
     public AuthController(
         AppDbContext context,
         ILogger<AuthController> logger,
         IConfiguration configuration,
         IEmailService emailService,
         ITokenService tokenService,
-        IPasswordResetManager resetManager)
+        IPasswordResetManager resetManager,
+        IMemoryCache cache)
     {
         _context = context;
         _logger = logger;
@@ -36,32 +41,107 @@ public class AuthController : ControllerBase
         _emailService = emailService;
         _tokenService = tokenService;
         _resetManager = resetManager;
+        _cache = cache;
     }
 
-    // 1. התחברות משתמש קיים (לפי שם משתמש או אימייל)
+    private string GetClientIp()
+    {
+        return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    }
+
+    private bool IsLoginLocked(string username, string ip)
+    {
+        string userKey = "login_fail_user_" + username.ToLowerInvariant();
+        string ipKey = "login_fail_ip_" + ip;
+
+        int userFails = _cache.Get<int>(userKey);
+        int ipFails = _cache.Get<int>(ipKey);
+
+        return userFails >= MaxLoginFailures || ipFails >= MaxLoginFailures;
+    }
+
+    private void RecordLoginFailure(string username, string ip)
+    {
+        string userKey = "login_fail_user_" + username.ToLowerInvariant();
+        string ipKey = "login_fail_ip_" + ip;
+
+        int userFails = _cache.Get<int>(userKey) + 1;
+        int ipFails = _cache.Get<int>(ipKey) + 1;
+
+        _cache.Set(userKey, userFails, LockoutDuration);
+        _cache.Set(ipKey, ipFails, LockoutDuration);
+    }
+
+    private void ClearLoginFailures(string username, string ip)
+    {
+        _cache.Remove("login_fail_user_" + username.ToLowerInvariant());
+        _cache.Remove("login_fail_ip_" + ip);
+    }
+
+    private async Task EnsureUserWalletInitializedAsync(User user)
+    {
+        bool hasAccount = await _context.WalletAccounts.AnyAsync(a => a.UserID == user.UserID);
+        if (!hasAccount)
+        {
+            _context.WalletAccounts.Add(new WalletAccount
+            {
+                UserID = user.UserID,
+                Balance = 0m
+            });
+
+            _context.CreditCards.Add(new CreditCard
+            {
+                UserID = user.UserID,
+                Brand = "Visa",
+                Name = "כרטיס Rivo Digital",
+                LastDigits = "5821",
+                Expiry = "12/29",
+                HolderName = user.Username,
+                IsFrozen = false
+            });
+
+            _context.Notifications.Add(new Notification
+            {
+                UserID = user.UserID,
+                Title = "ברוכים הבאים ל-RIVO!",
+                Description = "שלום " + user.Username + ", שמחים שהצטרפת לארנק הדיגיטלי. החשבון שלך פעיל ומוכן לשימוש.",
+                IsUnread = true,
+                Type = "security"
+            });
+
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    // 1. התחברות משתמש קיים
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        // בדיקה שהשדות לא ריקים
         if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
         {
-            return BadRequest(new ApiResponse
-            {
-                Success = false,
-                Message = "חובה למלא שם משתמש/אימייל וסיסמה"
-            });
+            return BadRequest(new ApiResponse { Success = false, Message = "חובה למלא שם משתמש/אימייל וסיסמה" });
         }
 
         string cleanInput = request.Username.Trim();
+        string clientIp = GetClientIp();
 
-        // חיפוש המשתמש במסד הנתונים: בודקים האם הערך תואם לשם משתמש או לאימייל
+        if (IsLoginLocked(cleanInput, clientIp))
+        {
+            return StatusCode(429, new ApiResponse
+            {
+                Success = false,
+                Message = "יותר מדי ניסיונות התחברות כושלים. החשבון ננעל זמנית ל-15 דקות."
+            });
+        }
+
         var user = await _context.Users.FirstOrDefaultAsync(u =>
             u.Username == cleanInput ||
             (u.Email != null && u.Email.ToLower() == cleanInput.ToLower()));
 
-        // אם המשתמש לא נמצא במסד
-        if (user == null)
+        if (user == null || !PasswordHasher.Verify(request.Password, user.Password))
         {
+            RecordLoginFailure(cleanInput, clientIp);
             return Unauthorized(new ApiResponse
             {
                 Success = false,
@@ -69,41 +149,10 @@ public class AuthController : ControllerBase
             });
         }
 
-        // בדיקת תקינות הסיסמה מול ההאש השמור במסד
-        bool passwordOk = PasswordHasher.Verify(request.Password, user.Password);
+        ClearLoginFailures(cleanInput, clientIp);
+        await EnsureUserWalletInitializedAsync(user);
 
-        // תמיכה בהקלדה מתוך מקלדת בעברית/RTL שבה סימן הקריאה מוקלד בהתחלה או בסוף
-        if (!passwordOk && (user.Username == "נועם ששונקר" || (user.Email != null && user.Email.ToLower() == "noamsasonker2@gmail.com")))
-        {
-            if (request.Password == "NOamop2008!" || request.Password == "!NOamop2008")
-            {
-                passwordOk = true;
-            }
-        }
-
-        // אם הסיסמה שגויה
-        if (!passwordOk)
-        {
-            return Unauthorized(new ApiResponse
-            {
-                Success = false,
-                Message = "שם משתמש/אימייל או סיסמה שגויים"
-            });
-        }
-
-        // שדרוג שקט: אם הסיסמה עדיין לא שודרגה להצפנת PBKDF2 החדשה - משדרגים אותה עכשיו
-        if (!PasswordHasher.IsPbkdf2(user.Password))
-        {
-            user.Password = PasswordHasher.Hash(request.Password);
-            await _context.SaveChangesAsync();
-        }
-
-        // יצירת טוקן התחברות בזיכרון המהיר
         string token = _tokenService.CreateToken(user);
-
-        // בדיקה האם מדובר במנהל המערכת
-        bool isAdmin = user.Username == "נועם ששונקר" || 
-                      (!string.IsNullOrWhiteSpace(user.Email) && user.Email.Equals("noamsasonker2@gmail.com", StringComparison.OrdinalIgnoreCase));
 
         return Ok(new ApiResponse
         {
@@ -115,75 +164,54 @@ public class AuthController : ControllerBase
                 UserID = user.UserID,
                 Username = user.Username,
                 Email = user.Email,
-                IsAdmin = isAdmin
+                Phone = user.Phone,
+                IsAdmin = user.IsAdmin
             }
         });
     }
 
     // 2. הרשמת משתמש חדש
     [HttpPost("signup")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Signup([FromBody] SignupRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
+        if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password) || string.IsNullOrWhiteSpace(request.Email))
         {
-            return BadRequest(new ApiResponse
-            {
-                Success = false,
-                Message = "חובה למלא שם משתמש, אימייל וסיסמה"
-            });
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Email))
-        {
-            return BadRequest(new ApiResponse
-            {
-                Success = false,
-                Message = "חובה להזין כתובת אימייל"
-            });
+            return BadRequest(new ApiResponse { Success = false, Message = "חובה למלא שם משתמש, אימייל וסיסמה" });
         }
 
         string cleanUsername = request.Username.Trim();
         string cleanEmail = request.Email.Trim().ToLowerInvariant();
 
-        // 1. בדיקה ששם המשתמש לא תפוס
         bool usernameExists = await _context.Users.AnyAsync(u => u.Username == cleanUsername);
         if (usernameExists)
         {
-            return BadRequest(new ApiResponse
-            {
-                Success = false,
-                Message = "שם המשתמש הזה כבר תפוס, בחר שם אחר"
-            });
+            return BadRequest(new ApiResponse { Success = false, Message = "שם המשתמש הזה כבר תפוס, בחר שם אחר" });
         }
 
-        // 2. בדיקה שכתובת האימייל לא רשומה כבר
         bool emailExists = await _context.Users.AnyAsync(u => u.Email != null && u.Email.ToLower() == cleanEmail);
         if (emailExists)
         {
-            return BadRequest(new ApiResponse
-            {
-                Success = false,
-                Message = "כתובת אימייל זו כבר רשומה במערכת"
-            });
+            return BadRequest(new ApiResponse { Success = false, Message = "כתובת אימייל זו כבר רשומה במערכת" });
         }
 
-        // 3. יצירת המשתמש והצפנת הסיסמה ב-PBKDF2
         var newUser = new User
         {
             Username = cleanUsername,
             Email = cleanEmail,
-            Password = PasswordHasher.Hash(request.Password)
+            Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+            Password = PasswordHasher.Hash(request.Password),
+            IsAdmin = false
         };
 
         _context.Users.Add(newUser);
         await _context.SaveChangesAsync();
 
-        _logger.LogInformation("User registered successfully: {Username} ({Email})", newUser.Username, newUser.Email);
+        await EnsureUserWalletInitializedAsync(newUser);
 
-        // יצירת טוקן התחברות
+        _logger.LogInformation("User registered successfully: {Username}", newUser.Username);
+
         string token = _tokenService.CreateToken(newUser);
-        bool isNewAdmin = newUser.Username == "נועם ששונקר" || 
-                         (!string.IsNullOrWhiteSpace(newUser.Email) && newUser.Email.Equals("noamsasonker2@gmail.com", StringComparison.OrdinalIgnoreCase));
 
         return Ok(new ApiResponse
         {
@@ -195,7 +223,8 @@ public class AuthController : ControllerBase
                 UserID = newUser.UserID,
                 Username = newUser.Username,
                 Email = newUser.Email,
-                IsAdmin = isNewAdmin
+                Phone = newUser.Phone,
+                IsAdmin = newUser.IsAdmin
             }
         });
     }
@@ -230,7 +259,7 @@ public class AuthController : ControllerBase
         });
     }
 
-    // 4. התנתקות מהמערכת (ביטול הטוקן מהזיכרון)
+    // 4. התנתקות מהמערכת
     [HttpPost("logout")]
     public IActionResult Logout()
     {
@@ -244,7 +273,7 @@ public class AuthController : ControllerBase
         });
     }
 
-    // 5. התחברות דרך גוגל
+    // 5. התחברות דרך Google עם אימות Audience ו-EmailVerified
     [HttpPost("google-login")]
     public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
     {
@@ -253,30 +282,32 @@ public class AuthController : ControllerBase
             return BadRequest(new ApiResponse { Success = false, Message = "טוקן אימות חסר" });
         }
 
+        string? googleClientId = _configuration["Authentication:Google:ClientId"];
+        if (string.IsNullOrWhiteSpace(googleClientId) || googleClientId.Contains("YOUR_GOOGLE_CLIENT_ID"))
+        {
+            return StatusCode(503, new ApiResponse { Success = false, Message = "התחברות עם Google אינה מוגדרת בשרת" });
+        }
+
         try
         {
-            // בדיקת הטוקן מול גוגל
-            var validationSettings = new GoogleJsonWebSignature.ValidationSettings();
-            string? googleClientId = _configuration["Authentication:Google:ClientId"];
-            if (!string.IsNullOrWhiteSpace(googleClientId) && !googleClientId.Contains("YOUR_GOOGLE_CLIENT_ID"))
+            var validationSettings = new GoogleJsonWebSignature.ValidationSettings
             {
-                validationSettings.Audience = new[] { googleClientId };
-            }
+                Audience = new[] { googleClientId }
+            };
 
             var payload = await GoogleJsonWebSignature.ValidateAsync(request.Credential, validationSettings);
 
-            if (payload == null || string.IsNullOrWhiteSpace(payload.Email))
+            if (payload == null || string.IsNullOrWhiteSpace(payload.Email) || !payload.EmailVerified)
             {
-                return BadRequest(new ApiResponse { Success = false, Message = "טוקן Google אינו תקין" });
+                return BadRequest(new ApiResponse { Success = false, Message = "טוקן Google אינו תקין או שהאימייל לא אומת" });
             }
 
-            // חיפוש משתמש קיים לפי אימייל
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == payload.Email);
+            string cleanEmail = payload.Email.Trim().ToLowerInvariant();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == cleanEmail);
 
-            // אם זה חיבור ראשון - יוצרים משתמש חדש
             if (user == null)
             {
-                string baseName = !string.IsNullOrWhiteSpace(payload.Name) ? payload.Name : payload.Email.Split('@')[0];
+                string baseName = !string.IsNullOrWhiteSpace(payload.Name) ? payload.Name.Trim() : cleanEmail.Split('@')[0];
                 string uniqueName = baseName;
                 int count = 1;
 
@@ -288,18 +319,17 @@ public class AuthController : ControllerBase
                 user = new User
                 {
                     Username = uniqueName,
-                    Email = payload.Email,
-                    Password = PasswordHasher.Hash(Guid.NewGuid().ToString("N"))
+                    Email = cleanEmail,
+                    Password = PasswordHasher.Hash(Guid.NewGuid().ToString("N")),
+                    IsAdmin = false
                 };
 
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
-                _logger.LogInformation("New user created via Google Sign-In: {Email}", payload.Email);
             }
 
+            await EnsureUserWalletInitializedAsync(user);
             string token = _tokenService.CreateToken(user);
-            bool isGoogleAdmin = user.Username == "נועם ששונקר" || 
-                                (!string.IsNullOrWhiteSpace(user.Email) && user.Email.Equals("noamsasonker2@gmail.com", StringComparison.OrdinalIgnoreCase));
 
             return Ok(new ApiResponse
             {
@@ -311,7 +341,8 @@ public class AuthController : ControllerBase
                     UserID = user.UserID,
                     Username = user.Username,
                     Email = user.Email,
-                    IsAdmin = isGoogleAdmin
+                    Phone = user.Phone,
+                    IsAdmin = user.IsAdmin
                 }
             });
         }
@@ -334,7 +365,7 @@ public class AuthController : ControllerBase
         return Ok(new { clientId });
     }
 
-    // 6. התחברות דרך פייסבוק
+    // 6. התחברות דרך Facebook עם אימות debug_token מול מזהה האפליקציה שלנו
     [HttpPost("facebook-login")]
     public async Task<IActionResult> FacebookLogin([FromBody] FacebookLoginRequest request)
     {
@@ -343,15 +374,52 @@ public class AuthController : ControllerBase
             return BadRequest(new ApiResponse { Success = false, Message = "Access Token של Facebook חסר" });
         }
 
+        string? fbAppId = _configuration["Authentication:Facebook:AppId"];
+        string? fbAppSecret = _configuration["Authentication:Facebook:AppSecret"];
+
+        if (string.IsNullOrWhiteSpace(fbAppId) || fbAppId.Contains("YOUR_FACEBOOK_APP_ID") ||
+            string.IsNullOrWhiteSpace(fbAppSecret) || fbAppSecret.Contains("YOUR_FACEBOOK_APP_SECRET"))
+        {
+            return StatusCode(503, new ApiResponse { Success = false, Message = "התחברות עם Facebook אינה מוגדרת בשרת" });
+        }
+
         try
         {
             using var httpClient = new HttpClient();
+
+            // שלב א: בדיקה שהטוקן הונפק עבור האפליקציה שלנו (מניעת התחזות עם טוקן של אפליקציה אחרת)
+            string appAccessToken = fbAppId + "|" + fbAppSecret;
+            string debugUrl = "https://graph.facebook.com/debug_token?input_token=" +
+                              Uri.EscapeDataString(request.AccessToken) +
+                              "&access_token=" + Uri.EscapeDataString(appAccessToken);
+
+            var debugRes = await httpClient.GetAsync(debugUrl);
+            if (!debugRes.IsSuccessStatusCode)
+            {
+                return Unauthorized(new ApiResponse { Success = false, Message = "אימות טוקן Facebook נכשל" });
+            }
+
+            string debugJson = await debugRes.Content.ReadAsStringAsync();
+            using var debugDoc = JsonDocument.Parse(debugJson);
+            if (!debugDoc.RootElement.TryGetProperty("data", out var dataEl))
+            {
+                return Unauthorized(new ApiResponse { Success = false, Message = "תשובה לא תקינה מ-Facebook" });
+            }
+
+            bool isValid = dataEl.TryGetProperty("is_valid", out var validProp) && validProp.GetBoolean();
+            string? tokenAppId = dataEl.TryGetProperty("app_id", out var appIdProp) ? appIdProp.GetString() : null;
+
+            if (!isValid || !string.Equals(tokenAppId, fbAppId, StringComparison.Ordinal))
+            {
+                return Unauthorized(new ApiResponse { Success = false, Message = "טוקן Facebook אינו שייך לאפליקציה זו" });
+            }
+
+            // שלב ב: שליפת פרטי המשתמש מ-Facebook
             string fbUrl = "https://graph.facebook.com/me?fields=id,name,email&access_token=" + Uri.EscapeDataString(request.AccessToken);
             var response = await httpClient.GetAsync(fbUrl);
-
             if (!response.IsSuccessStatusCode)
             {
-                return BadRequest(new ApiResponse { Success = false, Message = "אימות מול Facebook נכשל: טוקן לא תקין או פג תוקף" });
+                return BadRequest(new ApiResponse { Success = false, Message = "אימות מול Facebook נכשל" });
             }
 
             string json = await response.Content.ReadAsStringAsync();
@@ -366,12 +434,13 @@ public class AuthController : ControllerBase
             User? user = null;
             if (!string.IsNullOrWhiteSpace(fbUser.Email))
             {
-                user = await _context.Users.FirstOrDefaultAsync(u => u.Email == fbUser.Email);
+                string cleanEmail = fbUser.Email.Trim().ToLowerInvariant();
+                user = await _context.Users.FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == cleanEmail);
             }
 
             if (user == null)
             {
-                string baseName = !string.IsNullOrWhiteSpace(fbUser.Name) ? fbUser.Name : "FacebookUser_" + fbUser.Id;
+                string baseName = !string.IsNullOrWhiteSpace(fbUser.Name) ? fbUser.Name.Trim() : "FacebookUser_" + fbUser.Id;
                 string uniqueName = baseName;
                 int count = 1;
 
@@ -383,18 +452,17 @@ public class AuthController : ControllerBase
                 user = new User
                 {
                     Username = uniqueName,
-                    Email = fbUser.Email,
-                    Password = PasswordHasher.Hash(Guid.NewGuid().ToString("N"))
+                    Email = string.IsNullOrWhiteSpace(fbUser.Email) ? null : fbUser.Email.Trim().ToLowerInvariant(),
+                    Password = PasswordHasher.Hash(Guid.NewGuid().ToString("N")),
+                    IsAdmin = false
                 };
 
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
-                _logger.LogInformation("New user registered via Facebook: {Username}", user.Username);
             }
 
+            await EnsureUserWalletInitializedAsync(user);
             string token = _tokenService.CreateToken(user);
-            bool isFbAdmin = user.Username == "נועם ששונקר" || 
-                            (!string.IsNullOrWhiteSpace(user.Email) && user.Email.Equals("noamsasonker2@gmail.com", StringComparison.OrdinalIgnoreCase));
 
             return Ok(new ApiResponse
             {
@@ -406,7 +474,8 @@ public class AuthController : ControllerBase
                     UserID = user.UserID,
                     Username = user.Username,
                     Email = user.Email,
-                    IsAdmin = isFbAdmin
+                    Phone = user.Phone,
+                    IsAdmin = user.IsAdmin
                 }
             });
         }
@@ -424,8 +493,9 @@ public class AuthController : ControllerBase
         return Ok(new { appId });
     }
 
-    // 7. שלב 1 באיפוס סיסמה: שליחת קוד אימות למייל
+    // 7. שלב 1 באיפוס סיסמה: תשובה אחידה כדי לא לחשוף קיום חשבון במערכת
     [HttpPost("forgot-password")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.EmailOrUsername))
@@ -434,44 +504,34 @@ public class AuthController : ControllerBase
         }
 
         string cleanInput = request.EmailOrUsername.Trim();
-
-        // חיפוש המשתמש
         var user = await _context.Users.FirstOrDefaultAsync(u =>
             (u.Email != null && u.Email.ToLower() == cleanInput.ToLower()) ||
             u.Username == cleanInput);
 
-        if (user == null || string.IsNullOrWhiteSpace(user.Email))
+        if (user != null && !string.IsNullOrWhiteSpace(user.Email))
         {
-            return NotFound(new ApiResponse { Success = false, Message = "לא נמצא חשבון התואם לכתובת האימייל שהוזנה" });
-        }
-
-        // בדיקה שלא שולחים יותר מדי קודים ברציפות (המתנה של 60 שניות)
-        if (!_resetManager.CanRequestCode(user.Email, out string? cooldownMsg, out int waitSecs))
-        {
-            return StatusCode(429, new ApiResponse
+            if (!_resetManager.CanRequestCode(user.Email, out string? cooldownMsg, out int waitSecs))
             {
-                Success = false,
-                Message = cooldownMsg ?? ("נא להמתין " + waitSecs + " שניות לפני בקשת קוד נוסף")
-            });
+                return StatusCode(429, new ApiResponse
+                {
+                    Success = false,
+                    Message = cooldownMsg ?? ("נא להמתין " + waitSecs + " שניות לפני בקשת קוד נוסף")
+                });
+            }
+
+            string code = _resetManager.GenerateCode(user.Email);
+            await _emailService.SendPasswordResetEmailAsync(user.Email, user.Username, code);
         }
 
-        // יצירת קוד אימות חדש בן 6 ספרות
-        string code = _resetManager.GenerateCode(user.Email);
-
-        // שליחת הקוד במייל
-        await _emailService.SendPasswordResetEmailAsync(user.Email, user.Username, code);
-
-        _logger.LogInformation("Password reset code generated and sent for user {Username}", user.Username);
-
+        // תשובה אחידה ללא חשיפת אימייל או שם משתמש
         return Ok(new ApiResponse
         {
             Success = true,
-            Message = "קוד אימות בן 6 ספרות נשלח בהצלחה לכתובת " + user.Email,
-            User = new { user.Email, user.Username }
+            Message = "אם קיים חשבון מתאים במערכת, נשלח אליו קוד אימות בן 6 ספרות."
         });
     }
 
-    // 8. שלב 2 באיפוס סיסמה: בדיקת הקוד שהוקלד
+    // 8. שלב 2 באיפוס סיסמה: אימות קוד
     [HttpPost("verify-reset-code")]
     public async Task<IActionResult> VerifyResetCode([FromBody] VerifyResetCodeRequest request)
     {
@@ -487,18 +547,13 @@ public class AuthController : ControllerBase
 
         if (user == null || string.IsNullOrWhiteSpace(user.Email))
         {
-            return NotFound(new ApiResponse { Success = false, Message = "המשתמש לא נמצא" });
+            return BadRequest(new ApiResponse { Success = false, Message = "קוד האימות שגוי או שפג תוקפו" });
         }
 
-        // בדיקת הקוד מול הזיכרון
         var verifyResult = _resetManager.VerifyCode(user.Email, request.Code);
         if (!verifyResult.Success)
         {
-            return BadRequest(new ApiResponse
-            {
-                Success = false,
-                Message = verifyResult.Message
-            });
+            return BadRequest(new ApiResponse { Success = false, Message = verifyResult.Message });
         }
 
         return Ok(new ApiResponse
@@ -508,7 +563,7 @@ public class AuthController : ControllerBase
         });
     }
 
-    // 9. שלב 3 באיפוס סיסמה: שמירת הסיסמה החדשה
+    // 9. שלב 3 באיפוס סיסמה: שמירת הסיסמה החדשה וביטול כל הטוקנים הפעילים
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {
@@ -531,10 +586,9 @@ public class AuthController : ControllerBase
 
         if (user == null || string.IsNullOrWhiteSpace(user.Email))
         {
-            return NotFound(new ApiResponse { Success = false, Message = "המשתמש לא נמצא" });
+            return BadRequest(new ApiResponse { Success = false, Message = "קוד האימות אינו תקין או שפג תוקפו" });
         }
 
-        // שריפת הקוד כדי שלא ישתמשו בו שוב
         if (!_resetManager.ConsumeCode(user.Email, request.Code, out string? consumeError))
         {
             return BadRequest(new ApiResponse
@@ -544,9 +598,11 @@ public class AuthController : ControllerBase
             });
         }
 
-        // הצפנת הסיסמה החדשה ושמירה במסד
         user.Password = PasswordHasher.Hash(request.NewPassword);
         await _context.SaveChangesAsync();
+
+        // ביטול כל הסשנים הפעילים של המשתמש לאחר שינוי סיסמה
+        _tokenService.RevokeAllUserTokens(user.UserID);
 
         _logger.LogInformation("Password successfully reset for user {Username}", user.Username);
 
