@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinalProject", "FinalProject.csproj", "{C1691D74-D9EB-4B3F-BBA9-AC029E8CB90E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RivoTcpClient", "RivoTcpClient\RivoTcpClient.csproj", "{07A0C172-F03C-48D9-9D03-D221AF07527B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{C1691D74-D9EB-4B3F-BBA9-AC029E8CB90E}.Release|x64.Build.0 = Release|Any CPU
 		{C1691D74-D9EB-4B3F-BBA9-AC029E8CB90E}.Release|x86.ActiveCfg = Release|Any CPU
 		{C1691D74-D9EB-4B3F-BBA9-AC029E8CB90E}.Release|x86.Build.0 = Release|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Debug|x64.Build.0 = Debug|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Debug|x86.Build.0 = Debug|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Release|x64.ActiveCfg = Release|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Release|x64.Build.0 = Release|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Release|x86.ActiveCfg = Release|Any CPU
+		{07A0C172-F03C-48D9-9D03-D221AF07527B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
