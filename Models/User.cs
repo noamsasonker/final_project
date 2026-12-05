@@ -28,5 +28,13 @@ public class User
     // שדה חובה - חובה שתהיה סיסמה לחשבון
     [Required]
     // שומר את הסיסמה בצורה מוצפנת ולא כטקסט גלוי
+    [MaxLength(255)]
     public string Password { get; set; } = string.Empty;
+
+    // מספר טלפון של המשתמש (אופציונלי)
+    [MaxLength(30)]
+    public string? Phone { get; set; }
+
+    // קובע האם המשתמש הוא מנהל מערכת (Role) במקום בדיקה לפי שם קבוע
+    public bool IsAdmin { get; set; } = false;
 }
