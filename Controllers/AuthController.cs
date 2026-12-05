@@ -78,6 +78,32 @@ public class AuthController : ControllerBase
         _cache.Remove("login_fail_ip_" + ip);
     }
 
+    // פונקציית עזר ליצירת אובייקט משתמש בטוח להחזרה לדפדפן (בלי הסיסמה)
+    private static UserDto CreateUserDto(User user)
+    {
+        return new UserDto
+        {
+            UserID = user.UserID,
+            Username = user.Username,
+            Email = user.Email,
+            Phone = user.Phone,
+            IsAdmin = user.IsAdmin
+        };
+    }
+
+    // פונקציית עזר למציאת שם משתמש פנוי בהרשמה חברתית
+    private async Task<string> GenerateUniqueUsernameAsync(string baseName)
+    {
+        string uniqueName = baseName;
+        int count = 1;
+        while (await _context.Users.AnyAsync(u => u.Username == uniqueName))
+        {
+            uniqueName = baseName + "_" + count;
+            count++;
+        }
+        return uniqueName;
+    }
+
     private async Task EnsureUserWalletInitializedAsync(User user)
     {
         bool hasAccount = await _context.WalletAccounts.AnyAsync(a => a.UserID == user.UserID);
@@ -159,14 +185,7 @@ public class AuthController : ControllerBase
             Success = true,
             Message = "התחברת בהצלחה!",
             Token = token,
-            User = new UserDto
-            {
-                UserID = user.UserID,
-                Username = user.Username,
-                Email = user.Email,
-                Phone = user.Phone,
-                IsAdmin = user.IsAdmin
-            }
+            User = CreateUserDto(user)
         });
     }
 
@@ -218,14 +237,7 @@ public class AuthController : ControllerBase
             Success = true,
             Message = "החשבון נוצר בהצלחה! כעת תוכל להתחבר.",
             Token = token,
-            User = new UserDto
-            {
-                UserID = newUser.UserID,
-                Username = newUser.Username,
-                Email = newUser.Email,
-                Phone = newUser.Phone,
-                IsAdmin = newUser.IsAdmin
-            }
+            User = CreateUserDto(newUser)
         });
     }
 
@@ -308,13 +320,7 @@ public class AuthController : ControllerBase
             if (user == null)
             {
                 string baseName = !string.IsNullOrWhiteSpace(payload.Name) ? payload.Name.Trim() : cleanEmail.Split('@')[0];
-                string uniqueName = baseName;
-                int count = 1;
-
-                while (await _context.Users.AnyAsync(u => u.Username == uniqueName))
-                {
-                    uniqueName = baseName + "_" + (count++);
-                }
+                string uniqueName = await GenerateUniqueUsernameAsync(baseName);
 
                 user = new User
                 {
@@ -336,14 +342,7 @@ public class AuthController : ControllerBase
                 Success = true,
                 Message = "התחברת בהצלחה באמצעות Google!",
                 Token = token,
-                User = new UserDto
-                {
-                    UserID = user.UserID,
-                    Username = user.Username,
-                    Email = user.Email,
-                    Phone = user.Phone,
-                    IsAdmin = user.IsAdmin
-                }
+                User = CreateUserDto(user)
             });
         }
         catch (InvalidJwtException ex)
@@ -441,13 +440,7 @@ public class AuthController : ControllerBase
             if (user == null)
             {
                 string baseName = !string.IsNullOrWhiteSpace(fbUser.Name) ? fbUser.Name.Trim() : "FacebookUser_" + fbUser.Id;
-                string uniqueName = baseName;
-                int count = 1;
-
-                while (await _context.Users.AnyAsync(u => u.Username == uniqueName))
-                {
-                    uniqueName = baseName + "_" + (count++);
-                }
+                string uniqueName = await GenerateUniqueUsernameAsync(baseName);
 
                 user = new User
                 {
@@ -469,14 +462,7 @@ public class AuthController : ControllerBase
                 Success = true,
                 Message = "התחברת בהצלחה באמצעות Facebook!",
                 Token = token,
-                User = new UserDto
-                {
-                    UserID = user.UserID,
-                    Username = user.Username,
-                    Email = user.Email,
-                    Phone = user.Phone,
-                    IsAdmin = user.IsAdmin
-                }
+                User = CreateUserDto(user)
             });
         }
         catch (Exception ex)
