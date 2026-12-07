@@ -656,7 +656,7 @@
 |  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG with Timeout)             |
 |                                                                                   |
 |  [ Controllers & TCP Server ]                                                     |
-|  - AuthController: Login (Lockout), Signup, OAuth (Audience/debug_token), Reset   |
+|  - AuthController: Login (Lockout), Signup, /me, Logout, 3-Step Password Reset    |
 |  - WalletController: DB Transactions (Transfer, Deposit, Cards, Banks, Goals)     |
 |  - AdminController: Role-based (IsAdmin) User CRUD & Stats                        |
 |  - TcpWalletServer & TcpClientHandler: Thread-per-client, RSA+AES, Real-time NOTIFY|
@@ -665,7 +665,7 @@
 |  - PasswordHasher: PBKDF2 (600,000 iterations, 16-byte Salt, FixedTimeEquals)     |
 |  - TokenService: MemoryCache (2h Sliding / 12h Absolute, Single-Session Revoke)   |
 |  - PasswordResetManager: Thread-safe lock, 10m Expiry, 60s Cooldown, Daily Cap    |
-|  - EmailService: Brevo API / Resend API / SMTP Gmail (HtmlEncode)                 |
+|  - EmailService: SMTP Gmail / Development Simulator (HtmlEncode)                  |
 |                                                                                   |
 |  [ Data Access Layer (Entity Framework Core 9.0) ]                                |
 |  - AppDbContext (Users, WalletAccounts, WalletTransactions, Contacts, Cards, ...) |

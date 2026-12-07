@@ -252,12 +252,11 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Content-Security-Policy"] =
         "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' https://accounts.google.com https://connect.facebook.net; " +
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; " +
+        "script-src 'self' 'unsafe-inline'; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
         "img-src 'self' data: https:; " +
-        "connect-src 'self' wss: ws: https://accounts.google.com https://graph.facebook.com; " +
-        "frame-src https://accounts.google.com https://www.facebook.com;";
+        "connect-src 'self' wss: ws:;";
 
     string path = context.Request.Path.Value ?? "";
     bool isApi = path.StartsWith("/api", StringComparison.OrdinalIgnoreCase) ||
