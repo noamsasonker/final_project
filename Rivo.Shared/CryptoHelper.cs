@@ -1,14 +1,19 @@
 using System.Security.Cryptography;
 
-namespace FinalProject.Services;
+namespace Rivo.Shared;
 
-// מחלקת עזר להצפנת התעבורה בסוקט: החלפת מפתחות RSA והצפנת הודעות ב-AES-GCM
+// הצפנת AES-256-GCM וחישוב טביעת אצבע (SHA-256) לאימות מפתח השרת
 public static class CryptoHelper
 {
     private const int NonceSize = 12;
     private const int TagSize = 16;
 
-    // הצפנת נתונים עם מפתח AES-256 משותף
+    public static string GetPublicKeyFingerprint(byte[] spkiBytes)
+    {
+        byte[] hash = SHA256.HashData(spkiBytes);
+        return Convert.ToHexString(hash);
+    }
+
     public static byte[] EncryptAesGcm(byte[] plaintext, byte[] aesKey)
     {
         byte[] nonce = RandomNumberGenerator.GetBytes(NonceSize);
@@ -18,7 +23,6 @@ public static class CryptoHelper
         using var aes = new AesGcm(aesKey, TagSize);
         aes.Encrypt(nonce, plaintext, ciphertext, tag);
 
-        // מבנה החבילה המוצפנת: [12 בתים Nonce] + [16 בתים Tag] + [תוכן מוצפן]
         byte[] result = new byte[NonceSize + TagSize + ciphertext.Length];
         Buffer.BlockCopy(nonce, 0, result, 0, NonceSize);
         Buffer.BlockCopy(tag, 0, result, NonceSize, TagSize);
@@ -26,13 +30,10 @@ public static class CryptoHelper
         return result;
     }
 
-    // פענוח נתונים עם מפתח AES-256 משותף
     public static byte[] DecryptAesGcm(byte[] encryptedPacket, byte[] aesKey)
     {
         if (encryptedPacket.Length < NonceSize + TagSize)
-        {
             throw new CryptographicException("חבילה מוצפנת קצרה מדי");
-        }
 
         byte[] nonce = new byte[NonceSize];
         byte[] tag = new byte[TagSize];

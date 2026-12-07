@@ -74,7 +74,7 @@ public class AuthController : ControllerBase
     {
         if (await _context.WalletAccounts.AnyAsync(a => a.UserID == user.UserID)) return;
 
-        _context.WalletAccounts.Add(new WalletAccount { UserID = user.UserID, Balance = 0m });
+        _context.WalletAccounts.Add(new WalletAccount { UserID = user.UserID });
         _context.CreditCards.Add(new CreditCard
         {
             UserID = user.UserID,

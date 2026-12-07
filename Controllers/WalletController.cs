@@ -35,7 +35,7 @@ public class WalletController : ControllerBase
         var account = await _context.WalletAccounts.FirstOrDefaultAsync(a => a.UserID == userId);
         if (account == null)
         {
-            account = new WalletAccount { UserID = userId, Balance = 0m };
+            account = new WalletAccount { UserID = userId };
             _context.WalletAccounts.Add(account);
             await _context.SaveChangesAsync();
         }
@@ -88,10 +88,16 @@ public class WalletController : ControllerBase
             return BadRequest(new ApiResponse { Success = false, Message = "סכום ההעברה לא תקין" });
         }
 
+        // חיוב חייב להתבצע רק מתוך יתרת הארנק כדי שלא ייווצר כסף יש מאין
+        if (!string.Equals(request.Source, "wallet", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "העברה נתמכת רק מתוך יתרת הארנק הדיגיטלי" });
+        }
+
         await using var dbTx = await _context.Database.BeginTransactionAsync();
 
         var senderAccount = await GetOrCreateAccountAsync(session.UserID);
-        if (request.Source == "wallet" && !senderAccount.Withdraw(request.Amount))
+        if (!senderAccount.Withdraw(request.Amount))
         {
             return BadRequest(new ApiResponse { Success = false, Message = "יתרת הארנק אינה מספיקה להעברה זו" });
         }
@@ -163,17 +169,21 @@ public class WalletController : ControllerBase
                 IsUnread = true,
                 Type = "transfer"
             });
-
-            await _context.SaveChangesAsync();
-            await dbTx.CommitAsync();
-
-            // שליחת התראה בזמן אמת גם ללקוח TCP של הנמען אם הוא מחובר
-            _tcpServer.NotifyUser(recipientUser.UserID, "קיבלת ₪" + request.Amount.ToString("0.00") + " מ-" + session.Username + "!");
         }
-        else
+
+        try
         {
             await _context.SaveChangesAsync();
             await dbTx.CommitAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new ApiResponse { Success = false, Message = "בוצעה פעולה מקבילה על החשבון, נסה שנית" });
+        }
+
+        if (recipientUser != null && recipientUser.UserID != session.UserID)
+        {
+            _tcpServer.NotifyUser(recipientUser.UserID, "קיבלת ₪" + request.Amount.ToString("0.00") + " מ-" + session.Username + "!");
         }
 
         return Ok(new
@@ -390,9 +400,9 @@ public class WalletController : ControllerBase
             UserID = session.UserID,
             Title = request.Title.Trim(),
             TargetAmount = request.TargetAmount,
-            CurrentAmount = request.InitialAmount,
             Icon = "🎯"
         };
+        if (request.InitialAmount > 0) goal.AddFunds(request.InitialAmount);
 
         _context.SavingsGoals.Add(goal);
         await _context.SaveChangesAsync();

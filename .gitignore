@@ -23,6 +23,7 @@ secrets.json
 etemp.json
 temp.json
 env.json
+rsa_key.xml
 
 ## Sensitive user dumps
 *.csv

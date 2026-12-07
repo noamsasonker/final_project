@@ -2,174 +2,113 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Rivo.Shared;
 
 namespace RivoTcpClient;
-
-// מבנה בקשה ותשובה זהים לפרוטוקול השרת
-public class SocketRequest
-{
-    public string Type { get; set; } = string.Empty;
-    public string RequestId { get; set; } = string.Empty;
-    public string Payload { get; set; } = string.Empty;
-}
-
-public class SocketResponse
-{
-    public string Type { get; set; } = string.Empty;
-    public string RequestId { get; set; } = string.Empty;
-    public bool Success { get; set; }
-    public string Message { get; set; } = string.Empty;
-    public string Data { get; set; } = string.Empty;
-}
 
 class Program
 {
     private const string ServerHost = "127.0.0.1";
     private const int ServerPort = 5555;
-    private const int NonceSize = 12;
-    private const int TagSize = 16;
 
-    private static readonly object _printLock = new();
+    private static long _seq = 0;
+    private static readonly object _syncLock = new();
+    private static readonly Dictionary<string, SocketResponse> _responses = new();
+    private static readonly AutoResetEvent _responseSignal = new(false);
 
-    static void Main(string[] args)
+    static void Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
-
         Console.WriteLine("=== Rivo Encrypted TCP Client ===");
-        Console.WriteLine("מתחבר לשרת בכתובת " + ServerHost + ":" + ServerPort + "...");
 
         try
         {
             using TcpClient client = new TcpClient(ServerHost, ServerPort);
             using NetworkStream stream = client.GetStream();
 
-            // שלב 1: החלפת מפתחות RSA -> AES
             byte[]? aesKey = PerformKeyExchange(stream);
             if (aesKey == null)
             {
-                Console.WriteLine("שגיאה בהחלפת המפתחות מול השרת.");
+                Console.WriteLine("שגיאה בהחלפת המפתחות או אימות זהות השרת נכשל.");
                 return;
             }
+            Console.WriteLine("ערוץ מוצפן ומאומת (RSA-2048 + AES-256-GCM) הוקם בהצלחה!");
 
-            Console.WriteLine("הערוץ המוצפן (RSA + AES-256-GCM) הוקם בהצלחה!");
+            if (!PerformLogin(stream, aesKey)) return;
 
-            // שלב 2: התחברות המשתמש
-            if (!PerformLogin(stream, aesKey))
-            {
-                return;
-            }
-
-            // שלב 3: תהליכון רקע שמאזין להתראות בזמן אמת מהשרת (כגון העברה נכנסת)
             bool running = true;
-            AutoResetEvent responseEvent = new AutoResetEvent(false);
-            SocketResponse? lastResponse = null;
 
-            Thread listenerThread = new Thread(() =>
+            // תהליכון האזנה שמנתב תשובות לפי RequestId ומדפיס התראות NOTIFY בזמן אמת
+            new Thread(() =>
             {
                 try
                 {
                     while (running && client.Connected)
                     {
-                        byte[]? encryptedPacket = ReceivePacket(stream);
-                        if (encryptedPacket == null)
-                        {
-                            break;
-                        }
+                        byte[]? packet = SocketProtocol.ReceivePacket(stream);
+                        if (packet == null) break;
 
-                        byte[] plainBytes = DecryptAesGcm(encryptedPacket, aesKey);
-                        string json = Encoding.UTF8.GetString(plainBytes);
+                        string json = Encoding.UTF8.GetString(CryptoHelper.DecryptAesGcm(packet, aesKey));
                         var resp = JsonSerializer.Deserialize<SocketResponse>(json);
                         if (resp == null) continue;
 
                         if (resp.Type == "NOTIFY")
                         {
-                            lock (_printLock)
-                            {
-                                Console.WriteLine();
-                                Console.WriteLine("[התראה בזמן אמת] " + resp.Message);
-                                Console.Write("> ");
-                            }
+                            Console.WriteLine("\n[התראה בזמן אמת] " + resp.Message);
+                            Console.Write("> ");
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(resp.RequestId))
                         {
-                            lastResponse = resp;
-                            responseEvent.Set();
+                            lock (_syncLock) { _responses[resp.RequestId] = resp; }
+                            _responseSignal.Set();
                         }
                     }
                 }
-                catch
-                {
-                    // הסוקט נסגר
-                }
-            });
-            listenerThread.IsBackground = true;
-            listenerThread.Start();
+                catch { }
+            }) { IsBackground = true }.Start();
 
-            // שלב 4: תפריט פעולות למשתמש
+            // תהליכון Keepalive שולח PING כל 45 שניות כדי שהחיבור לא יתנתק מחוסר פעילות
+            new Thread(() =>
+            {
+                while (running && client.Connected)
+                {
+                    Thread.Sleep(45_000);
+                    if (!running || !client.Connected) break;
+                    try { SendRequest(stream, aesKey, "PING", ""); } catch { break; }
+                }
+            }) { IsBackground = true }.Start();
+
             while (running && client.Connected)
             {
-                Console.WriteLine();
-                Console.WriteLine("בחר פעולה:");
-                Console.WriteLine("1. בדיקת יתרה");
-                Console.WriteLine("2. העברת כסף למשתמש אחר");
-                Console.WriteLine("3. התנתקות ויציאה");
+                Console.WriteLine("\n1. בדיקת יתרה | 2. העברת כסף | 3. התנתקות");
                 Console.Write("> ");
-
                 string? choice = Console.ReadLine();
+
                 if (choice == "1")
                 {
-                    SendEncryptedRequest(stream, aesKey, new SocketRequest
-                    {
-                        Type = "BALANCE",
-                        RequestId = Guid.NewGuid().ToString("N")
-                    });
-                    if (responseEvent.WaitOne(5000) && lastResponse != null)
-                    {
-                        Console.WriteLine(lastResponse.Message);
-                    }
+                    var resp = SendAndWait(stream, aesKey, "BALANCE", "");
+                    Console.WriteLine(resp?.Message ?? "אין תגובה מהשרת");
                 }
                 else if (choice == "2")
                 {
-                    Console.Write("שם משתמש או אימייל של הנמען: ");
+                    Console.Write("שם משתמש/אימייל של הנמען: ");
                     string recipient = Console.ReadLine() ?? "";
-                    Console.Write("סכום להעברה (₪): ");
-                    string amountText = Console.ReadLine() ?? "0";
-                    Console.Write("הערה (אופציונלי): ");
-                    string note = Console.ReadLine() ?? "";
-
-                    if (!decimal.TryParse(amountText, out decimal amount) || amount <= 0)
+                    Console.Write("סכום (₪): ");
+                    if (!decimal.TryParse(Console.ReadLine(), out decimal amount) || amount <= 0)
                     {
                         Console.WriteLine("סכום לא תקין.");
                         continue;
                     }
-
-                    string payload = JsonSerializer.Serialize(new
-                    {
-                        Recipient = recipient,
-                        Amount = amount,
-                        Note = note
-                    });
-
-                    SendEncryptedRequest(stream, aesKey, new SocketRequest
-                    {
-                        Type = "TRANSFER",
-                        RequestId = Guid.NewGuid().ToString("N"),
-                        Payload = payload
-                    });
-
-                    if (responseEvent.WaitOne(5000) && lastResponse != null)
-                    {
-                        Console.WriteLine(lastResponse.Message);
-                    }
+                    Console.Write("הערה: ");
+                    string note = Console.ReadLine() ?? "";
+                    string payload = JsonSerializer.Serialize(new { Recipient = recipient, Amount = amount, Note = note });
+                    var resp = SendAndWait(stream, aesKey, "TRANSFER", payload);
+                    Console.WriteLine(resp?.Message ?? "אין תגובה מהשרת");
                 }
                 else if (choice == "3")
                 {
-                    SendEncryptedRequest(stream, aesKey, new SocketRequest
-                    {
-                        Type = "LOGOUT",
-                        RequestId = Guid.NewGuid().ToString("N")
-                    });
+                    SendRequest(stream, aesKey, "LOGOUT", "");
                     running = false;
                     break;
                 }
@@ -177,35 +116,42 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine("שגיאת תקשורת מול השרת: " + ex.Message);
+            Console.WriteLine("שגיאת תקשורת: " + ex.Message);
         }
     }
 
+    // החלפת מפתחות עם אימות טביעת אצבע SHA-256 (Pinning) נגד MITM
     private static byte[]? PerformKeyExchange(NetworkStream stream)
     {
-        byte[]? handshakeBytes = ReceivePacket(stream);
-        if (handshakeBytes == null) return null;
+        byte[]? handshake = SocketProtocol.ReceivePacket(stream);
+        if (handshake == null) return null;
 
-        string json = Encoding.UTF8.GetString(handshakeBytes);
-        var msg = JsonSerializer.Deserialize<SocketResponse>(json);
+        var msg = JsonSerializer.Deserialize<SocketResponse>(Encoding.UTF8.GetString(handshake));
         if (msg == null || msg.Type != "KEY_EXCHANGE") return null;
 
         byte[] serverPublicKey = Convert.FromBase64String(msg.Data);
+        string actualFingerprint = CryptoHelper.GetPublicKeyFingerprint(serverPublicKey);
+
+        // אימות מול טביעת האצבע השמורה (מונע התחזות של תוקף ב-MITM)
+        string? expectedFingerprint = Environment.GetEnvironmentVariable("RIVO_SERVER_FINGERPRINT");
+        if (!string.IsNullOrWhiteSpace(expectedFingerprint) &&
+            !string.Equals(actualFingerprint, expectedFingerprint.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("אזהרת אבטחה: טביעת האצבע של מפתח השרת אינה תואמת!");
+            return null;
+        }
+
         using RSA rsa = RSA.Create();
         rsa.ImportSubjectPublicKeyInfo(serverPublicKey, out _);
 
         byte[] aesKey = RandomNumberGenerator.GetBytes(32);
-        byte[] encryptedAesKey = rsa.Encrypt(aesKey, RSAEncryptionPadding.OaepSHA256);
-        SendPacket(stream, encryptedAesKey);
+        SocketProtocol.SendPacket(stream, rsa.Encrypt(aesKey, RSAEncryptionPadding.OaepSHA256));
 
-        byte[]? confirmPacket = ReceivePacket(stream);
-        if (confirmPacket == null) return null;
+        byte[]? confirm = SocketProtocol.ReceivePacket(stream);
+        if (confirm == null) return null;
 
-        byte[] confirmPlain = DecryptAesGcm(confirmPacket, aesKey);
-        var confirmMsg = JsonSerializer.Deserialize<SocketResponse>(Encoding.UTF8.GetString(confirmPlain));
-        if (confirmMsg == null || !confirmMsg.Success) return null;
-
-        return aesKey;
+        var confirmMsg = JsonSerializer.Deserialize<SocketResponse>(Encoding.UTF8.GetString(CryptoHelper.DecryptAesGcm(confirm, aesKey)));
+        return confirmMsg != null && confirmMsg.Success ? aesKey : null;
     }
 
     private static bool PerformLogin(NetworkStream stream, byte[] aesKey)
@@ -215,94 +161,43 @@ class Program
         Console.Write("סיסמה: ");
         string password = Console.ReadLine() ?? "";
 
-        string payload = JsonSerializer.Serialize(new { Username = username, Password = password });
-        SendEncryptedRequest(stream, aesKey, new SocketRequest
-        {
-            Type = "LOGIN",
-            RequestId = Guid.NewGuid().ToString("N"),
-            Payload = payload
-        });
-
-        byte[]? respPacket = ReceivePacket(stream);
+        string reqId = SendRequest(stream, aesKey, "LOGIN", JsonSerializer.Serialize(new { Username = username, Password = password }));
+        byte[]? respPacket = SocketProtocol.ReceivePacket(stream);
         if (respPacket == null) return false;
 
-        byte[] plain = DecryptAesGcm(respPacket, aesKey);
-        var resp = JsonSerializer.Deserialize<SocketResponse>(Encoding.UTF8.GetString(plain));
+        var resp = JsonSerializer.Deserialize<SocketResponse>(Encoding.UTF8.GetString(CryptoHelper.DecryptAesGcm(respPacket, aesKey)));
         if (resp == null || !resp.Success)
         {
-            Console.WriteLine("התחברות נכשלה: " + (resp?.Message ?? "שגיאה לא ידועה"));
+            Console.WriteLine("התחברות נכשלה: " + (resp?.Message ?? "שגיאה"));
             return false;
         }
 
-        Console.WriteLine(resp.Message + " | יתרה נוכחית: ₪" + resp.Data);
+        Console.WriteLine(resp.Message + " | יתרה: ₪" + resp.Data);
         return true;
     }
 
-    private static void SendEncryptedRequest(NetworkStream stream, byte[] aesKey, SocketRequest req)
+    private static string SendRequest(NetworkStream stream, byte[] aesKey, string type, string payload)
     {
-        byte[] plain = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(req));
-        byte[] encrypted = EncryptAesGcm(plain, aesKey);
-        SendPacket(stream, encrypted);
+        string reqId = Guid.NewGuid().ToString("N");
+        long seq = Interlocked.Increment(ref _seq);
+        var req = new SocketRequest { Type = type, RequestId = reqId, Seq = seq, Payload = payload };
+        byte[] encrypted = CryptoHelper.EncryptAesGcm(SocketProtocol.ToJsonBytes(req), aesKey);
+        lock (_syncLock) { SocketProtocol.SendPacket(stream, encrypted); }
+        return reqId;
     }
 
-    private static void SendPacket(NetworkStream stream, byte[] payload)
+    private static SocketResponse? SendAndWait(NetworkStream stream, byte[] aesKey, string type, string payload)
     {
-        byte[] lengthBytes = BitConverter.GetBytes(payload.Length);
-        if (BitConverter.IsLittleEndian) Array.Reverse(lengthBytes);
-        stream.Write(lengthBytes, 0, 4);
-        stream.Write(payload, 0, payload.Length);
-        stream.Flush();
-    }
-
-    private static byte[]? ReceivePacket(NetworkStream stream)
-    {
-        byte[]? lenBytes = ReadExactBytes(stream, 4);
-        if (lenBytes == null) return null;
-        if (BitConverter.IsLittleEndian) Array.Reverse(lenBytes);
-        int length = BitConverter.ToInt32(lenBytes, 0);
-        if (length <= 0 || length > 65536) return null;
-        return ReadExactBytes(stream, length);
-    }
-
-    private static byte[]? ReadExactBytes(NetworkStream stream, int count)
-    {
-        byte[] buffer = new byte[count];
-        int totalRead = 0;
-        while (totalRead < count)
+        string reqId = SendRequest(stream, aesKey, type, payload);
+        DateTime deadline = DateTime.UtcNow.AddSeconds(5);
+        while (DateTime.UtcNow < deadline)
         {
-            int bytesRead = stream.Read(buffer, totalRead, count - totalRead);
-            if (bytesRead == 0) return null;
-            totalRead += bytesRead;
+            lock (_syncLock)
+            {
+                if (_responses.Remove(reqId, out var found)) return found;
+            }
+            _responseSignal.WaitOne(200);
         }
-        return buffer;
-    }
-
-    private static byte[] EncryptAesGcm(byte[] plaintext, byte[] aesKey)
-    {
-        byte[] nonce = RandomNumberGenerator.GetBytes(NonceSize);
-        byte[] ciphertext = new byte[plaintext.Length];
-        byte[] tag = new byte[TagSize];
-        using var aes = new AesGcm(aesKey, TagSize);
-        aes.Encrypt(nonce, plaintext, ciphertext, tag);
-        byte[] result = new byte[NonceSize + TagSize + ciphertext.Length];
-        Buffer.BlockCopy(nonce, 0, result, 0, NonceSize);
-        Buffer.BlockCopy(tag, 0, result, NonceSize, TagSize);
-        Buffer.BlockCopy(ciphertext, 0, result, NonceSize + TagSize, ciphertext.Length);
-        return result;
-    }
-
-    private static byte[] DecryptAesGcm(byte[] encryptedPacket, byte[] aesKey)
-    {
-        byte[] nonce = new byte[NonceSize];
-        byte[] tag = new byte[TagSize];
-        int cipherLength = encryptedPacket.Length - NonceSize - TagSize;
-        byte[] ciphertext = new byte[cipherLength];
-        byte[] plaintext = new byte[cipherLength];
-        Buffer.BlockCopy(encryptedPacket, 0, nonce, 0, NonceSize);
-        Buffer.BlockCopy(encryptedPacket, NonceSize, tag, 0, TagSize);
-        Buffer.BlockCopy(encryptedPacket, NonceSize + TagSize, ciphertext, 0, cipherLength);
-        using var aes = new AesGcm(aesKey, TagSize);
-        aes.Decrypt(nonce, ciphertext, tag, plaintext);
-        return plaintext;
+        return null;
     }
 }

@@ -1,8 +1,5 @@
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Scalar.AspNetCore;
 using FinalProject.Data;
 using FinalProject.Models;
@@ -10,14 +7,12 @@ using FinalProject.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// טעינת קובצי סודות מקומיים (מוחרגים מ-Git)
 builder.Configuration.AddJsonFile("appsettings.secrets.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddJsonFile("etemp.json", optional: true, reloadOnChange: true);
 
-// הגבלת גודל גוף בקשה (הגנה מפני DoS)
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 1024 * 1024; // 1 MB
+    options.Limits.MaxRequestBodySize = 1024 * 1024;
 });
 
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
@@ -25,11 +20,12 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
+// הגבלת CORS לכתובת האתר בלבד
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy("SitePolicy", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins("https://localhost:5001")
               .AllowAnyMethod()
               .AllowAnyHeader();
     });
@@ -88,8 +84,11 @@ using (var scope = app.Services.CreateScope())
                     Id INT IDENTITY(1,1) PRIMARY KEY,
                     UserID INT NOT NULL UNIQUE,
                     CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-                    Balance DECIMAL(18,2) NOT NULL DEFAULT 0
+                    Balance DECIMAL(18,2) NOT NULL DEFAULT 0,
+                    RowVersion ROWVERSION
                 );
+                IF COL_LENGTH('WalletAccounts', 'RowVersion') IS NULL
+                    ALTER TABLE WalletAccounts ADD RowVersion ROWVERSION;
 
                 IF OBJECT_ID('WalletTransactions', 'U') IS NULL
                 CREATE TABLE WalletTransactions (
@@ -240,12 +239,12 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapGet("/swagger", () => Results.Redirect("/scalar/v1"));
 
-app.UseCors("AllowAll");
+app.UseCors("SitePolicy");
 app.UseRateLimiter();
 app.UseWebSockets();
 app.Map("/ws/status", ServerStatusSocket.CheckStatus);
 
-// כותרות אבטחה (כולל Content-Security-Policy) וסינון גישה לקבצים רגישים
+// כותרות אבטחה (CSP, X-Frame-Options, nosniff)
 app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -257,74 +256,12 @@ app.Use(async (context, next) =>
         "font-src 'self' https://fonts.gstatic.com; " +
         "img-src 'self' data: https:; " +
         "connect-src 'self' wss: ws:;";
-
-    string path = context.Request.Path.Value ?? "";
-    bool isApi = path.StartsWith("/api", StringComparison.OrdinalIgnoreCase) ||
-                 path.StartsWith("/ws", StringComparison.OrdinalIgnoreCase) ||
-                 path.StartsWith("/openapi", StringComparison.OrdinalIgnoreCase) ||
-                 path.StartsWith("/scalar", StringComparison.OrdinalIgnoreCase);
-
-    if (!isApi)
-    {
-        string extension = Path.GetExtension(path).ToLowerInvariant();
-        var blockedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ".json", ".cs", ".log", ".db", ".env", ".csv", ".csproj", ".sln", ".config", ".md", ".docx", ".ps1"
-        };
-
-        if (blockedExtensions.Contains(extension) ||
-            path.Contains("appsettings", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("secrets", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("etemp", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("notebook_builder", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("generate_master_notebook", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("RivoTcpClient", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains(".git", StringComparison.OrdinalIgnoreCase))
-        {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            await context.Response.WriteAsync("Forbidden: Access to this file is blocked.");
-            return;
-        }
-    }
-
     await next();
 });
 
-var staticFileTypes = new FileExtensionContentTypeProvider();
-staticFileTypes.Mappings.Clear();
-staticFileTypes.Mappings[".html"] = "text/html";
-staticFileTypes.Mappings[".htm"] = "text/html";
-staticFileTypes.Mappings[".css"] = "text/css";
-staticFileTypes.Mappings[".js"] = "application/javascript";
-staticFileTypes.Mappings[".mjs"] = "application/javascript";
-staticFileTypes.Mappings[".png"] = "image/png";
-staticFileTypes.Mappings[".jpg"] = "image/jpeg";
-staticFileTypes.Mappings[".jpeg"] = "image/jpeg";
-staticFileTypes.Mappings[".gif"] = "image/gif";
-staticFileTypes.Mappings[".svg"] = "image/svg+xml";
-staticFileTypes.Mappings[".ico"] = "image/x-icon";
-staticFileTypes.Mappings[".webp"] = "image/webp";
-
-var projectFileProvider = new PhysicalFileProvider(Directory.GetCurrentDirectory());
-
-var defaultFilesOptions = new DefaultFilesOptions
-{
-    FileProvider = projectFileProvider,
-    RequestPath = ""
-};
-defaultFilesOptions.DefaultFileNames.Clear();
-defaultFilesOptions.DefaultFileNames.Add("index.html");
-app.UseDefaultFiles(defaultFilesOptions);
-
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = projectFileProvider,
-    RequestPath = "",
-    ContentTypeProvider = staticFileTypes,
-    ServeUnknownFileTypes = false
-});
-
-app.MapGet("/", () => Results.Redirect("/index.html"));
+// הגשת קבצים סטטיים מתוך תיקיית wwwroot בלבד
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseAuthorization();
 app.MapControllers();

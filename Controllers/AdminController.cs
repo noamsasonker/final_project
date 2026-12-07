@@ -124,8 +124,7 @@ public class AdminController : ControllerBase
 
         _context.WalletAccounts.Add(new WalletAccount
         {
-            UserID = newUser.UserID,
-            Balance = 0m
+            UserID = newUser.UserID
         });
         await _context.SaveChangesAsync();
 

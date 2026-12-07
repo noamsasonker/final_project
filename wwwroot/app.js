@@ -320,6 +320,10 @@ const UI = {
         const { totalIn, totalOut } = this.calcTotals();
         this.setText('widgetTotalIn', `+₪${this.formatCurrency(totalIn)}`);
         this.setText('widgetTotalOut', `-₪${this.formatCurrency(totalOut)}`);
+        const pct = totalIn > 0 ? Math.min(100, Math.round((totalOut / totalIn) * 100)) : 0;
+        this.setText('widgetBudgetPercent', `${pct}%`);
+        const fill = document.querySelector('.widget-analytics .progress-fill');
+        if (fill) fill.style.width = `${pct}%`;
     },
 
     renderHomeGoalsWidget() {
@@ -389,10 +393,16 @@ const UI = {
                 cardsGrid.innerHTML = `<div class="empty-state" style="padding:30px;text-align:center;background:white;border-radius:16px;"><button type="button" class="btn btn-primary" id="btnEmptyAddCard">➕ הוסף כרטיס אשראי</button></div>`;
                 document.getElementById('btnEmptyAddCard')?.addEventListener('click', () => UI.openModal('addCardModal'));
             } else {
+                const allowedGradients = [
+                    'linear-gradient(135deg, #0d9488 0%, #1e3a8a 100%)',
+                    'linear-gradient(135deg, #0d9488 0%, #0284c7 100%)',
+                    'linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%)',
+                    'linear-gradient(135deg, #0f172a 0%, #334155 100%)'
+                ];
                 store.data.cards.forEach(card => {
                     const item = document.createElement('div');
                     item.className = 'credit-card-canvas';
-                    item.style.background = card.bgGradient;
+                    item.style.background = allowedGradients.includes(card.bgGradient) ? card.bgGradient : allowedGradients[0];
                     item.innerHTML = `
                         <div class="card-top"><div class="card-brand-logo"><span>${this.escapeHtml(card.brand)}</span></div></div>
                         <div class="card-number">•••• •••• •••• ${this.escapeHtml(card.digits)}</div>
@@ -476,6 +486,12 @@ const UI = {
             row.innerHTML = `<div class="cat-info-row"><span>${this.escapeHtml(name)}</span><span>₪${this.formatCurrency(item.sum)} (${pct}%)</span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${item.color};"></div></div>`;
             container.appendChild(row);
         });
+
+        const trendCanvas = document.getElementById('anaTrendCanvas');
+        if (trendCanvas) {
+            const pct = totalIn > 0 ? Math.min(100, Math.round((totalOut / totalIn) * 100)) : 0;
+            trendCanvas.innerHTML = `<div class="trend-col"><div class="trend-bar" style="height:${pct}%;"></div><span class="trend-month-label">החודש</span></div>`;
+        }
     },
 
     renderGoals() {
@@ -536,6 +552,12 @@ const UI = {
         document.querySelectorAll('.btn-back').forEach(btn => {
             btn.onclick = () => window.location.hash = btn.dataset.back || 'home';
         });
+
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+            document.getElementById('desktopSidebar')?.classList.toggle('open');
+        });
+        document.getElementById('btnCardSettings')?.addEventListener('click', () => window.location.hash = 'payments');
+        document.getElementById('btnOpenEditProfileModal')?.addEventListener('click', () => UI.showToast('עדכון פרטים אישיים זמין דרך מנהל המערכת', 'info'));
 
         document.getElementById('globalSearchInput')?.addEventListener('input', e => {
             this.activitySearch = e.target.value.trim();
@@ -606,26 +628,33 @@ const UI = {
             UI.showTransferStep(3);
         });
         document.getElementById('btnBackToStep2')?.addEventListener('click', () => UI.showTransferStep(2));
-        document.getElementById('btnExecuteTransfer')?.addEventListener('click', async () => {
-            const amt = parseFloat(document.getElementById('transferAmountInput')?.value);
-            const note = document.getElementById('transferNoteInput')?.value.trim();
-            const source = document.getElementById('transferFundingSource')?.value;
-            const res = await store.postAndReload('/wallet/transfer', {
-                recipientName: UI.selectedTransferRecipient.name,
-                recipientEmail: UI.selectedTransferRecipient.email || null,
-                recipientPhone: UI.selectedTransferRecipient.phone || null,
-                amount: amt, note: note || '', source: source || 'wallet'
-            });
-            if (!res.success) return UI.showToast(res.message, 'error');
-            const tx = store.mapTx(res.data.transaction);
-            this.setText('successAmountPill', `₪${UI.formatCurrency(amt)}`);
-            this.setText('successRecipientName', UI.selectedTransferRecipient.name);
-            this.setText('successReferenceId', tx.ref);
-            this.setText('successTimestamp', `${tx.date} ${tx.time}`);
-            this.setText('successSource', tx.source);
-            UI.showTransferStep(4);
-            UI.renderAll();
-            UI.showToast('ההעברה הושלמה בהצלחה!', 'success');
+        document.getElementById('btnExecuteTransfer')?.addEventListener('click', async e => {
+            const btn = e.currentTarget;
+            if (btn.disabled) return;
+            btn.disabled = true;
+            try {
+                const amt = parseFloat(document.getElementById('transferAmountInput')?.value);
+                const note = document.getElementById('transferNoteInput')?.value.trim();
+                const source = document.getElementById('transferFundingSource')?.value;
+                const res = await store.postAndReload('/wallet/transfer', {
+                    recipientName: UI.selectedTransferRecipient.name,
+                    recipientEmail: UI.selectedTransferRecipient.email || null,
+                    recipientPhone: UI.selectedTransferRecipient.phone || null,
+                    amount: amt, note: note || '', source: source || 'wallet'
+                });
+                if (!res.success) return UI.showToast(res.message, 'error');
+                const tx = store.mapTx(res.data.transaction);
+                this.setText('successAmountPill', `₪${UI.formatCurrency(amt)}`);
+                this.setText('successRecipientName', UI.selectedTransferRecipient.name);
+                this.setText('successReferenceId', tx.ref);
+                this.setText('successTimestamp', `${tx.date} ${tx.time}`);
+                this.setText('successSource', tx.source);
+                UI.showTransferStep(4);
+                UI.renderAll();
+                UI.showToast('ההעברה הושלמה בהצלחה!', 'success');
+            } finally {
+                btn.disabled = false;
+            }
         });
         document.getElementById('btnTransferBackHome')?.addEventListener('click', () => { UI.resetTransferFlow(); window.location.hash = 'home'; });
         document.getElementById('btnShareReceipt')?.addEventListener('click', () => {
@@ -765,16 +794,25 @@ const UI = {
                 UI.showToast(res.data.card.isFrozen ? 'הכרטיס הוקפא ❄️' : 'הקפאת הכרטיס בוטלה ✅', 'info');
             }
         });
-        document.getElementById('btnCardDetailsModal')?.addEventListener('click', () => UI.openModal('cardDetailsModal'));
+        document.getElementById('btnCardDetailsModal')?.addEventListener('click', () => {
+            const card = store.data.cards[0];
+            if (card) {
+                this.setText('cardDetailsNumber', `•••• •••• •••• ${card.digits}`);
+                this.setText('cardDetailsExp', card.exp);
+                this.setText('cardDetailsHolderName', card.holder);
+            }
+            UI.openModal('cardDetailsModal');
+        });
         document.getElementById('btnOpenAddCardModal')?.addEventListener('click', () => UI.openModal('addCardModal'));
         document.getElementById('addCardForm')?.addEventListener('submit', async e => {
             e.preventDefault();
-            await store.postAndReload('/wallet/cards', {
+            const res = await store.postAndReload('/wallet/cards', {
                 holderName: document.getElementById('addCardHolder').value,
                 lastDigits: document.getElementById('addCardDigits').value,
                 expiry: document.getElementById('addCardExp').value,
                 brand: document.getElementById('addCardBrand').value
             });
+            if (!res.success) return UI.showToast(res.message, 'error');
             document.getElementById('addCardModal')?.close();
             e.target.reset();
             UI.renderPayments();
@@ -783,12 +821,13 @@ const UI = {
         document.getElementById('btnOpenAddBankModal')?.addEventListener('click', () => UI.openModal('addBankModal'));
         document.getElementById('addBankForm')?.addEventListener('submit', async e => {
             e.preventDefault();
-            await store.postAndReload('/wallet/banks', {
+            const res = await store.postAndReload('/wallet/banks', {
                 bankName: document.getElementById('addBankName').value,
                 branch: document.getElementById('addBankBranch').value,
                 accountNumber: document.getElementById('addBankAccount').value,
                 holderName: document.getElementById('addBankHolder').value
             });
+            if (!res.success) return UI.showToast(res.message, 'error');
             document.getElementById('addBankModal')?.close();
             e.target.reset();
             UI.renderPayments();

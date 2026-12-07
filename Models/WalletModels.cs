@@ -23,7 +23,11 @@ public abstract class WalletEntity
 public class WalletAccount : WalletEntity
 {
     [Column(TypeName = "decimal(18,2)")]
-    public decimal Balance { get; set; } = 0m;
+    public decimal Balance { get; private set; } = 0m;
+
+    // מונע עדכון יתרה מקבילי שגוי (Optimistic Concurrency)
+    [Timestamp]
+    public byte[]? RowVersion { get; set; }
 
     public bool Deposit(decimal amount)
     {
@@ -103,7 +107,7 @@ public class BankAccount : WalletEntity
 public class SavingsGoal : WalletEntity
 {
     [Required, MaxLength(100)] public string Title { get; set; } = string.Empty;
-    [Column(TypeName = "decimal(18,2)")] public decimal CurrentAmount { get; set; } = 0m;
+    [Column(TypeName = "decimal(18,2)")] public decimal CurrentAmount { get; private set; } = 0m;
     [Column(TypeName = "decimal(18,2)")] public decimal TargetAmount { get; set; } = 100m;
     [MaxLength(10)] public string Icon { get; set; } = "🎯";
 
