@@ -4,315 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rivo - התחברות</title>
-    <script>if (window.location.protocol === 'file:') window.location.href = 'https://localhost:5001/login.html';</script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --brand-primary: #2563eb;
-            --brand-primary-dark: #1d4ed8;
-            --brand-navy: #001233;
-            --brand-navy-light: #1e3a8a;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border-light: #cbd5e1;
-            --border-focus: #3b82f6;
-            --radius-md: 10px;
-            --radius-lg: 14px;
-            --shadow-subtle: 0 4px 16px rgba(15, 23, 42, 0.08);
-            --shadow-hover: 0 8px 24px rgba(37, 99, 235, 0.3);
-        }
+:root { --brand-primary: #2563eb; --brand-primary-dark: #1d4ed8; --brand-navy: #001233; --brand-navy-light: #1e3a8a; --text-dark: #0f172a; --text-muted: #64748b; --border-light: #cbd5e1; --border-focus: #3b82f6; --radius-md: 10px; --radius-lg: 14px; --shadow-subtle: 0 4px 16px rgba(15, 23, 42, 0.08); --shadow-hover: 0 8px 24px rgba(37, 99, 235, 0.3); }
+* { box-sizing: border-box; font-family: 'Assistant', sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: #001233; color: var(--text-dark); }
+.page { display: flex; min-height: 100vh; direction: ltr; background: #001233; }
+.image, .form { width: 50%; min-height: 100vh; }
+.image { background: #030816; display: flex; align-items: stretch; justify-content: stretch; padding: 0; margin: 0; position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; }
+.hero-image { width: 100%; height: 100%; min-height: 100vh; object-fit: cover; object-position: center; display: block; border-radius: 0; box-shadow: none; border: none; margin: 0; padding: 0; }
+.form { position: relative; display: grid; place-items: center; padding: 40px; direction: rtl; background: #ffffff; }
+.accessibility { position: absolute; top: 40px; right: 40px; width: 44px; height: 44px; padding: 0; color: white; background: var(--brand-primary); border-radius: 50%; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); transition: all 0.2s ease; border: none; cursor: pointer; z-index: 10; }
+.accessibility:focus, .accessibility:hover { background: var(--brand-primary-dark); transform: scale(1.05); }
+.accessibility svg { width: 24px; height: 24px; fill: white; }
+.accessibility-menu { position: absolute; top: 95px; right: 40px; z-index: 20; display: none; width: 210px; padding: 16px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+.accessibility-menu.open { display: block; animation: fadeInMenu 0.2s ease; }
 
-        * { box-sizing: border-box; font-family: 'Assistant', sans-serif; -webkit-font-smoothing: antialiased; }
-        body { margin: 0; background: #001233; color: var(--text-dark); }
-        .page { display: flex; min-height: 100vh; direction: ltr; background: #001233; }
-        .image, .form { width: 50%; min-height: 100vh; }
-        .image {
-            background: #030816;
-            display: flex;
-            align-items: stretch;
-            justify-content: stretch;
-            padding: 0;
-            margin: 0;
-            position: relative;
-            overflow: hidden;
-            box-sizing: border-box;
-            flex-shrink: 0;
-        }
-        .hero-image {
-            width: 100%;
-            height: 100%;
-            min-height: 100vh;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-            border-radius: 0;
-            box-shadow: none;
-            border: none;
-            margin: 0;
-            padding: 0;
-        }
-        .form { 
-            position: relative; 
-            display: grid; 
-            place-items: center; 
-            padding: 40px; 
-            direction: rtl; 
-            background: #ffffff;
-        }
-        .accessibility {
-            position: absolute;
-            top: 40px;
-            right: 40px;
-            width: 44px;
-            height: 44px;
-            padding: 0;
-            color: white;
-            background: var(--brand-primary);
-            border-radius: 50%;
-            font-size: 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
-            transition: all 0.2s ease;
-            border: none;
-            cursor: pointer;
-            z-index: 10;
-        }
-        .accessibility:focus, .accessibility:hover { 
-            background: var(--brand-primary-dark); 
-            transform: scale(1.05); 
-        }
-        .accessibility svg { width: 24px; height: 24px; fill: white; }
-        .accessibility-menu {
-            position: absolute;
-            top: 95px;
-            right: 40px;
-            z-index: 20;
-            display: none;
-            width: 210px;
-            padding: 16px;
-            background: white;
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
-        }
-        .accessibility-menu.open { display: block; animation: fadeInMenu 0.2s ease; }
-        @keyframes fadeInMenu { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-        .accessibility-menu h2 { margin: 0 0 10px; color: var(--text-dark); font-size: 1rem; font-weight: 700; }
-        .accessibility-menu button { 
-            margin-top: 6px; 
-            padding: 9px; 
-            color: var(--brand-primary-dark); 
-            background: #eff6ff; 
-            font-size: 0.9rem; 
-            font-weight: 600;
-            border: 1px solid #bfdbfe;
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            width: 100%;
-            text-align: center;
-            transition: all 0.15s;
-        }
-        .accessibility-menu button:hover { background: #dbeafe; }
-        .card { width: min(100%, 460px); }
-        h1, p { text-align: center; }
-        .brand { 
-            margin: 0 0 8px; 
-            font-size: 2.8rem; 
-            font-weight: 900; 
-            text-align: center; 
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        h1 { margin: 0 0 8px; color: var(--text-dark); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.3px; }
-        .subtitle { margin: 0 0 32px; color: var(--text-muted); font-size: 0.98rem; line-height: 1.5; }
-        label { display: block; margin: 0 0 7px; color: #1e293b; font-weight: 700; font-size: 0.92rem; }
-        .group { margin-bottom: 20px; }
-        input { 
-            width: 100%; 
-            padding: 13px 16px; 
-            border: 1.5px solid var(--border-light); 
-            border-radius: var(--radius-md); 
-            font-size: 0.96rem; 
-            transition: all 0.2s ease;
-            background: #ffffff;
-        }
-        input:focus { 
-            outline: none; 
-            border-color: var(--border-focus); 
-            box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15); 
-        }
-        input.invalid { border-color: #dc2626; background: #fff7f7; }
-        .remember { display: flex; align-items: center; gap: 8px; margin: -2px 0 16px; color: #475569; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
-        .remember input { width: 18px; height: 18px; accent-color: var(--brand-primary); cursor: pointer; }
-        .error { display: none; color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-top: 5px; }
-        .error.show { display: block; }
-        button { 
-            width: 100%; 
-            padding: 13px 16px; 
-            border: 0; 
-            border-radius: var(--radius-md); 
-            font-size: 1rem; 
-            font-weight: 700; 
-            cursor: pointer; 
-            transition: all 0.2s ease;
-        }
-        .primary { 
-            color: white; 
-            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%); 
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
-        }
-        .primary:hover { 
-            filter: brightness(1.06); 
-            box-shadow: var(--shadow-hover);
-            transform: translateY(-1px);
-        }
+        @keyframes fadeInMenu {from { opacity: 0; transform: translateY(-8px); }
+to { opacity: 1; transform: translateY(0); }
+ }.accessibility-menu h2 { margin: 0 0 10px; color: var(--text-dark); font-size: 1rem; font-weight: 700; }
+.accessibility-menu button { margin-top: 6px; padding: 9px; color: var(--brand-primary-dark); background: #eff6ff; font-size: 0.9rem; font-weight: 600; border: 1px solid #bfdbfe; border-radius: var(--radius-md); cursor: pointer; width: 100%; text-align: center; transition: all 0.15s; }
+.accessibility-menu button:hover { background: #dbeafe; }
+.card { width: min(100%, 460px); }
+h1, p { text-align: center; }
+.brand { margin: 0 0 8px; font-size: 2.8rem; font-weight: 900; text-align: center; letter-spacing: -0.5px; background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+h1 { margin: 0 0 8px; color: var(--text-dark); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.3px; }
+.subtitle { margin: 0 0 32px; color: var(--text-muted); font-size: 0.98rem; line-height: 1.5; }
+label { display: block; margin: 0 0 7px; color: #1e293b; font-weight: 700; font-size: 0.92rem; }
+.group { margin-bottom: 20px; }
+input { width: 100%; padding: 13px 16px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); font-size: 0.96rem; transition: all 0.2s ease; background: #ffffff; }
+input:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15); }
+input.invalid { border-color: #dc2626; background: #fff7f7; }
+.remember { display: flex; align-items: center; gap: 8px; margin: -2px 0 16px; color: #475569; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.remember input { width: 18px; height: 18px; accent-color: var(--brand-primary); cursor: pointer; }
+.error { display: none; color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-top: 5px; }
+.error.show { display: block; }
+button { width: 100%; padding: 13px 16px; border: 0; border-radius: var(--radius-md); font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+.primary { color: white; background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); }
+.primary:hover { filter: brightness(1.06); box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+.auth-buttons-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 14px; }
+.btn-auth { width: 100%; height: 50px; min-height: 50px; padding: 0 16px; border-radius: var(--radius-md); font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; transition: all 0.2s ease; box-sizing: border-box; border: none; margin: 0; text-decoration: none; line-height: 1; }
+.btn-primary-auth { color: #ffffff; background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); }
+.btn-primary-auth:hover { filter: brightness(1.06); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38); transform: translateY(-1px); }
+.google-wrapper { position: relative; width: 100%; height: 50px; box-sizing: border-box; }
+.btn-google-auth { background: #ffffff; color: #1e293b; border: 1.5px solid var(--border-light); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); }
+.btn-google-auth:hover { background: #f8fafc; border-color: #94a3b8; }
+.btn-facebook-auth { background: #1877f2; color: #ffffff; box-shadow: 0 4px 12px rgba(24, 119, 242, 0.25); }
+.btn-facebook-auth:hover { background: #145dbf; transform: translateY(-1px); }
+.social-svg { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; }
+#googleBtnContainer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.0001; overflow: hidden; z-index: 5; pointer-events: auto; display: flex; align-items: center; justify-content: center; }
+#googleBtnContainer iframe { width: 100% !important; height: 100% !important; min-height: 50px; transform: scale(1.6); transform-origin: center center; }
+.links { margin-top: 24px; text-align: center; }
+.links a, .back { color: var(--brand-primary); font-weight: 700; cursor: pointer; text-decoration: none; }
+.links a:hover, .back:hover { text-decoration: underline; color: var(--brand-primary-dark); }
+.links > a { display: block; margin-bottom: 14px; font-size: 0.94rem; }
+.links p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+.privacy { margin-top: 16px; font-size: 0.85rem; }
+.privacy-link { color: var(--text-muted); text-decoration: underline; }
+.view[hidden] { display: none; }
+dialog { width: min(90%, 480px); border: 0; border-radius: var(--radius-lg); padding: 26px; color: var(--text-dark); box-shadow: 0 16px 48px rgba(0,0,0,0.2); }
+dialog::backdrop { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+dialog h2 { margin-top: 0; font-weight: 800; color: var(--text-dark); }
+dialog p { line-height: 1.7; text-align: right; color: #475569; }
+.close-dialog { margin-top: 14px; color: white; background: var(--brand-primary); }
+.close-dialog:hover { background: var(--brand-primary-dark); }
+.password { position: relative; }
+.password input { padding-left: 60px; }
+.toggle { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: auto; padding: 6px 10px; color: var(--brand-primary); background: none; font-size: 0.88rem; font-weight: 700; }
+.back { display: block; width: auto; margin: 20px auto 0; background: none; font-size: 0.95rem; }
+.success { display: none; color: #10b981; font-weight: 700; font-size: 0.95rem; }
+.success.show { display: block; }
+.reset-note { margin: 18px 0 0; color: var(--text-muted); line-height: 1.6; font-size: 0.88rem; }
+.reset-step[hidden] { display: none; }
+.code-sent { margin: 12px 0; color: #10b981; text-align: center; font-weight: 600; }
 
-        /* Unified Auth Buttons Stack - Equal dimensions and spacing */
-        .auth-buttons-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            width: 100%;
-            margin-top: 14px;
+        @media (max-width: 850px) {.page { flex-direction: column; }
+.image, .form { width: 100%; min-height: auto; }
+.image { min-height: auto; height: 260px; padding: 0; }
+.hero-image { width: 100%; height: 100%; min-height: auto; max-height: none; object-fit: cover; }
+.form { padding: 32px 20px; }
+.accessibility { top: 16px; right: 16px; }
+.accessibility-menu { top: 68px; right: 16px; }
+
         }
-        .btn-auth {
-            width: 100%;
-            height: 50px;
-            min-height: 50px;
-            padding: 0 16px;
-            border-radius: var(--radius-md);
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            transition: all 0.2s ease;
-            box-sizing: border-box;
-            border: none;
-            margin: 0;
-            text-decoration: none;
-            line-height: 1;
-        }
-        .btn-primary-auth {
-            color: #ffffff;
-            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
-        }
-        .btn-primary-auth:hover {
-            filter: brightness(1.06);
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
-            transform: translateY(-1px);
-        }
-        .google-wrapper {
-            position: relative;
-            width: 100%;
-            height: 50px;
-            box-sizing: border-box;
-        }
-        .btn-google-auth {
-            background: #ffffff;
-            color: #1e293b;
-            border: 1.5px solid var(--border-light);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        }
-        .btn-google-auth:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
-        }
-        .btn-facebook-auth {
-            background: #1877f2;
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(24, 119, 242, 0.25);
-        }
-        .btn-facebook-auth:hover {
-            background: #145dbf;
-            transform: translateY(-1px);
-        }
-        .social-svg {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-            display: inline-block;
-        }
-        #googleBtnContainer {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0.0001;
-            overflow: hidden;
-            z-index: 5;
-            pointer-events: auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #googleBtnContainer iframe {
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 50px;
-            transform: scale(1.6);
-            transform-origin: center center;
-        }
-        .links { margin-top: 24px; text-align: center; }
-        .links a, .back { color: var(--brand-primary); font-weight: 700; cursor: pointer; text-decoration: none; }
-        .links a:hover, .back:hover { text-decoration: underline; color: var(--brand-primary-dark); }
-        .links > a { display: block; margin-bottom: 14px; font-size: 0.94rem; }
-        .links p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
-        .privacy { margin-top: 16px; font-size: 0.85rem; }
-        .privacy-link { color: var(--text-muted); text-decoration: underline; }
-        .view[hidden] { display: none; }
-        dialog { 
-            width: min(90%, 480px); 
-            border: 0; 
-            border-radius: var(--radius-lg); 
-            padding: 26px; 
-            color: var(--text-dark); 
-            box-shadow: 0 16px 48px rgba(0,0,0,0.2); 
-        }
-        dialog::backdrop { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
-        dialog h2 { margin-top: 0; font-weight: 800; color: var(--text-dark); }
-        dialog p { line-height: 1.7; text-align: right; color: #475569; }
-        .close-dialog { margin-top: 14px; color: white; background: var(--brand-primary); }
-        .close-dialog:hover { background: var(--brand-primary-dark); }
-        .password { position: relative; }
-        .password input { padding-left: 60px; }
-        .toggle { 
-            position: absolute; 
-            left: 8px; 
-            top: 50%; 
-            transform: translateY(-50%); 
-            width: auto; 
-            padding: 6px 10px; 
-            color: var(--brand-primary); 
-            background: none; 
-            font-size: 0.88rem; 
-            font-weight: 700;
-        }
-        .back { display: block; width: auto; margin: 20px auto 0; background: none; font-size: 0.95rem; }
-        .success { display: none; color: #10b981; font-weight: 700; font-size: 0.95rem; }
-        .success.show { display: block; }
-        .reset-note { margin: 18px 0 0; color: var(--text-muted); line-height: 1.6; font-size: 0.88rem; }
-        .reset-step[hidden] { display: none; }
-        .code-sent { margin: 12px 0; color: #10b981; text-align: center; font-weight: 600; }
-        @media (max-width: 850px) {
-            .page { flex-direction: column; }
-            .image, .form { width: 100%; min-height: auto; }
-            .image { min-height: auto; height: 260px; padding: 0; }
-            .hero-image { width: 100%; height: 100%; min-height: auto; max-height: none; object-fit: cover; }
-            .form { padding: 32px 20px; }
-            .accessibility { top: 16px; right: 16px; }
-            .accessibility-menu { top: 68px; right: 16px; }
-        }
-    </style>
+</style>
 </head>
 <body>
     <div class="page">
@@ -338,7 +116,7 @@
                     <p class="subtitle">התחברו לחשבון שלכם כדי לנהל את הארנק הדיגיטלי שלכם.</p>
                     <form id="loginForm" novalidate>
                         <div class="group"><label>מספר טלפון, שם משתמש או אימייל</label><input id="loginUsername" required placeholder="050-1234567 / name@example.com / שם משתמש"><small class="error">נא למלא מספר טלפון, שם משתמש או אימייל</small></div>
-                        <div class="group"><label>סיסמה</label><div class="password"><input id="loginPassword" required type="password" placeholder="••••••••" dir="ltr" style="text-align: left;"><button type="button" class="toggle" onclick="togglePassword()">הצג</button></div><small class="error">נא למלא סיסמה</small></div>
+                        <div class="group"><label>סיסמה</label><div class="password"><input id="loginPassword" required type="password" placeholder="••••••••" dir="ltr" style="text-align: left;"><button type="button" class="toggle" id="togglePwdBtn">הצג</button></div><small class="error">נא למלא סיסמה</small></div>
                         <label class="remember"><input type="checkbox" id="rememberMeCheck" checked> זכור אותי והישאר מחובר</label>
                         <p id="loginSuccess" class="success" style="text-align: center; margin: 4px 0 10px;"></p>
                         <p id="loginError" class="error" style="text-align: center; margin: 4px 0 10px;"></p>
@@ -422,416 +200,6 @@
         <button class="close-dialog" type="button">סגירה</button>
     </dialog>
 
-    <script>
-        const login = document.getElementById('loginView');
-        const signup = document.getElementById('signupView');
-        const reset = document.getElementById('resetView');
-        const loginForm = document.getElementById('loginForm');
-        const signupForm = document.getElementById('signupForm');
-        const resetEmailForm = document.getElementById('resetEmailForm');
-        const resetCodeForm = document.getElementById('resetCodeForm');
-        const resetPasswordForm = document.getElementById('resetPasswordForm');
-        const resetEmailStep = document.getElementById('resetEmailStep');
-        const resetCodeStep = document.getElementById('resetCodeStep');
-        const resetPasswordStep = document.getElementById('resetPasswordStep');
-        const success = document.getElementById('success');
-        const resetSuccess = document.getElementById('resetSuccess');
-        const privacyDialog = document.getElementById('privacyDialog');
-        const accessibilityMenu = document.getElementById('accessibilityMenu');
-
-        function togglePassword() {
-            const input = document.getElementById('loginPassword');
-            input.type = input.type === 'password' ? 'text' : 'password';
-        }
-
-        function check(form) {
-            let valid = true;
-            form.querySelectorAll('input:not([type="checkbox"])').forEach(input => {
-                const same = !['confirm', 'newPasswordConfirm'].includes(input.id) || input.value === document.getElementById(input.id === 'confirm' ? 'password' : 'newPassword').value;
-                const ok = input.checkValidity() && same;
-                input.classList.toggle('invalid', !ok);
-                const group = input.closest('.group');
-                if (group) {
-                    const errEl = group.querySelector('.error');
-                    if (errEl) errEl.classList.toggle('show', !ok);
-                }
-                valid = valid && ok;
-            });
-            return valid;
-        }
-
-        function clear(...forms) {
-            forms.forEach(form => form.querySelectorAll('input').forEach(input => {
-                input.classList.remove('invalid');
-                input.closest('.group')?.querySelector('.error')?.classList.remove('show');
-            }));
-            ['loginError', 'loginSuccess', 'signupError', 'success', 'resetEmailError', 'resetCodeError', 'resetPasswordError', 'resetSuccess'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.remove('show');
-            });
-        }
-
-        function show(view) {
-            [login, signup, reset].forEach(item => {
-                if (item) item.hidden = item !== view;
-            });
-        }
-
-        document.getElementById('showSignup').onclick = event => {
-            event.preventDefault();
-            show(signup);
-            clear(loginForm);
-        };
-
-        document.getElementById('showReset').onclick = event => {
-            event.preventDefault();
-            show(reset);
-            clear(loginForm);
-            resetEmailStep.hidden = false;
-            resetCodeStep.hidden = true;
-            resetPasswordStep.hidden = true;
-            resetSuccess.classList.remove('show');
-        };
-
-        document.getElementById('back').onclick = () => {
-            show(login);
-            clear(signupForm);
-            success.classList.remove('show');
-        };
-
-        document.getElementById('backFromReset').onclick = () => {
-            show(login);
-            clear(resetEmailForm, resetCodeForm, resetPasswordForm);
-            resetSuccess.classList.remove('show');
-        };
-
-        document.getElementById('privacyLink').onclick = event => {
-            event.preventDefault();
-            privacyDialog.showModal();
-        };
-
-        document.querySelector('.close-dialog').onclick = () => privacyDialog.close();
-
-        document.getElementById('accessibilityButton').onclick = () => {
-            accessibilityMenu.classList.toggle('open');
-        };
-
-        accessibilityMenu.onclick = event => {
-            const action = event.target.dataset.action;
-            if (!action) return;
-            if (action === 'text-large') document.documentElement.style.fontSize = '18px';
-            if (action === 'text-small') document.documentElement.style.fontSize = '14px';
-            if (action === 'bright') document.querySelector('.page').style.filter = 'brightness(1.15)';
-            if (action === 'dim') document.querySelector('.page').style.filter = 'brightness(.85)';
-            if (action === 'reset') {
-                document.documentElement.style.fontSize = '';
-                document.querySelector('.page').style.filter = '';
-            }
-        };
-
-        const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) 
-            ? `${window.location.origin}/api` 
-            : 'https://localhost:5001/api';
-
-        // התחברות (Login)
-        loginForm.onsubmit = async event => {
-            event.preventDefault();
-            if (!check(loginForm)) return;
-
-            const username = document.getElementById('loginUsername').value.trim();
-            const password = document.getElementById('loginPassword').value;
-            const loginError = document.getElementById('loginError');
-            const loginSuccess = document.getElementById('loginSuccess');
-            const submitBtn = loginForm.querySelector('button.primary');
-
-            loginError.classList.remove('show');
-            loginSuccess.classList.remove('show');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'מתחבר...';
-
-            try {
-                const response = await fetch(`${API_BASE}/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-
-                const data = await response.json();
-                if (response.ok && data.success) {
-                    if (data.token) localStorage.setItem('rivo_token', data.token);
-                    if (data.user) localStorage.setItem('rivo_user', JSON.stringify(data.user));
-
-                    // אם המשתמש הוא מנהל מערכת (Admin) - כניסה ישירה ללוח הבקרה של האדמין!
-                    if (data.user && data.user.isAdmin) {
-                        loginSuccess.textContent = 'שלום ' + (data.user.username || 'מנהל') + '! התחברת כמנהל מערכת, מועבר ללוח הבקרה (Admin)...';
-                        loginSuccess.classList.add('show');
-                        setTimeout(() => {
-                            window.location.href = 'admin.html';
-                        }, 500);
-                        return;
-                    }
-
-                    // אם זה לקוח רגיל - כניסה ישירה לאפליקציית Rivo של הלקוח!
-                    loginSuccess.textContent = 'שלום ' + (data.user?.username || 'לקוח יקר') + '! התחברת בהצלחה, מועבר לאפליקציית Rivo...';
-                    loginSuccess.classList.add('show');
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 500);
-                    return;
-                } else {
-                    loginError.textContent = data.message || 'שם משתמש/אימייל או סיסמה שגויים';
-                    loginError.classList.add('show');
-                }
-            } catch (err) {
-                // בדיקת הרשאות נכשלה או שהשרת אינו זמין - Fail Closed: חסימת גישה מוחלטת
-                loginError.textContent = 'שגיאת תקשורת: השרת אינו זמין כעת. אנא ודא שהשרת פועל ונסה שנית.';
-                loginError.classList.add('show');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'התחברות ל-Rivo';
-            }
-        };
-
-        // הרשמה (Signup)
-        signupForm.onsubmit = async event => {
-            event.preventDefault();
-            if (!check(signupForm)) return;
-
-            const firstName = document.getElementById('signupFirstName')?.value.trim() || '';
-            const lastName = document.getElementById('signupLastName')?.value.trim() || '';
-            const phone = document.getElementById('signupPhone')?.value.trim() || '';
-            const email = document.getElementById('signupEmail')?.value.trim() || '';
-            const password = document.getElementById('password')?.value || '';
-            const termsAgree = document.getElementById('termsAgree');
-
-            const signupError = document.getElementById('signupError');
-            const signupSuccess = document.getElementById('success');
-            const submitBtn = signupForm.querySelector('button.primary');
-
-            if (termsAgree && !termsAgree.checked) {
-                signupError.textContent = 'יש לאשר את תנאי השימוש כדי להמשיך';
-                signupError.classList.add('show');
-                return;
-            }
-
-            signupError.classList.remove('show');
-            signupSuccess.classList.remove('show');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'יוצר חשבון...';
-
-            const fullName = `${firstName} ${lastName}`.trim() || email.split('@')[0];
-
-            try {
-                const response = await fetch(`${API_BASE}/signup`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: fullName, email, password, phone })
-                });
-
-                const data = await response.json();
-                if (response.ok && data.success) {
-                    if (data.token) localStorage.setItem('rivo_token', data.token);
-                    const userObj = data.user || {
-                        username: fullName,
-                        email: email,
-                        phone: phone,
-                        isAdmin: false
-                    };
-                    localStorage.setItem('rivo_user', JSON.stringify(userObj));
-
-                    signupSuccess.textContent = 'החשבון נוצר בהצלחה! מועבר לאפליקציית Rivo...';
-                    signupSuccess.classList.add('show');
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 600);
-                } else {
-                    signupError.textContent = data.message || 'שגיאה ביצירת החשבון';
-                    signupError.classList.add('show');
-                }
-            } catch (err) {
-                signupError.textContent = 'שגיאת תקשורת: השרת אינו זמין כעת. אנא ודא שהשרת פועל ונסה שנית.';
-                signupError.classList.add('show');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'יצירת חשבון';
-            }
-        };
-
-        let currentResetEmailOrUsername = '';
-
-        // שליחת קוד אימות לאימייל
-        resetEmailForm.onsubmit = async event => {
-            event.preventDefault();
-            if (!check(resetEmailForm)) return;
-
-            const input = document.getElementById('resetEmailInput');
-            const resetEmailError = document.getElementById('resetEmailError');
-            const submitBtn = resetEmailForm.querySelector('button.primary');
-
-            resetEmailError.classList.remove('show');
-            currentResetEmailOrUsername = input.value.trim();
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'שולח קוד אימות למייל...';
-
-            try {
-                const response = await fetch(`${API_BASE}/forgot-password`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ emailOrUsername: currentResetEmailOrUsername })
-                });
-
-                const data = await response.json();
-                if (response.ok && data.success) {
-                    const notice = document.getElementById('codeSentNotice');
-                    if (notice) notice.textContent = data.message || 'קוד האימות נשלח לכתובת האימייל שלכם.';
-                    resetEmailStep.hidden = true;
-                    resetCodeStep.hidden = false;
-                } else {
-                    resetEmailError.textContent = data.message || 'שגיאה בשליחת קוד אימות';
-                    resetEmailError.classList.add('show');
-                }
-            } catch (err) {
-                resetEmailError.textContent = 'שגיאה בתקשורת עם השרת. ודא שהשרת רץ בפורט 5001.';
-                resetEmailError.classList.add('show');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'שליחת קוד אימות';
-            }
-        };
-
-        document.getElementById('backToResetEmail').onclick = () => {
-            resetCodeStep.hidden = true;
-            resetEmailStep.hidden = false;
-            clear(resetCodeForm);
-        };
-
-        // אימות קוד בן 6 ספרות
-        resetCodeForm.onsubmit = async event => {
-            event.preventDefault();
-            if (!check(resetCodeForm)) return;
-
-            const codeInput = document.getElementById('codeInput');
-            const resetCodeError = document.getElementById('resetCodeError');
-            const submitBtn = resetCodeForm.querySelector('button.primary');
-
-            resetCodeError.classList.remove('show');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'מאמת קוד...';
-
-            try {
-                const response = await fetch(`${API_BASE}/verify-reset-code`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        emailOrUsername: currentResetEmailOrUsername,
-                        code: codeInput.value.trim()
-                    })
-                });
-
-                const data = await response.json();
-                if (response.ok && data.success) {
-                    resetCodeStep.hidden = true;
-                    resetPasswordStep.hidden = false;
-                } else {
-                    resetCodeError.textContent = data.message || 'הקוד שהוזן שגוי או שפג תוקפו';
-                    resetCodeError.classList.add('show');
-                }
-            } catch (err) {
-                resetCodeError.textContent = 'שגיאה בתקשורת עם השרת.';
-                resetCodeError.classList.add('show');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'אימות קוד';
-            }
-        };
-
-        document.getElementById('backToResetCode').onclick = () => {
-            resetPasswordStep.hidden = true;
-            resetCodeStep.hidden = false;
-            clear(resetPasswordForm);
-            resetSuccess.classList.remove('show');
-        };
-
-        // שמירת סיסמה חדשה
-        resetPasswordForm.onsubmit = async event => {
-            event.preventDefault();
-            if (!check(resetPasswordForm)) return;
-
-            const newPassword = document.getElementById('newPassword').value;
-            const codeInput = document.getElementById('codeInput');
-            const resetPasswordError = document.getElementById('resetPasswordError');
-            const submitBtn = resetPasswordForm.querySelector('button.primary');
-
-            resetPasswordError.classList.remove('show');
-            resetSuccess.classList.remove('show');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'שומר סיסמה חדשה...';
-
-            try {
-                const response = await fetch(`${API_BASE}/reset-password`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        emailOrUsername: currentResetEmailOrUsername,
-                        code: codeInput.value.trim(),
-                        newPassword: newPassword
-                    })
-                });
-
-                const data = await response.json();
-                if (response.ok && data.success) {
-                    resetSuccess.textContent = data.message || 'הסיסמה אופסה בהצלחה. ניתן להתחבר עם הסיסמה החדשה';
-                    resetSuccess.classList.add('show');
-                    setTimeout(() => {
-                        show(login);
-                        document.getElementById('loginUsername').value = currentResetEmailOrUsername;
-                        clear(resetEmailForm, resetCodeForm, resetPasswordForm);
-                    }, 2200);
-                } else {
-                    resetPasswordError.textContent = data.message || 'שגיאה בעדכון הסיסמה';
-                    resetPasswordError.classList.add('show');
-                }
-            } catch (err) {
-                resetPasswordError.textContent = 'שגיאה בתקשורת עם השרת.';
-                resetPasswordError.classList.add('show');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'שמירת סיסמה חדשה';
-            }
-        };
-
-        document.querySelectorAll('form input').forEach(input => input.oninput = () => {
-            if (input.classList.contains('invalid')) check(input.form);
-        });
-
-        const termsLink = document.getElementById('termsLink');
-        if (termsLink) {
-            termsLink.onclick = (e) => {
-                e.preventDefault();
-                alert('תנאי השימוש באפליקציית RIVO:\n1. כל פעולות התשלום, העברות הכספים והבנקים הן פעולות סימולציה והדגמה בלבד.\n2. אין לבצע עסקאות אמיתיות או להזין מספרי כרטיס אשראי אמיתיים.\n3. המערכת נועדה להדגמת אב-טיפוס של אפליקציית פינטק מודרנית.');
-            };
-        }
-
-        window.addEventListener('load', () => {
-            // בדיקה אם המשתמש כבר מחובר (אלא אם הגיע מפעולת התנתקות מפורשת)
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('logout') === 'true') {
-                localStorage.removeItem('rivo_token');
-                localStorage.removeItem('rivo_user');
-            } else if (localStorage.getItem('rivo_token')) {
-                // המשתמש כבר מחובר: אם הוא מנהל מערכת נפנה ל-admin.html, אם לקוח נפנה לאפליקציה index.html
-                try {
-                    const u = JSON.parse(localStorage.getItem('rivo_user') || '{}');
-                    if (u.isAdmin) {
-                        window.location.href = 'admin.html';
-                    } else {
-                        window.location.href = 'index.html';
-                    }
-                } catch (e) {
-                    window.location.href = 'index.html';
-                }
-            }
-        });
-    </script>
+    <script src="login.js"></script>
 </body>
 </html>

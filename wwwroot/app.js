@@ -881,6 +881,10 @@ const UI = {
     bindSettingsEvents() {
         document.getElementById('btnOpenTermsModal')?.addEventListener('click', () => UI.openModal('termsModal'));
         document.getElementById('btnOpenPrivacyModal')?.addEventListener('click', () => UI.openModal('privacyModal'));
+        document.getElementById('btnPrintReceipt')?.addEventListener('click', () => window.print());
+        document.querySelectorAll('[data-close-dialog]').forEach(btn => {
+            btn.addEventListener('click', () => document.getElementById(btn.getAttribute('data-close-dialog'))?.close());
+        });
         document.getElementById('btnExportActivityCsv')?.addEventListener('click', () => {
             let csv = 'מזהה,תאריך,שעה,נמען/שולח,סוג,סכום,מקור,סטטוס\n';
             store.data.transactions.forEach(t => {

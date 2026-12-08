@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>RIVO - ארנק דיגיטלי ואפליקציית תשלומים</title>
-    <script>if (window.location.protocol === 'file:') window.location.href = 'https://localhost:5001/index.html';</script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -927,14 +927,14 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>פרטי פעולה ואסמכתא</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('receiptModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="receiptModal">✕</button>
                 </div>
                 <div class="modal-body" id="receiptModalBody">
                     <!-- Dynamic Receipt Content -->
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn-secondary" onclick="window.print()">🖨️ הדפסה</button>
-                    <button type="button" class="btn-primary" onclick="document.getElementById('receiptModal').close()">סגור</button>
+                    <button type="button" class="btn-secondary" id="btnPrintReceipt">🖨️ הדפסה</button>
+                    <button type="button" class="btn-primary" data-close-dialog="receiptModal">סגור</button>
                 </div>
             </div>
         </dialog>
@@ -944,7 +944,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>הוספת איש קשר חדש</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('newContactModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="newContactModal">✕</button>
                 </div>
                 <form id="newContactForm">
                     <div class="modal-body">
@@ -962,7 +962,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('newContactModal').close()">ביטול</button>
+                        <button type="button" class="btn-secondary" data-close-dialog="newContactModal">ביטול</button>
                         <button type="submit" class="btn-primary">שמור איש קשר</button>
                     </div>
                 </form>
@@ -974,7 +974,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>הוספת כרטיס אשראי חדש</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('addCardModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="addCardModal">✕</button>
                 </div>
                 <form id="addCardForm">
                     <div class="modal-body">
@@ -1002,7 +1002,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('addCardModal').close()">ביטול</button>
+                        <button type="button" class="btn-secondary" data-close-dialog="addCardModal">ביטול</button>
                         <button type="submit" class="btn-primary">הוסף כרטיס</button>
                     </div>
                 </form>
@@ -1014,7 +1014,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>חיבור חשבון בנק ישראלי</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('addBankModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="addBankModal">✕</button>
                 </div>
                 <form id="addBankForm">
                     <div class="modal-body">
@@ -1045,7 +1045,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('addBankModal').close()">ביטול</button>
+                        <button type="button" class="btn-secondary" data-close-dialog="addBankModal">ביטול</button>
                         <button type="submit" class="btn-primary">חבר חשבון בנק</button>
                     </div>
                 </form>
@@ -1057,7 +1057,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>יעד חיסכון חדש</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('addGoalModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="addGoalModal">✕</button>
                 </div>
                 <form id="addGoalForm">
                     <div class="modal-body">
@@ -1075,7 +1075,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('addGoalModal').close()">ביטול</button>
+                        <button type="button" class="btn-secondary" data-close-dialog="addGoalModal">ביטול</button>
                         <button type="submit" class="btn-primary">צור יעד חיסכון</button>
                     </div>
                 </form>
@@ -1087,7 +1087,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3 id="depGoalModalTitle">הפקדה ליעד חיסכון</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('depositToGoalModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="depositToGoalModal">✕</button>
                 </div>
                 <form id="depositToGoalForm">
                     <input type="hidden" id="depGoalId">
@@ -1099,7 +1099,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('depositToGoalModal').close()">ביטול</button>
+                        <button type="button" class="btn-secondary" data-close-dialog="depositToGoalModal">ביטול</button>
                         <button type="submit" class="btn-primary">הפקד עכשיו</button>
                     </div>
                 </form>
@@ -1111,7 +1111,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>פרטי כרטיס אשראי מאובטחים</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('cardDetailsModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="cardDetailsModal">✕</button>
                 </div>
                 <div class="modal-body">
                     <div class="card-details-box">
@@ -1131,7 +1131,7 @@
                     <p class="security-caption">🔒 הפרטים מוצגים בסביבת הדגמה מוגנת ומוצפנת.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn-primary" onclick="document.getElementById('cardDetailsModal').close()">הבנתי, סגור</button>
+                    <button type="button" class="btn-primary" data-close-dialog="cardDetailsModal">הבנתי, סגור</button>
                 </div>
             </div>
         </dialog>
@@ -1141,7 +1141,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>תנאי שימוש - RIVO</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('termsModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="termsModal">✕</button>
                 </div>
                 <div class="modal-body terms-text">
                     <p>ברוכים הבאים לאפליקציית <strong>RIVO Pay</strong>.</p>
@@ -1150,7 +1150,7 @@
                     <p>השימוש במערכת נועד להדגמת תהליכים פיננסיים, עבודה מול שרת Web API ב-#C ומסד נתונים SQL Server.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn-primary" onclick="document.getElementById('termsModal').close()">אישור וסגירה</button>
+                    <button type="button" class="btn-primary" data-close-dialog="termsModal">אישור וסגירה</button>
                 </div>
             </div>
         </dialog>
@@ -1160,7 +1160,7 @@
             <div class="modal-card">
                 <div class="modal-header">
                     <h3>מדיניות פרטיות - RIVO</h3>
-                    <button type="button" class="btn-modal-close" onclick="document.getElementById('privacyModal').close()">✕</button>
+                    <button type="button" class="btn-modal-close" data-close-dialog="privacyModal">✕</button>
                 </div>
                 <div class="modal-body terms-text">
                     <p>אנו ב-<strong>RIVO</strong> רואים באבטחת המידע של המשתמשים ערך עליון.</p>
@@ -1169,7 +1169,7 @@
                     <p>פרטי כרטיסי האשראי במסדי הנתונים נשמרים בצורה ממוסכת (Masked) כדי להגן על פרטיות המשתמש.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn-primary" onclick="document.getElementById('privacyModal').close()">סגור</button>
+                    <button type="button" class="btn-primary" data-close-dialog="privacyModal">סגור</button>
                 </div>
             </div>
         </dialog>
