@@ -166,6 +166,17 @@
                     <strong>תשובה:</strong> פעולות ההתחברות וההרשמה מול ה-API יחזירו שגיאת <code>500 Internal Server Error</code> עם רישום מסודר ביומן השרת (ILogger). אולם, <strong>ה-Admin Dashboard מוגן במיוחד:</strong> ב-<code>AdminController.GetStats</code> עטפתי את השאילתה ב-<code>try-catch</code> הבודק <code>CanConnectAsync()</code>; אם המסד נופל, הפונקציה לא קורסת אלא מחזירה סטטוס <code>DatabaseConnected = false</code>, והממשק מציג באדום שהמסד מנותק ללא קריסת הדף!
                 </div>
             </div>
+            <div class="qa-card">
+                <div class="qa-q">❓ 18. איך סוקט ה-TCP מוגן מפני MITM, Brute-Force ו-Replay, ומה תפקיד הספרייה Rivo.Shared?</div>
+                <div class="qa-meta">רמה: אבטחת תקשורת וארכיטקטורה</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong><br>
+                    1. <strong>נגד MITM:</strong> השרת טוען מפתח <code>RSA-2048</code> קבוע מ-<code>rsa_key.xml</code> (מוחרג מ-Git), והלקוח מאמת טביעת אצבע <code>SHA-256</code> (Pinning) לפני שליחת מפתח ה-<code>AES-256</code>.<br>
+                    2. <strong>נגד Brute-Force:</strong> ב-<code>TcpClientHandler.HandleLogin</code> מונה הכישלונות ב-<code>IMemoryCache</code> נועל לאחר 5 טעויות ל-15 דקות ומנתק.<br>
+                    3. <strong>נגד Replay:</strong> כל בקשה ב-<code>SocketRequest</code> כוללת <code>Seq</code> עולה ו-<code>RequestId</code> ייחודי; השרת דוחה כפילויות.<br>
+                    4. <strong>Rivo.Shared ו-wwwroot:</strong> הפרוטוקול וההצפנה מרוכזים בספרייה משותפת לשרת וללקוח, קובצי האתר מוגשים מ-<code>wwwroot</code> בלבד תחת <code>CSP script-src 'self'</code>, ול-<code>WalletAccount</code> יש <code>[Timestamp] RowVersion</code>.
+                </div>
+            </div>
         </div>
 
     </section>

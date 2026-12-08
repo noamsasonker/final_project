@@ -641,9 +641,9 @@
         <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 22px; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.8; direction: ltr; overflow-x: auto;">
 +-----------------------------------------------------------------------------------+
 |                            CLIENT SIDE (SPA & TCP Client)                         |
-|  [ index.html / app.html ]     [ login.html / admin.html ]  [ RivoTcpClient C# ]  |
+|  [ wwwroot/index.html + app.js ] [ login.html + login.js ]  [ RivoTcpClient C# ]  |
 |  - RivoStore (API Wallet Sync) - HTTPS Auth & Admin Panel  - TcpClient (Port 5555)|
-|  - UI Controller (XSS-Safe)    - Google / Facebook OAuth   - RSA + AES-256-GCM    |
+|  - Strict CSP (script-src self)- admin.html + admin.js     - RSA Pinning + AES-GCM|
 +-----------------------------------------+-----------------------------------------+
                                           | HTTPS (5001) & Encrypted TCP (5555)
                                           v
@@ -651,15 +651,16 @@
 |                        SERVER SIDE (.NET 9.0 Web API + TCP)                       |
 |                                                                                   |
 |  [ Middleware & Security Pipeline ]                                               |
-|  - HTTPS Redirection, HSTS, Content-Security-Policy (CSP), RateLimiter            |
-|  - Security Middleware (Block .cs, .json, .secrets, etemp.json -> 403 Forbidden)  |
+|  - HTTPS Redirection, HSTS, Strict CSP (script-src 'self'), CORS (localhost:5001) |
+|  - Static Files served strictly from wwwroot/ (source code not exposed)           |
 |  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG with Timeout)             |
 |                                                                                   |
-|  [ Controllers & TCP Server ]                                                     |
+|  [ Controllers, Shared & TCP Server ]                                             |
+|  - Rivo.Shared: SocketProtocol (Seq + RequestId) & CryptoHelper (AES-GCM, SHA256) |
 |  - AuthController: Login (Lockout), Signup, /me, Logout, 3-Step Password Reset    |
-|  - WalletController: DB Transactions (Transfer, Deposit, Cards, Banks, Goals)     |
+|  - WalletController: DB Transactions (Source=wallet, RowVersion Concurrency)      |
 |  - AdminController: Role-based (IsAdmin) User CRUD & Stats                        |
-|  - TcpWalletServer & TcpClientHandler: Thread-per-client, RSA+AES, Real-time NOTIFY|
+|  - TcpWalletServer & TcpClientHandler: Thread-per-client, Persistent RSA, NOTIFY  |
 |                                                                                   |
 |  [ Services & Security Layer ]                                                    |
 |  - PasswordHasher: PBKDF2 (600,000 iterations, 16-byte Salt, FixedTimeEquals)     |
@@ -2100,6 +2101,17 @@ public async Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request)
                 <div class="qa-meta">רמה: מומחה / שרידות מערכת</div>
                 <div class="qa-a">
                     <strong>תשובה:</strong> פעולות ההתחברות וההרשמה מול ה-API יחזירו שגיאת <code>500 Internal Server Error</code> עם רישום מסודר ביומן השרת (ILogger). אולם, <strong>ה-Admin Dashboard מוגן במיוחד:</strong> ב-<code>AdminController.GetStats</code> עטפתי את השאילתה ב-<code>try-catch</code> הבודק <code>CanConnectAsync()</code>; אם המסד נופל, הפונקציה לא קורסת אלא מחזירה סטטוס <code>DatabaseConnected = false</code>, והממשק מציג באדום שהמסד מנותק ללא קריסת הדף!
+                </div>
+            </div>
+            <div class="qa-card">
+                <div class="qa-q">❓ 18. איך סוקט ה-TCP מוגן מפני MITM, Brute-Force ו-Replay, ומה תפקיד הספרייה Rivo.Shared?</div>
+                <div class="qa-meta">רמה: אבטחת תקשורת וארכיטקטורה</div>
+                <div class="qa-a">
+                    <strong>תשובה:</strong><br>
+                    1. <strong>נגד MITM:</strong> השרת טוען מפתח <code>RSA-2048</code> קבוע מ-<code>rsa_key.xml</code> (מוחרג מ-Git), והלקוח מאמת טביעת אצבע <code>SHA-256</code> (Pinning) לפני שליחת מפתח ה-<code>AES-256</code>.<br>
+                    2. <strong>נגד Brute-Force:</strong> ב-<code>TcpClientHandler.HandleLogin</code> מונה הכישלונות ב-<code>IMemoryCache</code> נועל לאחר 5 טעויות ל-15 דקות ומנתק.<br>
+                    3. <strong>נגד Replay:</strong> כל בקשה ב-<code>SocketRequest</code> כוללת <code>Seq</code> עולה ו-<code>RequestId</code> ייחודי; השרת דוחה כפילויות.<br>
+                    4. <strong>Rivo.Shared ו-wwwroot:</strong> הפרוטוקול וההצפנה מרוכזים בספרייה משותפת לשרת וללקוח, קובצי האתר מוגשים מ-<code>wwwroot</code> בלבד תחת <code>CSP script-src 'self'</code>, ול-<code>WalletAccount</code> יש <code>[Timestamp] RowVersion</code>.
                 </div>
             </div>
         </div>

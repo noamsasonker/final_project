@@ -23,7 +23,9 @@ public class WalletController : ControllerBase
         _tcpServer = tcpServer;
     }
 
-    // שליפת המשתמש המחובר מהטוקן
+    /// <summary>
+    /// מחזיר את סשן המשתמש המאומת מתוך כותרת ה-Authorization (נבדק בזיכרון השרת)
+    /// </summary>
     private UserSession? GetSession()
     {
         string authHeader = Request.Headers["Authorization"].ToString();

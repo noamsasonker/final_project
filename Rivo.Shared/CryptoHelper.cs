@@ -2,18 +2,22 @@ using System.Security.Cryptography;
 
 namespace Rivo.Shared;
 
-// הצפנת AES-256-GCM וחישוב טביעת אצבע (SHA-256) לאימות מפתח השרת
+/// <summary>
+/// מחלקת עזר להצפנת התעבורה בסוקט: AES-256-GCM להודעות וטביעת אצבע SHA-256 לאימות מפתח השרת
+/// </summary>
 public static class CryptoHelper
 {
-    private const int NonceSize = 12;
-    private const int TagSize = 16;
+    private const int NonceSize = 12; // 12 בתים אקראיים חד-פעמיים לכל הודעה ב-AES-GCM
+    private const int TagSize = 16;   // 16 בתים לחתימת אימות (Authentication Tag) נגד שינוי הודעה
 
+    // מחשבת טביעת אצבע SHA-256 של המפתח הציבורי של השרת (Pinning נגד MITM)
     public static string GetPublicKeyFingerprint(byte[] spkiBytes)
     {
         byte[] hash = SHA256.HashData(spkiBytes);
         return Convert.ToHexString(hash);
     }
 
+    // מצפינה נתונים עם מפתח AES-256 משותף ומחזירה: [Nonce (12B)] + [Tag (16B)] + [טקסט מוצפן]
     public static byte[] EncryptAesGcm(byte[] plaintext, byte[] aesKey)
     {
         byte[] nonce = RandomNumberGenerator.GetBytes(NonceSize);
@@ -30,6 +34,7 @@ public static class CryptoHelper
         return result;
     }
 
+    // מפרקת את החבילה המוצפנת, מאמתת את ה-Tag ומפענחת חזרה לטקסט המקורי
     public static byte[] DecryptAesGcm(byte[] encryptedPacket, byte[] aesKey)
     {
         if (encryptedPacket.Length < NonceSize + TagSize)

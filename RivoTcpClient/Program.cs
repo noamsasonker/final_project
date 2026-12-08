@@ -176,6 +176,7 @@ class Program
         return true;
     }
 
+    // שולח בקשה מוצפנת עם מספר רצף עולה (Seq) ומזהה ייחודי (RequestId) נגד Replay
     private static string SendRequest(NetworkStream stream, byte[] aesKey, string type, string payload)
     {
         string reqId = Guid.NewGuid().ToString("N");
@@ -186,6 +187,7 @@ class Program
         return reqId;
     }
 
+    // שולח בקשה וממתין לתשובה התואמת בדיוק לאותו RequestId ממילון התשובות
     private static SocketResponse? SendAndWait(NetworkStream stream, byte[] aesKey, string type, string payload)
     {
         string reqId = SendRequest(stream, aesKey, type, payload);

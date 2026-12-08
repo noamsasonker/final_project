@@ -49,6 +49,9 @@ public class TcpWalletServer : BackgroundService
         return rsa;
     }
 
+    /// <summary>
+    /// מפעילה את לולאת ההאזנה לחיבורים נכנסים על גבי תהליכון רקע נפרד
+    /// </summary>
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
         Thread serverThread = new Thread(() => RunAcceptLoop(stoppingToken)) { IsBackground = true };
@@ -56,6 +59,7 @@ public class TcpWalletServer : BackgroundService
         return Task.CompletedTask;
     }
 
+    // מאזינה לחיבורי TCP נכנסים, מגבילה לעד 50 לקוחות במקביל (Interlocked) ומקצה Thread לכל לקוח
     private void RunAcceptLoop(CancellationToken stoppingToken)
     {
         try
@@ -109,6 +113,9 @@ public class TcpWalletServer : BackgroundService
         oldHandler?.ForceDisconnect("התחברות חדשה מלקוח אחר בוצעה בחשבון זה");
     }
 
+    /// <summary>
+    /// מסירה לקוח שהתנתק מאוסף הלקוחות הפעילים בצורה מסונכרנת (lock)
+    /// </summary>
     public void UnregisterClient(int userId, TcpClientHandler handler)
     {
         lock (_clientsLock)
@@ -122,6 +129,9 @@ public class TcpWalletServer : BackgroundService
 
     public void DecrementConnectionCount() => Interlocked.Decrement(ref _activeConnections);
 
+    /// <summary>
+    /// דוחפת התראה בזמן אמת (NOTIFY) למשתמש מחובר ב-TCP כשמתקבלת עבורו העברת כסף
+    /// </summary>
     public void NotifyUser(int userId, string message)
     {
         TcpClientHandler? target = null;

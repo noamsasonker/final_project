@@ -49,9 +49,9 @@
         <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 22px; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.8; direction: ltr; overflow-x: auto;">
 +-----------------------------------------------------------------------------------+
 |                            CLIENT SIDE (SPA & TCP Client)                         |
-|  [ index.html / app.html ]     [ login.html / admin.html ]  [ RivoTcpClient C# ]  |
+|  [ wwwroot/index.html + app.js ] [ login.html + login.js ]  [ RivoTcpClient C# ]  |
 |  - RivoStore (API Wallet Sync) - HTTPS Auth & Admin Panel  - TcpClient (Port 5555)|
-|  - UI Controller (XSS-Safe)    - Google / Facebook OAuth   - RSA + AES-256-GCM    |
+|  - Strict CSP (script-src self)- admin.html + admin.js     - RSA Pinning + AES-GCM|
 +-----------------------------------------+-----------------------------------------+
                                           | HTTPS (5001) & Encrypted TCP (5555)
                                           v
@@ -59,15 +59,16 @@
 |                        SERVER SIDE (.NET 9.0 Web API + TCP)                       |
 |                                                                                   |
 |  [ Middleware & Security Pipeline ]                                               |
-|  - HTTPS Redirection, HSTS, Content-Security-Policy (CSP), RateLimiter            |
-|  - Security Middleware (Block .cs, .json, .secrets, etemp.json -> 403 Forbidden)  |
+|  - HTTPS Redirection, HSTS, Strict CSP (script-src 'self'), CORS (localhost:5001) |
+|  - Static Files served strictly from wwwroot/ (source code not exposed)           |
 |  - WebSockets Engine (/ws/status -> Heartbeat PING/PONG with Timeout)             |
 |                                                                                   |
-|  [ Controllers & TCP Server ]                                                     |
+|  [ Controllers, Shared & TCP Server ]                                             |
+|  - Rivo.Shared: SocketProtocol (Seq + RequestId) & CryptoHelper (AES-GCM, SHA256) |
 |  - AuthController: Login (Lockout), Signup, /me, Logout, 3-Step Password Reset    |
-|  - WalletController: DB Transactions (Transfer, Deposit, Cards, Banks, Goals)     |
+|  - WalletController: DB Transactions (Source=wallet, RowVersion Concurrency)      |
 |  - AdminController: Role-based (IsAdmin) User CRUD & Stats                        |
-|  - TcpWalletServer & TcpClientHandler: Thread-per-client, RSA+AES, Real-time NOTIFY|
+|  - TcpWalletServer & TcpClientHandler: Thread-per-client, Persistent RSA, NOTIFY  |
 |                                                                                   |
 |  [ Services & Security Layer ]                                                    |
 |  - PasswordHasher: PBKDF2 (600,000 iterations, 16-byte Salt, FixedTimeEquals)     |

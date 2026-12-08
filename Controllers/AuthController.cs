@@ -41,6 +41,7 @@ public class AuthController : ControllerBase
 
     private string GetClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
+    // מונע ניסיונות ניחוש סיסמה (Brute Force) אחרי 5 כישלונות לאותו משתמש או מאותה כתובת IP
     private bool IsLoginLocked(string username, string ip)
     {
         return _cache.Get<int>("login_fail_user_" + username.ToLowerInvariant()) >= MaxLoginFailures ||
@@ -70,6 +71,7 @@ public class AuthController : ControllerBase
         IsAdmin = user.IsAdmin
     };
 
+    // מאתחל חשבון ארנק, כרטיס ראשוני והתראת ברוכים הבאים למשתמש חדש במסד הנתונים
     private async Task EnsureUserWalletInitializedAsync(User user)
     {
         if (await _context.WalletAccounts.AnyAsync(a => a.UserID == user.UserID)) return;

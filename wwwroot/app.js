@@ -34,6 +34,7 @@ class RivoStore {
         this.data = { balance: 0, contacts: [], transactions: [], cards: [], banks: [], goals: [], notifications: [] };
     }
 
+/** מוודא שהמשתמש מחובר מול /api/me וטוען את כל נתוני הארנק שלו ממסד הנתונים */
     async init() {
         if (!this.token) {
             window.location.href = 'login.html';
@@ -130,6 +131,7 @@ const UI = {
         setTimeout(() => document.getElementById('appLoader')?.classList.add('hidden'), 200);
     },
 
+    /** מנקה תווי HTML מסוכנים לפני הכנסה ל-DOM למניעת התקפות XSS */
     escapeHtml(text) {
         if (text === null || text === undefined) return '';
         return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -872,6 +874,7 @@ const UI = {
         UI.openModal('depositToGoalModal');
     },
 
+    /** מנטרל תווים מיוחדים בתחילת תא כדי למנוע הזרקת נוסחאות (Formula Injection) בייצוא CSV */
     sanitizeCsvCell(val) {
         const str = String(val || '');
         const safe = /^[=+\-@]/.test(str) ? "'" + str : str;

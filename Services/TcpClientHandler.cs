@@ -39,14 +39,19 @@ public class TcpClientHandler
         _serverRsa = serverRsa;
     }
 
+    /// <summary>
+    /// מפעילה תהליכון (Thread) עצמאי לטיפול בלקוח זה כדי לא לתקוע לקוחות אחרים
+    /// </summary>
     public void Start() => new Thread(Run) { IsBackground = true }.Start();
 
+    // מנתקת חיבור קיים של אותו משתמש בעת התחברות כפולה
     public void ForceDisconnect(string reason)
     {
         SendEncryptedResponse(new SocketResponse { Type = "ERROR", Success = false, Message = reason });
         try { _client.Close(); } catch { }
     }
 
+    // הלולאה הראשית של הלקוח: החלפת מפתחות, פענוח בקשות, הגנת Replay וניתוב לפעולה המתאימה
     private void Run()
     {
         try
@@ -92,6 +97,9 @@ public class TcpClientHandler
         }
     }
 
+    /// <summary>
+    /// שלב החלפת המפתחות: השרת שולח מפתח RSA ציבורי, והלקוח מחזיר מפתח AES-256 מוצפן ב-RSA
+    /// </summary>
     private bool PerformKeyExchange()
     {
         if (_stream == null) return false;
@@ -136,6 +144,9 @@ public class TcpClientHandler
         return true;
     }
 
+    /// <summary>
+    /// מאמתת התחברות ב-TCP עם מונה כישלונות ונעילה ל-15 דקות (הגנה מ-Brute Force)
+    /// </summary>
     private bool HandleLogin(SocketRequest request)
     {
         try
@@ -218,6 +229,9 @@ public class TcpClientHandler
         });
     }
 
+    /// <summary>
+    /// מבצעת העברת כסף ב-TCP בתוך טרנזקציית DB אטומית ושולחת התראת NOTIFY לנמען
+    /// </summary>
     private void HandleTransfer(SocketRequest request)
     {
         if (_loggedUserId == null)
