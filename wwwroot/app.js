@@ -3,6 +3,10 @@
  * מתקשר עם שרת ASP.NET Core ומסד הנתונים SQL Server
  */
 
+if (window.location.protocol === 'file:') {
+    window.location.href = 'https://localhost:5001/index.html';
+}
+
 const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file'))
     ? `${window.location.origin}/api`
     : 'https://localhost:5001/api';

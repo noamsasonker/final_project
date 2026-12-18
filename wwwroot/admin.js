@@ -1,3 +1,7 @@
+if (window.location.protocol === 'file:') {
+    window.location.href = 'https://localhost:5001/admin.html';
+}
+
 const API_BASE = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) 
             ? `${window.location.origin}/api` 
             : 'https://localhost:5001/api';

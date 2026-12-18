@@ -1,3 +1,7 @@
+if (window.location.protocol === 'file:') {
+    window.location.href = 'https://localhost:5001/login.html';
+}
+
 const login = document.getElementById('loginView');
         const signup = document.getElementById('signupView');
         const reset = document.getElementById('resetView');
