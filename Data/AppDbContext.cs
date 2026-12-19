@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<BankAccount> BankAccounts { get; set; } = null!;
     public DbSet<SavingsGoal> SavingsGoals { get; set; } = null!;
     public DbSet<Notification> Notifications { get; set; } = null!;
+    public DbSet<MoneyRequest> MoneyRequests { get; set; } = null!;
 
     // פונקציה שמופעלת בעליית השרת וקובעת את החוקים של הטבלאות במסד הנתונים
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -386,3 +386,23 @@ to { transform: translateY(0); opacity: 1; }
 .analytics-stat-grid { grid-template-columns: 1fr; }
 .analytics-content-grid { grid-template-columns: 1fr; }
 }
+
+/* === בקשות תשלום וחיפוש משתמשים === */
+.pending-requests-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%); border: 1px solid #99f6e4; }
+.pending-requests-banner .banner-right { display: flex; align-items: center; gap: 12px; }
+.pending-requests-banner .banner-icon-badge { font-size: 1.5rem; width: 44px; height: 44px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.12); }
+.requests-section-card { margin-bottom: 18px; }
+.request-card-title { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+.requests-list { display: flex; flex-direction: column; gap: 10px; }
+.request-item-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--border); flex-wrap: wrap; }
+.request-item-card.incoming { background: #f0fdfa; border-color: #99f6e4; }
+.req-title { font-size: 0.96rem; color: var(--text-main); margin-bottom: 4px; }
+.req-meta { font-size: 0.8rem; color: var(--text-muted); }
+.req-actions { display: flex; align-items: center; gap: 8px; }
+.user-search-results { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 200px; overflow-y: auto; }
+.user-search-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); }
+.user-search-name { font-weight: 700; font-size: 0.92rem; color: var(--text-main); }
+.user-search-sub { font-size: 0.78rem; color: var(--text-muted); }
+.user-search-empty { padding: 10px; text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+.act-status-badge.paid { background: #dcfce7; color: #166534; }
+.act-status-badge.declined, .act-status-badge.cancelled { background: #fee2e2; color: #991b1b; }

@@ -35,7 +35,7 @@ class RivoStore {
         this.token = localStorage.getItem('rivo_token') || null;
         this.currentUser = { id: 0, username: '', fullName: '', phone: '', email: '', isAdmin: false };
         this.isBalanceHidden = localStorage.getItem('rivo_hide_balance') === 'true';
-        this.data = { balance: 0, contacts: [], transactions: [], cards: [], banks: [], goals: [], notifications: [] };
+        this.data = { balance: 0, contacts: [], transactions: [], cards: [], banks: [], goals: [], notifications: [], requests: [] };
     }
 
 /** מוודא שהמשתמש מחובר מול /api/me וטוען את כל נתוני הארנק שלו ממסד הנתונים */
@@ -84,6 +84,12 @@ class RivoStore {
         this.data.banks = (w.banks || []).map(b => ({ id: b.id, name: b.bankName, branch: b.branch, account: b.accountMasked, holder: b.holderName }));
         this.data.goals = (w.goals || []).map(g => ({ id: g.id, title: g.title, current: g.currentAmount, target: g.targetAmount, icon: g.icon || '🎯' }));
         this.data.notifications = (w.notifications || []).map(n => ({ id: n.id, title: n.title, desc: n.description, time: this.fmtDate(n.createdAt), unread: n.isUnread }));
+        this.data.requests = (w.requests || []).map(r => ({
+            id: r.id, ref: r.referenceId, kind: r.kind || 'request', senderId: r.userID, senderName: r.senderName,
+            recipientId: r.recipientUserID, recipientName: r.recipientName,
+            amount: r.amount, note: r.note || 'בקשת תשלום', status: r.status,
+            direction: r.direction, date: this.fmtDate(r.createdAt), time: this.fmtTime(r.createdAt)
+        }));
     }
 
     fmtDate(d) { return (d ? new Date(d) : new Date()).toLocaleDateString('he-IL'); }
@@ -133,6 +139,14 @@ const UI = {
         window.addEventListener('hashchange', () => this.switchView(window.location.hash.replace('#', '') || 'home'));
         this.switchView(window.location.hash.replace('#', '') || 'home');
         setTimeout(() => document.getElementById('appLoader')?.classList.add('hidden'), 200);
+        // רענון אוטומטי כל 10 שניות כדי שבקשות והעברות נכנסות יופיעו מיד
+        setInterval(async () => {
+            await store.loadFromServer();
+            this.renderBalance();
+            this.renderHomeActivity();
+            this.renderNotificationsBadge();
+            this.renderRequests();
+        }, 10000);
     },
 
     /** מנקה תווי HTML מסוכנים לפני הכנסה ל-DOM למניעת התקפות XSS */
@@ -163,6 +177,7 @@ const UI = {
 
         if (viewName === 'analytics') this.renderAnalytics();
         if (viewName === 'activity') this.renderActivityFeed(this.activityFilter, this.activitySearch);
+        if (viewName === 'request') this.renderRequests();
         if (viewName === 'contacts') this.renderContactsList();
         if (viewName === 'payments') this.renderPayments();
         if (viewName === 'goals') this.renderGoals();
@@ -204,6 +219,7 @@ const UI = {
         this.renderNotificationsBadge();
         this.renderSuggestedRecipients();
         this.populateRequestRecipients();
+        this.renderRequests();
     },
 
     renderUserData() {
@@ -369,7 +385,7 @@ const UI = {
         const contacts = store.data.contacts.filter(c => !filterText || c.name.includes(filterText) || c.phone.includes(filterText));
         if (contacts.length === 0) {
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:40px 20px;text-align:center;background:white;border-radius:16px;border:1px dashed var(--border);"><h3>אין אנשי קשר שמורים</h3><button type="button" class="btn btn-primary" id="btnEmptyAddContact">➕ הוסף איש קשר</button></div>`;
-            document.getElementById('btnEmptyAddContact')?.addEventListener('click', () => UI.openModal('newContactModal'));
+            document.getElementById('btnEmptyAddContact')?.addEventListener('click', () => document.getElementById('btnOpenNewContactModal')?.click());
             return;
         }
 
@@ -384,11 +400,123 @@ const UI = {
                 <div class="contact-card-actions">
                     <button type="button" class="btn-action-icon btn-transfer-contact" title="העבר כסף"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
                     <button type="button" class="btn-action-icon btn-request-contact" title="בקש כסף"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></button>
+                    <button type="button" class="btn-action-icon btn-delete-contact" title="הסר איש קשר" style="color:#ef4444;">✕</button>
                 </div>`;
             card.querySelector('.btn-transfer-contact').onclick = () => UI.startTransferWithRecipient(c);
             card.querySelector('.btn-request-contact').onclick = () => UI.startRequestWithRecipient(c);
+            card.querySelector('.btn-delete-contact').onclick = async () => {
+                const res = await apiRequest(`/wallet/contacts/${c.id}`, 'DELETE');
+                if (!res.ok || !res.data.success) return UI.showToast(res.data.message || 'שגיאה במחיקת איש הקשר', 'error');
+                await store.loadFromServer();
+                UI.renderAll();
+                UI.renderContactsList(document.getElementById('contactsSearchInput')?.value.trim() || '');
+                UI.showToast(`${c.name} הוסר מאנשי הקשר`, 'info');
+            };
             grid.appendChild(card);
         });
+    },
+
+    createIncomingRequestCard(r) {
+        const isTransfer = r.kind === 'transfer';
+        const card = document.createElement('div');
+        card.className = 'request-item-card incoming';
+        const headline = isTransfer
+            ? `${this.escapeHtml(r.senderName)} שלח/ה לך <strong>₪${this.formatCurrency(r.amount)}</strong> (ממתין לאישורך)`
+            : `${this.escapeHtml(r.senderName)} מבקש/ת ממך <strong>₪${this.formatCurrency(r.amount)}</strong>`;
+        const approveText = isTransfer
+            ? `אשר קבלה (₪${this.formatCurrency(r.amount)})`
+            : `אשר ושלם ₪${this.formatCurrency(r.amount)}`;
+
+        card.innerHTML = `
+            <div class="req-info">
+                <div class="req-title">${headline}</div>
+                <div class="req-meta">${this.escapeHtml(r.note)} • ${this.escapeHtml(r.date)} ${this.escapeHtml(r.time)} • ${this.escapeHtml(r.ref)}</div>
+            </div>
+            <div class="req-actions">
+                <button type="button" class="btn-primary btn-pay-req">${approveText}</button>
+                <button type="button" class="btn-secondary btn-decline-req">דחה</button>
+            </div>`;
+        card.querySelector('.btn-pay-req').onclick = async () => {
+            const res = await store.postAndReload(`/wallet/requests/${r.id}/pay`, {});
+            if (!res.success) return UI.showToast(res.message, 'error');
+            UI.renderAll();
+            UI.showToast(isTransfer ? `אישרת קבלת ₪${this.formatCurrency(r.amount)} מ${r.senderName}!` : `שילמת ₪${this.formatCurrency(r.amount)} ל${r.senderName}!`, 'success');
+        };
+        card.querySelector('.btn-decline-req').onclick = async () => {
+            const res = await store.postAndReload(`/wallet/requests/${r.id}/decline`, {});
+            if (!res.success) return UI.showToast(res.message, 'error');
+            UI.renderAll();
+            UI.showToast(isTransfer ? 'ההעברה נדחתה והכסף לא עבר' : 'הבקשה נדחתה', 'info');
+        };
+        return card;
+    },
+
+    renderRequests() {
+        const requests = store.data.requests || [];
+        const incomingPending = requests.filter(r => r.direction === 'incoming' && r.status === 'pending');
+
+        const badge = document.getElementById('sidebarRequestsBadge');
+        if (badge) {
+            badge.textContent = incomingPending.length;
+            badge.style.display = incomingPending.length > 0 ? 'inline-block' : 'none';
+        }
+        const banner = document.getElementById('homePendingRequestsBanner');
+        const homeList = document.getElementById('homePendingRequestsList');
+        if (banner && homeList) {
+            banner.style.display = incomingPending.length > 0 ? 'flex' : 'none';
+            this.setText('homePendingRequestsTitle', `יש לך ${incomingPending.length} בקשות/העברות שממתינות לאישורך`);
+            homeList.innerHTML = '';
+            incomingPending.forEach(r => homeList.appendChild(this.createIncomingRequestCard(r)));
+        }
+
+        const inList = document.getElementById('incomingRequestsList');
+        if (inList) {
+            inList.innerHTML = '';
+            if (incomingPending.length === 0) {
+                inList.innerHTML = `<div class="empty-state" style="padding:18px;text-align:center;color:var(--text-muted);">אין כרגע בקשות או העברות שממתינות לאישורך</div>`;
+            } else {
+                incomingPending.forEach(r => inList.appendChild(this.createIncomingRequestCard(r)));
+            }
+        }
+
+        const outList = document.getElementById('outgoingRequestsList');
+        if (outList) {
+            outList.innerHTML = '';
+            const history = requests.filter(r => r.direction === 'outgoing' || r.status !== 'pending');
+            if (history.length === 0) {
+                outList.innerHTML = `<div class="empty-state" style="padding:18px;text-align:center;color:var(--text-muted);">עדיין לא נשלחו בקשות או העברות</div>`;
+            } else {
+                history.forEach(r => {
+                    const isTransfer = r.kind === 'transfer';
+                    const kindLabel = isTransfer ? 'העברה' : 'בקשת תשלום';
+                    const who = r.direction === 'outgoing' ? `${kindLabel} אל ${r.recipientName}` : `${kindLabel} מאת ${r.senderName}`;
+                    const statusLabels = {
+                        pending: 'ממתין לאישור',
+                        paid: isTransfer ? 'אושר והועבר' : 'שולם',
+                        declined: 'נדחה',
+                        cancelled: 'בוטל'
+                    };
+                    const card = document.createElement('div');
+                    card.className = 'request-item-card';
+                    card.innerHTML = `
+                        <div class="req-info">
+                            <div class="req-title">${this.escapeHtml(who)} — <strong>₪${this.formatCurrency(r.amount)}</strong></div>
+                            <div class="req-meta">${this.escapeHtml(r.note)} • ${this.escapeHtml(r.date)} ${this.escapeHtml(r.time)} • ${this.escapeHtml(r.ref)}</div>
+                        </div>
+                        <div class="req-actions">
+                            <span class="act-status-badge ${this.escapeHtml(r.status)}">${statusLabels[r.status] || r.status}</span>
+                            ${r.direction === 'outgoing' && r.status === 'pending' ? '<button type="button" class="btn-secondary btn-cancel-req">בטל</button>' : ''}
+                        </div>`;
+                    card.querySelector('.btn-cancel-req')?.addEventListener('click', async () => {
+                        const res = await store.postAndReload(`/wallet/requests/${r.id}/cancel`, {});
+                        if (!res.success) return UI.showToast(res.message, 'error');
+                        UI.renderAll();
+                        UI.showToast(isTransfer ? 'ההעברה בוטלה והכסף לא עבר' : 'הבקשה בוטלה', 'info');
+                    });
+                    outList.appendChild(card);
+                });
+            }
+        }
     },
 
     renderPayments() {
@@ -657,7 +785,7 @@ const UI = {
                 this.setText('successSource', tx.source);
                 UI.showTransferStep(4);
                 UI.renderAll();
-                UI.showToast('ההעברה הושלמה בהצלחה!', 'success');
+                UI.showToast('ההעברה נשלחה וממתינה לאישור המקבל!', 'success');
             } finally {
                 btn.disabled = false;
             }
@@ -705,10 +833,12 @@ const UI = {
         this.showTransferStep(1);
     },
 
+    selectedRequestUser: null,
+
     populateRequestRecipients() {
         const select = document.getElementById('requestRecipientSelect');
         if (!select) return;
-        select.innerHTML = '';
+        select.innerHTML = '<option value="">-- בחר איש קשר שמור (או חפש למטה) --</option>';
         store.data.contacts.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.id;
@@ -717,24 +847,91 @@ const UI = {
         });
     },
 
+    async searchUsersAndRender(query, containerId, actionLabel, onPick) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        const res = await apiRequest(`/wallet/users/search?q=${encodeURIComponent(query || '')}`);
+        if (!res.ok || !res.data.success) {
+            box.innerHTML = '';
+            return;
+        }
+        const users = res.data.users || [];
+        box.innerHTML = '';
+        if (users.length === 0) {
+            box.innerHTML = `<div class="user-search-empty">לא נמצאו משתמשים רשומים ב-Rivo</div>`;
+            return;
+        }
+        users.forEach(u => {
+            const row = document.createElement('div');
+            row.className = 'user-search-row';
+            const sub = u.phone || u.email || 'משתמש Rivo';
+            row.innerHTML = `
+                <div>
+                    <div class="user-search-name">${this.escapeHtml(u.username)}</div>
+                    <div class="user-search-sub">${this.escapeHtml(sub)}</div>
+                </div>
+                <button type="button" class="btn-secondary btn-pick-user">${this.escapeHtml(actionLabel)}</button>`;
+            row.querySelector('.btn-pick-user').onclick = () => onPick(u);
+            box.appendChild(row);
+        });
+    },
+
     bindRequestFlow() {
+        document.getElementById('btnGoToPendingRequests')?.addEventListener('click', () => {
+            window.location.hash = 'request';
+        });
+
         document.querySelectorAll('[data-req-amount]').forEach(chip => {
             chip.onclick = () => { document.getElementById('requestAmountInput').value = chip.dataset.reqAmount; };
         });
+
+        const searchInput = document.getElementById('requestUserSearchInput');
+        searchInput?.addEventListener('input', e => {
+            const q = e.target.value.trim();
+            UI.selectedRequestUser = null;
+            if (!q) {
+                const box = document.getElementById('requestUserSearchResults');
+                if (box) box.innerHTML = '';
+                return;
+            }
+            UI.searchUsersAndRender(q, 'requestUserSearchResults', 'בחר', u => {
+                UI.selectedRequestUser = u;
+                searchInput.value = u.username;
+                const box = document.getElementById('requestUserSearchResults');
+                if (box) box.innerHTML = '';
+                const sel = document.getElementById('requestRecipientSelect');
+                if (sel) sel.value = '';
+            });
+        });
+
         document.getElementById('btnSendRequest')?.addEventListener('click', async () => {
             const id = parseInt(document.getElementById('requestRecipientSelect')?.value, 10);
-            const recipient = store.data.contacts.find(c => c.id === id);
+            const contact = !isNaN(id) ? store.data.contacts.find(c => c.id === id) : null;
+            const typedQuery = searchInput?.value.trim() || '';
             const amt = parseFloat(document.getElementById('requestAmountInput')?.value);
             const note = document.getElementById('requestNoteInput')?.value.trim();
-            if (!recipient || isNaN(amt) || amt <= 0) return UI.showToast('נא לבחור איש קשר וסכום תקין', 'error');
 
-            const res = await store.postAndReload('/wallet/request', { recipientName: recipient.name, amount: amt, note: note || '' });
+            if (isNaN(amt) || amt <= 0) return UI.showToast('נא להזין סכום תקין', 'error');
+
+            let payload = null;
+            if (UI.selectedRequestUser) {
+                payload = { recipientUserId: UI.selectedRequestUser.userId, recipientName: UI.selectedRequestUser.username, amount: amt, note: note || '' };
+            } else if (contact) {
+                payload = { recipientName: contact.name, recipientEmail: contact.email || null, recipientPhone: contact.phone || null, amount: amt, note: note || '' };
+            } else if (typedQuery) {
+                payload = { recipientName: typedQuery, amount: amt, note: note || '' };
+            } else {
+                return UI.showToast('נא לבחור איש קשר או לחפש משתמש Rivo', 'error');
+            }
+
+            const res = await store.postAndReload('/wallet/request', payload);
             if (!res.success) return UI.showToast(res.message, 'error');
-            UI.showToast(`בקשת תשלום ע"ס ₪${amt} נשלחה ל${recipient.name}!`, 'success');
+            UI.showToast(`בקשת תשלום ע"ס ₪${amt} נשלחה בהצלחה!`, 'success');
             document.getElementById('requestAmountInput').value = '';
             document.getElementById('requestNoteInput').value = '';
+            if (searchInput) searchInput.value = '';
+            UI.selectedRequestUser = null;
             UI.renderAll();
-            setTimeout(() => window.location.hash = 'activity', 350);
         });
     },
 
@@ -764,20 +961,42 @@ const UI = {
 
     bindContactsEvents() {
         document.getElementById('contactsSearchInput')?.addEventListener('input', e => UI.renderContactsList(e.target.value.trim()));
-        document.getElementById('btnQuickAddContact')?.addEventListener('click', () => UI.openModal('newContactModal'));
-        document.getElementById('btnOpenNewContactModal')?.addEventListener('click', () => UI.openModal('newContactModal'));
+        const openAddContact = () => {
+            UI.openModal('newContactModal');
+            const input = document.getElementById('contactUserSearchInput');
+            if (input) input.value = '';
+            UI.searchUsersAndRender('', 'contactUserSearchResults', '+ הוסף', async u => {
+                const res = await store.postAndReload('/wallet/contacts', { targetUserId: u.userId, name: u.username, phone: u.phone, email: u.email });
+                if (!res.success) return UI.showToast(res.message, 'error');
+                document.getElementById('newContactModal')?.close();
+                UI.renderAll();
+                UI.renderContactsList();
+                UI.showToast(`איש הקשר ${u.username} נוסף בהצלחה!`, 'success');
+            });
+        };
+        document.getElementById('btnQuickAddContact')?.addEventListener('click', openAddContact);
+        document.getElementById('btnOpenNewContactModal')?.addEventListener('click', openAddContact);
+        document.getElementById('contactUserSearchInput')?.addEventListener('input', e => {
+            UI.searchUsersAndRender(e.target.value.trim(), 'contactUserSearchResults', '+ הוסף', async u => {
+                const res = await store.postAndReload('/wallet/contacts', { targetUserId: u.userId, name: u.username, phone: u.phone, email: u.email });
+                if (!res.success) return UI.showToast(res.message, 'error');
+                document.getElementById('newContactModal')?.close();
+                UI.renderAll();
+                UI.renderContactsList();
+                UI.showToast(`איש הקשר ${u.username} נוסף בהצלחה!`, 'success');
+            });
+        });
         document.getElementById('newContactForm')?.addEventListener('submit', async e => {
             e.preventDefault();
-            const name = document.getElementById('newContactName').value;
-            const res = await store.postAndReload('/wallet/contacts', {
-                name, phone: document.getElementById('newContactPhone').value, email: document.getElementById('newContactEmail').value
-            });
+            const name = document.getElementById('newContactName').value.trim();
+            const phone = document.getElementById('newContactPhone').value.trim();
+            const res = await store.postAndReload('/wallet/contacts', { name, phone: phone || null });
             if (!res.success) return UI.showToast(res.message, 'error');
             document.getElementById('newContactModal')?.close();
             e.target.reset();
             UI.renderAll();
             UI.renderContactsList();
-            UI.showToast(`איש הקשר ${name} נוסף בהצלחה!`, 'success');
+            UI.showToast(`איש הקשר ${res.data.contact?.name || name} נוסף בהצלחה!`, 'success');
         });
     },
 

@@ -57,8 +57,11 @@
                     <span>העברת כסף</span>
                 </a>
                 <a href="#request" class="nav-item" data-view="request">
-                    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
-                    <span>בקשת כסף</span>
+                    <div class="nav-icon-wrap">
+                        <svg viewBox="0 0 24 24" class="nav-icon"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                        <span class="badge-count" id="sidebarRequestsBadge" style="display: none;">0</span>
+                    </div>
+                    <span>בקשות תשלום</span>
                 </a>
                 <a href="#contacts" class="nav-item" data-view="contacts">
                     <svg viewBox="0 0 24 24" class="nav-icon"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
@@ -215,6 +218,21 @@
                                     <span class="banner-pill">פעיל</span>
                                     <span class="banner-arrow">←</span>
                                 </div>
+                            </div>
+
+                            <!-- Pending Incoming Requests Banner (מוצג כשיש בקשות או העברות שממתינות לאישור) -->
+                            <div class="section-card pending-requests-banner" id="homePendingRequestsBanner" style="display: none; flex-direction: column; align-items: stretch;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                                    <div class="banner-right">
+                                        <div class="banner-icon-badge">📩</div>
+                                        <div class="banner-text">
+                                            <div class="banner-title" id="homePendingRequestsTitle">יש לך בקשות שממתינות לאישורך</div>
+                                            <div class="banner-meta">ניתן לאשר או לדחות כאן, או במסך בקשות ואישורים</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-secondary" id="btnGoToPendingRequests">לכל הבקשות</button>
+                                </div>
+                                <div class="requests-list" id="homePendingRequestsList"></div>
                             </div>
 
                             <!-- Recent Recipients Carousel (אנשי קשר אחרונים - עיצוב אופקי) -->
@@ -498,9 +516,9 @@
                                 <div class="success-circle-check">
                                     <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                                 </div>
-                                <h2>ההעברה בוצעה בהצלחה!</h2>
+                                <h2 id="transferSuccessTitle">ההעברה נשלחה וממתינה לאישור!</h2>
                                 <div class="success-amount-pill" id="successAmountPill">₪300.00</div>
-                                <p class="success-recipient-text">הכסף הועבר לחשבונו של <strong id="successRecipientName">טום לוי</strong></p>
+                                <p class="success-recipient-text">הכסף יועבר לחשבונו של <strong id="successRecipientName">טום לוי</strong> רק לאחר שיאשר</p>
 
                                 <div class="receipt-card">
                                     <div class="receipt-row">
@@ -517,7 +535,7 @@
                                     </div>
                                     <div class="receipt-row">
                                         <span>סטטוס:</span>
-                                        <span class="badge-success">הושלם ומאושר</span>
+                                        <span class="badge-success" id="transferSuccessStatus">ממתין לאישור המקבל</span>
                                     </div>
                                 </div>
 
@@ -536,23 +554,43 @@
                     </div>
                 </section>
 
-                <!-- 3. REQUEST VIEW (מסך בקשת כסף) -->
+                <!-- 3. REQUEST VIEW (מרכז בקשות תשלום - נכנסות, שליחה ויוצאות) -->
                 <section class="app-view" id="view-request">
                     <div class="form-page-container">
                         <div class="form-header-bar">
                             <button type="button" class="btn-back" data-back="home">
                                 <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
                             </button>
-                            <h2>בקשת כסף</h2>
-                            <div class="step-indicator">שליחת דרישת תשלום</div>
+                            <h2>בקשות תשלום</h2>
+                            <div class="step-indicator">קבל ושלח דרישות תשלום</div>
                         </div>
 
+                        <!-- בקשות שנשלחו אליך וממתינות לאישור -->
+                        <div class="section-card requests-section-card" id="incomingRequestsSection">
+                            <div class="section-header">
+                                <div class="header-titles">
+                                    <h3>בקשות שממתינות לאישורך</h3>
+                                    <span class="sub-header-text">משתמשים שביקשו ממך תשלום</span>
+                                </div>
+                            </div>
+                            <div class="requests-list" id="incomingRequestsList"></div>
+                        </div>
+
+                        <!-- טופס שליחת בקשה חדשה -->
                         <div class="request-box-card">
+                            <h3 class="request-card-title">שליחת בקשת תשלום חדשה</h3>
+
                             <div class="group-field">
-                                <label>ממי לבקש?</label>
+                                <label>בחר מאנשי הקשר שלך:</label>
                                 <select id="requestRecipientSelect">
                                     <!-- Dynamic Contacts -->
                                 </select>
+                            </div>
+
+                            <div class="group-field">
+                                <label>או חפש משתמש רשום ב-Rivo (שם משתמש, אימייל או טלפון):</label>
+                                <input type="text" id="requestUserSearchInput" placeholder="הקלד שם משתמש, אימייל או טלפון...">
+                                <div class="user-search-results" id="requestUserSearchResults"></div>
                             </div>
 
                             <div class="amount-hero-box">
@@ -576,6 +614,17 @@
                             <button type="button" class="btn-primary-large" id="btnSendRequest">
                                 שלח בקשת תשלום
                             </button>
+                        </div>
+
+                        <!-- בקשות ששלחת והיסטוריית בקשות -->
+                        <div class="section-card requests-section-card">
+                            <div class="section-header">
+                                <div class="header-titles">
+                                    <h3>בקשות ששלחת והיסטוריה</h3>
+                                    <span class="sub-header-text">מעקב אחר סטטוס הבקשות שלך</span>
+                                </div>
+                            </div>
+                            <div class="requests-list" id="outgoingRequestsList"></div>
                         </div>
                     </div>
                 </section>
@@ -943,27 +992,33 @@
         <dialog id="newContactModal" class="app-modal">
             <div class="modal-card">
                 <div class="modal-header">
-                    <h3>הוספת איש קשר חדש</h3>
+                    <h3>הוספת איש קשר מאומת</h3>
                     <button type="button" class="btn-modal-close" data-close-dialog="newContactModal">✕</button>
                 </div>
+                <div class="modal-body">
+                    <div class="group-field">
+                        <label>חיפוש משתמש רשום ב-Rivo (לפי שם, אימייל או טלפון):</label>
+                        <input type="text" id="contactUserSearchInput" placeholder="הקלד שם משתמש, אימייל או טלפון...">
+                    </div>
+                    <div class="user-search-results" id="contactUserSearchResults"></div>
+                </div>
                 <form id="newContactForm">
-                    <div class="modal-body">
-                        <div class="group-field">
-                            <label>שם מלא:</label>
-                            <input type="text" id="newContactName" required placeholder="לדוגמה: יונתן שחר">
+                    <div class="modal-body" style="padding-top:0;">
+                        <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:10px;font-size:0.85rem;color:var(--text-muted);">
+                            או הזן פרטים של משתמש קיים ב-Rivo:
                         </div>
                         <div class="group-field">
-                            <label>מספר טלפון:</label>
-                            <input type="tel" id="newContactPhone" required placeholder="050-1234567" dir="ltr">
+                            <label>שם משתמש / אימייל / טלפון:</label>
+                            <input type="text" id="newContactName" required placeholder="לדוגמה: אנוק או name@example.com">
                         </div>
                         <div class="group-field">
-                            <label>כתובת אימייל (אופציונלי):</label>
-                            <input type="email" id="newContactEmail" placeholder="name@example.com" dir="ltr">
+                            <label>מספר טלפון (אופציונלי):</label>
+                            <input type="tel" id="newContactPhone" placeholder="050-1234567" dir="ltr">
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn-secondary" data-close-dialog="newContactModal">ביטול</button>
-                        <button type="submit" class="btn-primary">שמור איש קשר</button>
+                        <button type="submit" class="btn-primary">הוסף איש קשר</button>
                     </div>
                 </form>
             </div>

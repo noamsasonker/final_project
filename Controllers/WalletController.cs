@@ -44,6 +44,41 @@ public class WalletController : ControllerBase
         return account;
     }
 
+    private async Task<User?> FindRegisteredUserAsync(int? userId, string? nameOrQuery, string? email, string? phone)
+    {
+        if (userId.HasValue && userId.Value > 0)
+        {
+            var byId = await _context.Users.FirstOrDefaultAsync(u => u.UserID == userId.Value);
+            if (byId != null) return byId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            string cleanEmail = email.Trim().ToLowerInvariant();
+            var byEmail = await _context.Users.FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == cleanEmail);
+            if (byEmail != null) return byEmail;
+        }
+
+        if (!string.IsNullOrWhiteSpace(phone))
+        {
+            string cleanPhone = phone.Trim();
+            var byPhone = await _context.Users.FirstOrDefaultAsync(u => u.Phone != null && u.Phone == cleanPhone);
+            if (byPhone != null) return byPhone;
+        }
+
+        if (!string.IsNullOrWhiteSpace(nameOrQuery))
+        {
+            string q = nameOrQuery.Trim();
+            string qLower = q.ToLowerInvariant();
+            return await _context.Users.FirstOrDefaultAsync(u =>
+                u.Username.ToLower() == qLower ||
+                (u.Email != null && u.Email.ToLower() == qLower) ||
+                (u.Phone != null && u.Phone == q));
+        }
+
+        return null;
+    }
+
     // שליפת כל נתוני הארנק של המשתמש מהמסד
     [HttpGet]
     public async Task<IActionResult> GetWalletData()
@@ -61,6 +96,26 @@ public class WalletController : ControllerBase
         var banks = await _context.BankAccounts.Where(b => b.UserID == session.UserID).OrderBy(b => b.Id).ToListAsync();
         var goals = await _context.SavingsGoals.Where(g => g.UserID == session.UserID).OrderBy(g => g.Id).ToListAsync();
         var notifications = await _context.Notifications.Where(n => n.UserID == session.UserID).OrderByDescending(n => n.Id).ToListAsync();
+        var requests = await _context.MoneyRequests
+            .Where(r => r.UserID == session.UserID || r.RecipientUserID == session.UserID)
+            .OrderByDescending(r => r.Id)
+            .Select(r => new
+            {
+                r.Id,
+                r.ReferenceId,
+                r.Kind,
+                r.UserID,
+                r.SenderName,
+                r.RecipientUserID,
+                r.RecipientName,
+                r.Amount,
+                r.Note,
+                r.Status,
+                r.CreatedAt,
+                r.RespondedAt,
+                direction = r.RecipientUserID == session.UserID ? "incoming" : "outgoing"
+            })
+            .ToListAsync();
 
         return Ok(new
         {
@@ -71,8 +126,45 @@ public class WalletController : ControllerBase
             cards,
             banks,
             goals,
-            notifications
+            notifications,
+            requests
         });
+    }
+
+    // חיפוש משתמשים רשומים ב-Rivo (לצורך הוספת איש קשר מאומת או שליחת בקשה/העברה)
+    [HttpGet("users/search")]
+    public async Task<IActionResult> SearchRegisteredUsers([FromQuery] string q = "")
+    {
+        var session = GetSession();
+        if (session == null)
+        {
+            return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
+        }
+
+        string query = (q ?? "").Trim().ToLowerInvariant();
+        var usersQuery = _context.Users.Where(u => u.UserID != session.UserID);
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            usersQuery = usersQuery.Where(u =>
+                u.Username.ToLower().Contains(query) ||
+                (u.Email != null && u.Email.ToLower().Contains(query)) ||
+                (u.Phone != null && u.Phone.Contains(query)));
+        }
+
+        var users = await usersQuery
+            .OrderBy(u => u.Username)
+            .Take(10)
+            .Select(u => new
+            {
+                userId = u.UserID,
+                username = u.Username,
+                phone = u.Phone ?? "",
+                email = u.Email ?? ""
+            })
+            .ToListAsync();
+
+        return Ok(new { success = true, users });
     }
 
     // העברת כסף אמיתית בין משתמשים בתוך טרנזקציית מסד נתונים
@@ -96,10 +188,19 @@ public class WalletController : ControllerBase
             return BadRequest(new ApiResponse { Success = false, Message = "העברה נתמכת רק מתוך יתרת הארנק הדיגיטלי" });
         }
 
-        await using var dbTx = await _context.Database.BeginTransactionAsync();
+        // חיפוש הנמען במערכת לפני ביצוע החיוב כדי לוודא שהמשתמש אמיתי
+        var recipientUser = await FindRegisteredUserAsync(null, request.RecipientName, request.RecipientEmail, request.RecipientPhone);
+        if (recipientUser == null)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "הנמען לא נמצא כמשתמש רשום ב-Rivo" });
+        }
+        if (recipientUser.UserID == session.UserID)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "לא ניתן להעביר כסף לעצמך" });
+        }
 
         var senderAccount = await GetOrCreateAccountAsync(session.UserID);
-        if (!senderAccount.Withdraw(request.Amount))
+        if (senderAccount.Balance < request.Amount)
         {
             return BadRequest(new ApiResponse { Success = false, Message = "יתרת הארנק אינה מספיקה להעברה זו" });
         }
@@ -108,91 +209,50 @@ public class WalletController : ControllerBase
         string noteText = string.IsNullOrWhiteSpace(request.Note) ? "ללא הערה" : request.Note.Trim();
         string sourceLabel = request.Source == "wallet" ? "ארנק דיגיטלי" : request.Source;
 
-        var senderTx = new WalletTransaction
+        // יצירת העברה שממתינה לאישור המקבל (הכסף יעבור רק כשהמקבל יאשר)
+        var transferReq = new MoneyRequest
         {
             UserID = session.UserID,
+            SenderName = session.Username,
+            RecipientUserID = recipientUser.UserID,
+            RecipientName = recipientUser.Username,
             ReferenceId = refId,
-            Title = request.RecipientName.Trim(),
-            Category = "העברה אישית",
-            Type = "out",
+            Kind = "transfer",
             Amount = request.Amount,
-            Status = "completed",
-            Source = sourceLabel,
-            Note = noteText
+            Note = noteText,
+            Status = "pending"
         };
-        _context.WalletTransactions.Add(senderTx);
+        _context.MoneyRequests.Add(transferReq);
 
         var senderNotif = new Notification
         {
             UserID = session.UserID,
-            Title = "העברה בוצעה בהצלחה",
-            Description = "העברת ₪" + request.Amount.ToString("0.00") + " ל" + request.RecipientName + ". אסמכתא: " + refId,
-            IsUnread = true,
+            Title = "העברה ממתינה לאישור",
+            Description = "נשלחה העברה ע\"ס ₪" + request.Amount.ToString("0.00") + " ל" + recipientUser.Username + " (ממתין לאישורו). אסמכתא: " + refId,
+            IsUnread = false,
             Type = "transfer"
         };
         _context.Notifications.Add(senderNotif);
 
-        // חיפוש הנמען במערכת לצורך זיכוי אמיתי של חשבונו
-        User? recipientUser = null;
-        if (!string.IsNullOrWhiteSpace(request.RecipientEmail))
+        _context.Notifications.Add(new Notification
         {
-            string cleanEmail = request.RecipientEmail.Trim().ToLowerInvariant();
-            recipientUser = await _context.Users.FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == cleanEmail);
-        }
-        if (recipientUser == null && !string.IsNullOrWhiteSpace(request.RecipientName))
-        {
-            string cleanName = request.RecipientName.Trim();
-            recipientUser = await _context.Users.FirstOrDefaultAsync(u => u.Username == cleanName);
-        }
+            UserID = recipientUser.UserID,
+            Title = "קיבלת העברה שממתינה לאישורך!",
+            Description = session.Username + " שלח לך ₪" + request.Amount.ToString("0.00") + ". היכנס לבקשות ואישורים כדי לאשר.",
+            IsUnread = true,
+            Type = "transfer"
+        });
 
-        if (recipientUser != null && recipientUser.UserID != session.UserID)
-        {
-            var recipientAccount = await GetOrCreateAccountAsync(recipientUser.UserID);
-            recipientAccount.Deposit(request.Amount);
-
-            _context.WalletTransactions.Add(new WalletTransaction
-            {
-                UserID = recipientUser.UserID,
-                ReferenceId = refId,
-                Title = session.Username,
-                Category = "העברה אישית",
-                Type = "in",
-                Amount = request.Amount,
-                Status = "completed",
-                Source = "ארנק Rivo",
-                Note = noteText
-            });
-
-            _context.Notifications.Add(new Notification
-            {
-                UserID = recipientUser.UserID,
-                Title = "קיבלת תשלום!",
-                Description = session.Username + " העביר לך ₪" + request.Amount.ToString("0.00") + ". אסמכתא: " + refId,
-                IsUnread = true,
-                Type = "transfer"
-            });
-        }
-
-        try
-        {
-            await _context.SaveChangesAsync();
-            await dbTx.CommitAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return Conflict(new ApiResponse { Success = false, Message = "בוצעה פעולה מקבילה על החשבון, נסה שנית" });
-        }
-
-        if (recipientUser != null && recipientUser.UserID != session.UserID)
-        {
-            _tcpServer.NotifyUser(recipientUser.UserID, "קיבלת ₪" + request.Amount.ToString("0.00") + " מ-" + session.Username + "!");
-        }
+        await _context.SaveChangesAsync();
+        _tcpServer.NotifyUser(recipientUser.UserID, session.Username + " שלח לך ₪" + request.Amount.ToString("0.00") + " — ממתין לאישורך!");
 
         return Ok(new
         {
             success = true,
+            pending = true,
             balance = senderAccount.Balance,
-            transaction = senderTx,
+            moneyRequest = transferReq,
+            transaction = new { referenceId = refId, createdAt = transferReq.CreatedAt, source = sourceLabel },
             notification = senderNotif
         });
     }
@@ -249,7 +309,7 @@ public class WalletController : ControllerBase
         });
     }
 
-    // שליחת בקשת תשלום
+    // שליחת בקשת תשלום אמיתית למשתמש רשום במערכת
     [HttpPost("request")]
     public async Task<IActionResult> RequestPayment([FromBody] PaymentRequestDto request)
     {
@@ -259,60 +319,255 @@ public class WalletController : ControllerBase
             return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
         }
 
+        if (request.Amount <= 0)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "סכום הבקשה לא תקין" });
+        }
+
+        var recipientUser = await FindRegisteredUserAsync(request.RecipientUserId, request.RecipientName, request.RecipientEmail, request.RecipientPhone);
+        if (recipientUser == null)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "המשתמש לא נמצא במערכת Rivo. ניתן לשלוח בקשת תשלום רק למשתמש רשום." });
+        }
+        if (recipientUser.UserID == session.UserID)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "לא ניתן לשלוח בקשת תשלום לעצמך" });
+        }
+
         string refId = "REQ-" + RandomNumberGenerator.GetInt32(100000, 999999);
-        var tx = new WalletTransaction
+        string noteText = string.IsNullOrWhiteSpace(request.Note) ? "בקשת תשלום" : request.Note.Trim();
+
+        var moneyReq = new MoneyRequest
         {
             UserID = session.UserID,
+            SenderName = session.Username,
+            RecipientUserID = recipientUser.UserID,
+            RecipientName = recipientUser.Username,
             ReferenceId = refId,
-            Title = request.RecipientName.Trim(),
-            Category = "דרישת תשלום",
-            Type = "req",
             Amount = request.Amount,
-            Status = "pending",
-            Source = "ארנק Rivo",
-            Note = string.IsNullOrWhiteSpace(request.Note) ? "בקשת תשלום" : request.Note.Trim()
+            Note = noteText,
+            Status = "pending"
         };
-        _context.WalletTransactions.Add(tx);
+        _context.MoneyRequests.Add(moneyReq);
 
-        var notif = new Notification
+        // התראה למבקש + התראה לנמען שאמור לאשר/לשלם
+        var senderNotif = new Notification
         {
             UserID = session.UserID,
             Title = "בקשת תשלום נשלחה",
-            Description = "נשלחה בקשה ע\"ס ₪" + request.Amount.ToString("0.00") + " ל" + request.RecipientName,
-            IsUnread = true,
+            Description = "נשלחה בקשה ע\"ס ₪" + request.Amount.ToString("0.00") + " ל" + recipientUser.Username + " (אסמכתא: " + refId + ")",
+            IsUnread = false,
             Type = "request"
         };
-        _context.Notifications.Add(notif);
+        _context.Notifications.Add(senderNotif);
+
+        _context.Notifications.Add(new Notification
+        {
+            UserID = recipientUser.UserID,
+            Title = "קיבלת בקשת תשלום!",
+            Description = session.Username + " מבקש ממך ₪" + request.Amount.ToString("0.00") + " (" + noteText + ")",
+            IsUnread = true,
+            Type = "request"
+        });
 
         await _context.SaveChangesAsync();
+        _tcpServer.NotifyUser(recipientUser.UserID, session.Username + " שלח לך בקשת תשלום ע\"ס ₪" + request.Amount.ToString("0.00"));
 
         return Ok(new
         {
             success = true,
-            transaction = tx,
-            notification = notif
+            moneyRequest = moneyReq,
+            notification = senderNotif
         });
     }
 
-    // הוספת איש קשר
+    // אישור ותשלום בקשת כסף שהתקבלה (עובר בתוך טרנזקציית DB)
+    [HttpPost("requests/{id:int}/pay")]
+    public async Task<IActionResult> PayMoneyRequest(int id)
+    {
+        var session = GetSession();
+        if (session == null)
+        {
+            return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
+        }
+
+        await using var dbTx = await _context.Database.BeginTransactionAsync();
+
+        var moneyReq = await _context.MoneyRequests.FirstOrDefaultAsync(r => r.Id == id && r.RecipientUserID == session.UserID);
+        if (moneyReq == null)
+        {
+            return NotFound(new ApiResponse { Success = false, Message = "הבקשה לא נמצאה" });
+        }
+        if (moneyReq.Status != "pending")
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "לא ניתן לאשר בקשה שכבר טופלה" });
+        }
+
+        bool isTransfer = string.Equals(moneyReq.Kind, "transfer", StringComparison.OrdinalIgnoreCase);
+        int payerId = isTransfer ? moneyReq.UserID : session.UserID;
+        int receiverId = isTransfer ? session.UserID : moneyReq.UserID;
+
+        var payerAccount = await GetOrCreateAccountAsync(payerId);
+        if (!payerAccount.Withdraw(moneyReq.Amount))
+        {
+            string msg = isTransfer ? "יתרת השולח אינה מספיקה להשלמת ההעברה" : "יתרת הארנק אינה מספיקה לתשלום הבקשה";
+            return BadRequest(new ApiResponse { Success = false, Message = msg });
+        }
+
+        var receiverAccount = await GetOrCreateAccountAsync(receiverId);
+        receiverAccount.Deposit(moneyReq.Amount);
+
+        moneyReq.Status = "paid";
+        moneyReq.RespondedAt = DateTime.UtcNow;
+
+        _context.WalletTransactions.Add(new WalletTransaction
+        {
+            UserID = payerId,
+            ReferenceId = moneyReq.ReferenceId,
+            Title = isTransfer ? moneyReq.RecipientName : moneyReq.SenderName,
+            Category = isTransfer ? "העברה שאושרה" : "תשלום בקשה",
+            Type = "out",
+            Amount = moneyReq.Amount,
+            Status = "completed",
+            Source = "ארנק דיגיטלי",
+            Note = moneyReq.Note
+        });
+
+        _context.WalletTransactions.Add(new WalletTransaction
+        {
+            UserID = receiverId,
+            ReferenceId = moneyReq.ReferenceId,
+            Title = isTransfer ? moneyReq.SenderName : moneyReq.RecipientName,
+            Category = isTransfer ? "העברה שהתקבלה" : "בקשה ששולמה",
+            Type = "in",
+            Amount = moneyReq.Amount,
+            Status = "completed",
+            Source = "ארנק Rivo",
+            Note = moneyReq.Note
+        });
+
+        _context.Notifications.Add(new Notification
+        {
+            UserID = moneyReq.UserID,
+            Title = isTransfer ? "ההעברה אושרה והועברה!" : "בקשת התשלום שולמה!",
+            Description = session.Username + (isTransfer ? " אישר/ה את קבלת ההעברה ע\"ס ₪" : " שילם/ה את בקשתך ע\"ס ₪") + moneyReq.Amount.ToString("0.00"),
+            IsUnread = true,
+            Type = "transfer"
+        });
+
+        try
+        {
+            await _context.SaveChangesAsync();
+            await dbTx.CommitAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new ApiResponse { Success = false, Message = "בוצעה פעולה מקבילה על החשבון, נסה שנית" });
+        }
+
+        _tcpServer.NotifyUser(moneyReq.UserID, session.Username + (isTransfer ? " אישר/ה את ההעברה של ₪" : " שילם/ה את בקשת התשלום שלך (₪") + moneyReq.Amount.ToString("0.00") + "!");
+
+        decimal myBalance = isTransfer ? receiverAccount.Balance : payerAccount.Balance;
+        return Ok(new { success = true, balance = myBalance, moneyRequest = moneyReq });
+    }
+
+    // דחיית בקשת תשלום שהתקבלה
+    [HttpPost("requests/{id:int}/decline")]
+    public async Task<IActionResult> DeclineMoneyRequest(int id)
+    {
+        var session = GetSession();
+        if (session == null) return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
+
+        var moneyReq = await _context.MoneyRequests.FirstOrDefaultAsync(r => r.Id == id && r.RecipientUserID == session.UserID);
+        if (moneyReq == null) return NotFound(new ApiResponse { Success = false, Message = "בקשת התשלום לא נמצאה" });
+        if (moneyReq.Status != "pending") return BadRequest(new ApiResponse { Success = false, Message = "הבקשה כבר טופלה" });
+
+        moneyReq.Status = "declined";
+        moneyReq.RespondedAt = DateTime.UtcNow;
+
+        _context.Notifications.Add(new Notification
+        {
+            UserID = moneyReq.UserID,
+            Title = "בקשת תשלום נדחתה",
+            Description = session.Username + " דחה את בקשת התשלום ע\"ס ₪" + moneyReq.Amount.ToString("0.00"),
+            IsUnread = true,
+            Type = "request"
+        });
+
+        await _context.SaveChangesAsync();
+        return Ok(new { success = true, moneyRequest = moneyReq });
+    }
+
+    // ביטול בקשת תשלום שנשלחה
+    [HttpPost("requests/{id:int}/cancel")]
+    public async Task<IActionResult> CancelMoneyRequest(int id)
+    {
+        var session = GetSession();
+        if (session == null) return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
+
+        var moneyReq = await _context.MoneyRequests.FirstOrDefaultAsync(r => r.Id == id && r.UserID == session.UserID);
+        if (moneyReq == null) return NotFound(new ApiResponse { Success = false, Message = "בקשת התשלום לא נמצאה" });
+        if (moneyReq.Status != "pending") return BadRequest(new ApiResponse { Success = false, Message = "לא ניתן לבטל בקשה שכבר טופלה" });
+
+        moneyReq.Status = "cancelled";
+        moneyReq.RespondedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return Ok(new { success = true, moneyRequest = moneyReq });
+    }
+
+    // הוספת איש קשר מאומת (חייב להיות משתמש רשום במערכת)
     [HttpPost("contacts")]
     public async Task<IActionResult> AddContact([FromBody] AddContactRequest request)
     {
         var session = GetSession();
         if (session == null) return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
 
+        var targetUser = await FindRegisteredUserAsync(request.TargetUserId, request.Name, request.Email, request.Phone);
+        if (targetUser == null)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "לא נמצא משתמש רשום ב-Rivo עם הפרטים האלו. ניתן להוסיף רק משתמשים קיימים." });
+        }
+        if (targetUser.UserID == session.UserID)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = "לא ניתן להוסיף את עצמך כאיש קשר" });
+        }
+
+        bool alreadyExists = await _context.Contacts.AnyAsync(c =>
+            c.UserID == session.UserID && c.Name.ToLower() == targetUser.Username.ToLower());
+        if (alreadyExists)
+        {
+            return BadRequest(new ApiResponse { Success = false, Message = targetUser.Username + " כבר נמצא ברשימת אנשי הקשר שלך" });
+        }
+
         var contact = new Contact
         {
             UserID = session.UserID,
-            Name = request.Name.Trim(),
-            Phone = request.Phone.Trim(),
-            Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim()
+            Name = targetUser.Username,
+            Phone = string.IsNullOrWhiteSpace(targetUser.Phone) ? "משתמש Rivo" : targetUser.Phone,
+            Email = targetUser.Email
         };
 
         _context.Contacts.Add(contact);
         await _context.SaveChangesAsync();
 
         return Ok(new { success = true, contact });
+    }
+
+    // מחיקת איש קשר
+    [HttpDelete("contacts/{id:int}")]
+    public async Task<IActionResult> DeleteContact(int id)
+    {
+        var session = GetSession();
+        if (session == null) return Unauthorized(new ApiResponse { Success = false, Message = "נדרש טוקן אימות תקף" });
+
+        var contact = await _context.Contacts.FirstOrDefaultAsync(c => c.Id == id && c.UserID == session.UserID);
+        if (contact == null) return NotFound(new ApiResponse { Success = false, Message = "איש הקשר לא נמצא" });
+
+        _context.Contacts.Remove(contact);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { success = true });
     }
 
     // הוספת כרטיס אשראי

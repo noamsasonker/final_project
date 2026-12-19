@@ -139,3 +139,20 @@ public class Notification : WalletEntity
     public void MarkAsRead() => IsUnread = false;
     public override string GetSummary() => Title;
 }
+
+// בקשת תשלום או העברה שממתינה לאישור בין שני משתמשים (Kind: request | transfer)
+[Table("MoneyRequests")]
+public class MoneyRequest : WalletEntity
+{
+    [Required, MaxLength(30)] public string ReferenceId { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string Kind { get; set; } = "request";
+    [Required, MaxLength(100)] public string SenderName { get; set; } = string.Empty;
+    [Required] public int RecipientUserID { get; set; }
+    [Required, MaxLength(100)] public string RecipientName { get; set; } = string.Empty;
+    [Column(TypeName = "decimal(18,2)")] public decimal Amount { get; set; }
+    [MaxLength(250)] public string Note { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string Status { get; set; } = "pending";
+    public DateTime? RespondedAt { get; set; }
+
+    public override string GetSummary() => SenderName + " -> " + RecipientName + ": ₪" + Amount.ToString("0.00");
+}

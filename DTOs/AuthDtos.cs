@@ -116,15 +116,19 @@ public class DepositRequest
 
 public class PaymentRequestDto
 {
+    public int? RecipientUserId { get; set; }
     [Required, MaxLength(150)] public string RecipientName { get; set; } = string.Empty;
+    [MaxLength(150)] public string? RecipientEmail { get; set; }
+    [MaxLength(30)] public string? RecipientPhone { get; set; }
     [Range(1, 50000)] public decimal Amount { get; set; }
     [MaxLength(250)] public string? Note { get; set; }
 }
 
 public class AddContactRequest
 {
+    public int? TargetUserId { get; set; }
     [Required, MaxLength(100)] public string Name { get; set; } = string.Empty;
-    [Required, MaxLength(30)] public string Phone { get; set; } = string.Empty;
+    [MaxLength(30)] public string? Phone { get; set; }
     [MaxLength(150)] public string? Email { get; set; }
 }
 

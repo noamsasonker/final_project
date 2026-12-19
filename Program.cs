@@ -162,6 +162,24 @@ using (var scope = app.Services.CreateScope())
                     IsUnread BIT NOT NULL DEFAULT 1,
                     Type NVARCHAR(30) NOT NULL
                 );
+
+                IF OBJECT_ID('MoneyRequests', 'U') IS NULL
+                CREATE TABLE MoneyRequests (
+                    Id INT IDENTITY(1,1) PRIMARY KEY,
+                    UserID INT NOT NULL,
+                    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+                    ReferenceId NVARCHAR(30) NOT NULL,
+                    Kind NVARCHAR(20) NOT NULL DEFAULT 'request',
+                    SenderName NVARCHAR(100) NOT NULL,
+                    RecipientUserID INT NOT NULL,
+                    RecipientName NVARCHAR(100) NOT NULL,
+                    Amount DECIMAL(18,2) NOT NULL,
+                    Note NVARCHAR(250) NOT NULL,
+                    Status NVARCHAR(20) NOT NULL DEFAULT 'pending',
+                    RespondedAt DATETIME2 NULL
+                );
+                IF COL_LENGTH('MoneyRequests', 'Kind') IS NULL
+                    ALTER TABLE MoneyRequests ADD Kind NVARCHAR(20) NOT NULL DEFAULT 'request';
             ");
         }
         catch (Exception ex)
